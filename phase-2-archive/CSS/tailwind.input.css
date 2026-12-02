@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@source "../HTML";
-
 @theme {
     --color-canvas-bg: #f8f9fc;
     --color-surface-card: #ffffff;

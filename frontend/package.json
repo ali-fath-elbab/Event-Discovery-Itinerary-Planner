@@ -2,17 +2,24 @@
   "name": "frontend",
   "version": "1.0.0",
   "description": "This folder contains the frontend source code (React + Tailwind + HTML5).",
-  "main": "index.js",
   "scripts": {
-    "dev:css": "npx @tailwindcss/cli -i ./CSS/tailwind.input.css -o ./CSS/tailwind.generated.css --watch",
-    "build:css": "npx @tailwindcss/cli -i ./CSS/tailwind.input.css -o ./CSS/tailwind.generated.css --minify"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
-    "@tailwindcss/cli": "^4.3.3",
-    "tailwindcss": "^4.3.3"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1"
   }
 }
