@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
 import HomePage from '../pages/HomePage.jsx'
+import DashboardPage from '../pages/DashboardPage.jsx'
 
 function PagePlaceholder() {
   return (
@@ -21,7 +22,7 @@ export default function AppRouter() {
       <Route path="/events" element={<PagePlaceholder />} />
       <Route path="/checkout" element={<PagePlaceholder />} />
       <Route path="/create-event" element={<PagePlaceholder />} />
-      <Route path="/dashboard" element={<PagePlaceholder />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/events/:eventId" element={<PagePlaceholder />} />
       <Route path="/login" element={<PagePlaceholder />} />
       <Route path="/profile" element={<PagePlaceholder />} />
