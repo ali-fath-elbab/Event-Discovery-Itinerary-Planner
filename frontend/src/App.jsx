@@ -1,9 +1,5 @@
+import AppRouter from './routes/AppRouter.jsx'
+
 export default function App() {
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <h1 className="text-4xl font-bold text-amber-500">
-        ENTRADA - Phase 3
-      </h1>
-    </div>
-  )
+  return <AppRouter />
 }
