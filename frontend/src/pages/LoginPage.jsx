@@ -69,9 +69,10 @@ export default function LoginPage() {
     }
 
     setMessage('Signed in successfully!')
+
+    navigate('/')
   }
 
-  navigate('/')
 
   const heroContent = (
     <>
