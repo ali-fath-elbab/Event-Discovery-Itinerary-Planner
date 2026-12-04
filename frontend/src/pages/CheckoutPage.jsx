@@ -114,9 +114,12 @@ function Checkout({ booking }) {
     try {
       confirmBooking({
         reference: nextConfirmation.reference,
+        eventId: booking.event.id,
         event: booking.event,
         items: booking.items,
         total: totals.total,
+        amountPaid: totals.total,
+        status: 'confirmed',
         payment: paymentLabels[payment],
         delivery: deliveryLabels[delivery],
       })

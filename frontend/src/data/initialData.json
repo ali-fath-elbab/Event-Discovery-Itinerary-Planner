@@ -1,4 +1,11 @@
 {
+  "demoAdmin": {
+    "id": "demo-admin",
+    "name": "ENTRADA Admin",
+    "email": "admin@entrada.demo",
+    "passwordHash": "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121",
+    "role": "admin"
+  },
   "categories": ["Concerts", "Comedy", "Nightlife", "Art & Theatre", "Festivals", "Sports"],
   "venues": ["Teatro 90", "Cairo Jazz Club 610", "AUC Tahrir", "Grand Egyptian Museum", "Al Manara Arena", "Cairo Stadium", "Sayed Darwish Theatre", "El Arena", "Zed Park", "Boom Room"],
   "promoCodes": { "DESO10": { "type": "percentage", "value": 10, "label": "10% off tickets" } },

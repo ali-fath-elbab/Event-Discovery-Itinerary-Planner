@@ -46,7 +46,10 @@ async function hashPassword(password) {
 }
 
 export function AppDataProvider({ children }) {
-  const [users, setUsers] = useState(() => read(USERS_KEY, []))
+  const [users, setUsers] = useState(() => {
+    const current = read(USERS_KEY, [])
+    return current.some((user) => user.email === initialData.demoAdmin.email) ? current : [...current, initialData.demoAdmin]
+  })
   const [activeUser, setActiveUser] = useState(readActiveUser)
   const [storedEvents, setStoredEvents] = useState(() => read(EVENTS_KEY, []))
   const [profiles, setProfiles] = useState(() => read(PROFILES_KEY, {}))
@@ -62,10 +65,12 @@ export function AppDataProvider({ children }) {
       const nextUsers = []
       for (const user of users) {
         if (!user?.email) continue
-        if (user.passwordHash) nextUsers.push({ ...user, id: String(user.id || stableId('user')) })
-        else if (user.password) nextUsers.push({ ...user, id: String(user.id || stableId('user')), passwordHash: await hashPassword(user.password), password: undefined })
-        else nextUsers.push({ ...user, id: String(user.id || stableId('user')) })
+        const role = user.role || (user.email.toLowerCase() === initialData.demoAdmin.email ? 'admin' : 'user')
+        if (user.passwordHash) nextUsers.push({ ...user, id: String(user.id || stableId('user')), role })
+        else if (user.password) nextUsers.push({ ...user, id: String(user.id || stableId('user')), passwordHash: await hashPassword(user.password), password: undefined, role })
+        else nextUsers.push({ ...user, id: String(user.id || stableId('user')), role })
       }
+      if (!nextUsers.some((user) => user.email === initialData.demoAdmin.email)) nextUsers.push(initialData.demoAdmin)
       if (cancelled) return
       write(USERS_KEY, nextUsers)
       setUsers(nextUsers)
@@ -118,7 +123,7 @@ export function AppDataProvider({ children }) {
   async function registerAccount(details) {
     const email = details.email.trim().toLowerCase()
     if (users.some((user) => user.email.toLowerCase() === email)) throw new Error('An account with this email already exists')
-    const user = { id: stableId('user'), name: details.fullName.trim(), email, countryCode: details.countryCode, phone: details.phone.trim(), passwordHash: await hashPassword(details.password) }
+    const user = { id: stableId('user'), name: details.fullName.trim(), email, countryCode: details.countryCode, phone: details.phone.trim(), passwordHash: await hashPassword(details.password), role: 'user' }
     const next = [...users, user]
     write(USERS_KEY, next)
     setUsers(next)
@@ -131,7 +136,7 @@ export function AppDataProvider({ children }) {
     const user = sourceUsers.find((item) => item.email.toLowerCase() === email)
     const passwordHash = user?.passwordHash || (user?.password ? await hashPassword(password) : '')
     if (!user || passwordHash !== (user.passwordHash || await hashPassword(password))) throw new Error('Incorrect email or password')
-    const normalized = { id: String(user.id), name: user.name, email: user.email }
+    const normalized = { id: String(user.id), name: user.name, email: user.email, role: user.role || 'user' }
     if (user.password) {
       const next = sourceUsers.map((item) => item.id === user.id ? { ...item, passwordHash, password: undefined } : item)
       write(USERS_KEY, next)
@@ -219,7 +224,13 @@ export function AppDataProvider({ children }) {
 
   function confirmBooking(booking) {
     if (!activeUser) throw new Error('Please sign in before confirming a booking.')
-    const record = { ...booking, id: booking.id || stableId('booking'), userId: activeUser.id, createdAt: new Date().toISOString() }
+    const record = {
+      ...booking,
+      eventId: booking.eventId ?? booking.event?.id ?? null,
+      id: booking.id || stableId('booking'),
+      userId: activeUser.id,
+      createdAt: new Date().toISOString(),
+    }
     setBookings((current) => [...current, record])
     return record
   }
@@ -231,7 +242,7 @@ export function AppDataProvider({ children }) {
       : [...current, { userId: activeUser.id, eventId: event.id, event }])
   }
 
-  const value = { activeUser, users, events, seedEvents, publishedEvents, bookings: bookings.filter((item) => item.userId === activeUser?.id), allBookings: bookings, savedEvents: savedEvents.filter((item) => item.userId === activeUser?.id), itineraries: itineraries.filter((item) => item.userId === activeUser?.id), profile: profiles[activeUser?.id] || null, preferences: preferences[activeUser?.id] || null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
+  const value = { activeUser, users, events, seedEvents, publishedEvents, promoCodes: initialData.promoCodes, bookings: bookings.filter((item) => item.userId === activeUser?.id), allBookings: bookings, savedEvents: savedEvents.filter((item) => item.userId === activeUser?.id), itineraries: itineraries.filter((item) => item.userId === activeUser?.id), profile: profiles[activeUser?.id] || null, preferences: preferences[activeUser?.id] || null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
 }
 

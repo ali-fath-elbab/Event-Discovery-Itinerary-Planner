@@ -35,6 +35,11 @@ export default function UpcomingBookings({
             onDownloadInvoice={onDownloadInvoice}
           />
         ))}
+        {bookings.length === 0 && (
+          <p className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500">
+            No bookings yet. Confirm a ticket from Events to see it here.
+          </p>
+        )}
       </div>
     </section>
   )
