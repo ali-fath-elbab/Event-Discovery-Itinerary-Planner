@@ -5,6 +5,9 @@ import HomePage from '../pages/HomePage.jsx'
 import DashboardPage from '../pages/DashboardPage.jsx'
 import AllEventsPage from '../pages/AllEventsPage.jsx'
 import EventDetailsPage from '../pages/EventDetailsPage.jsx'
+import LoginPage from '../pages/LoginPage'
+import RegisterPage from '../pages/RegisterPage'
+import CreateEventPage from '../pages/CreateEventPage'
 
 import { formatCurrency } from '../utils/formatters.js'
 import Navbar from '../components/Navbar.jsx'
@@ -142,10 +145,10 @@ export default function AppRouter() {
         <Route path="/events/:id" element={<EventDetailsRoute />} />
         <Route path="/checkout" element={<CheckoutPlaceholder />} />
         <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/create-event" element={<PagePlaceholder />} />
-        <Route path="/login" element={<PagePlaceholder />} />
+        <Route path="/create-event" element={<CreateEventPage />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/profile" element={<PagePlaceholder />} />
-        <Route path="/register" element={<PagePlaceholder />} />
+        <Route path="/register" element={<RegisterPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
