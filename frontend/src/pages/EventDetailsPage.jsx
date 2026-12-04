@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { searchableEvents } from '../data/events.js'
 import { buildEventDetails, getRelatedEvents } from '../data/eventDetails.js'
+import { useAppData } from '../context/AppDataContext.jsx'
 import { formatCurrency, shiftClockTime, toIsoClock } from '../utils/formatters.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import Navbar from '../components/Navbar.jsx'
@@ -56,15 +56,16 @@ const performerTones = {
 
 export default function EventDetailsPage() {
   const { id } = useParams()
+  const { events } = useAppData()
   const navigate = useNavigate()
   const [navSearch, setNavSearch] = useState('')
   const [activeTab, setActiveTab] = useState('about')
   const [shared, setShared] = useState(false)
   const [quantities, setQuantities] = useLocalStorage(ticketStorageKey(id), DEFAULT_QUANTITIES)
 
-  const event = useMemo(() => searchableEvents.find((item) => String(item.id) === id), [id])
+  const event = useMemo(() => events.find((item) => String(item.id) === String(id)), [events, id])
   const details = useMemo(() => (event ? buildEventDetails(event) : null), [event])
-  const relatedEvents = useMemo(() => (event ? getRelatedEvents(event, searchableEvents) : []), [event])
+  const relatedEvents = useMemo(() => (event ? getRelatedEvents(event, events) : []), [event, events])
 
   useEffect(() => {
     setActiveTab('about')

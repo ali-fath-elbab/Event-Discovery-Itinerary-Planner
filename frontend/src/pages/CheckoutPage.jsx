@@ -10,6 +10,7 @@ import validateCheckout from '../components/checkout/validateCheckout.js'
 import ProfileNavbar from '../components/profile/ProfileNavbar.jsx'
 import { checkoutDefaults, checkoutPromoCode, deliveryLabels, formatMoney, getCheckoutBooking, getCheckoutTotals, paymentLabels } from '../data/checkout.js'
 import './CheckoutPage.css'
+import { useAppData } from '../context/AppDataContext.jsx'
 
 export default function CheckoutPage() {
   const location = useLocation()
@@ -18,6 +19,7 @@ export default function CheckoutPage() {
 
 function Checkout({ booking }) {
   const [values, setValues] = useState({ ...checkoutDefaults })
+  const { activeUser, profile, confirmBooking, promoCodes } = useAppData()
   const [delivery, setDelivery] = useState('digital')
   const [payment, setPayment] = useState('card')
   const [saveCard, setSaveCard] = useState(true)
@@ -34,6 +36,16 @@ function Checkout({ booking }) {
   useEffect(() => {
     if ((confirmationOpen || information) && !dialog.current.open) dialog.current.showModal()
   }, [confirmationOpen, information])
+
+  useEffect(() => {
+    if (!activeUser) return
+    setValues((current) => ({
+      ...current,
+      fullName: profile?.fullName || activeUser.name,
+      email: profile?.email || activeUser.email,
+      phone: profile?.phone || current.phone,
+    }))
+  }, [activeUser, profile])
 
   function field(name) {
     return {
@@ -68,7 +80,7 @@ function Checkout({ booking }) {
 
   function applyPromo() {
     const code = promo.input.trim().toUpperCase()
-    const applied = code === checkoutPromoCode ? code : ''
+    const applied = promoCodes[code] ? code : ''
     const discount = getCheckoutTotals(booking, delivery, applied).discount
     let message = 'That promo code is invalid. Try ' + checkoutPromoCode + ' for 10% off tickets.'
     if (!code) message = 'Enter a promo or voucher code.'
@@ -91,14 +103,28 @@ function Checkout({ booking }) {
 
     const reference = crypto.randomUUID().slice(0, 8).toUpperCase()
     const fawryCode = payment === 'fawry' ? String(100000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000000) : ''
-    setConfirmation({
+    const nextConfirmation = {
       reference: 'ENT-' + reference,
       fawryCode,
       total: totals.total,
       paymentLabel: paymentLabels[payment],
       deliveryLabel: deliveryLabels[delivery],
       deliveryDetail: delivery === 'digital' ? values.email : delivery === 'courier' ? values.address : values.outlet,
-    })
+    }
+    try {
+      confirmBooking({
+        reference: nextConfirmation.reference,
+        event: booking.event,
+        items: booking.items,
+        total: totals.total,
+        payment: paymentLabels[payment],
+        delivery: deliveryLabels[delivery],
+      })
+    } catch (error) {
+      setInformation(error.message)
+      return
+    }
+    setConfirmation(nextConfirmation)
     setValues({ ...values, cardNumber: '', expiry: '', cvv: '' })
     setConfirmationOpen(true)
   }

@@ -3,8 +3,15 @@ const storeName = 'images'
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
-    const request = window.indexedDB.open(databaseName, 1)
-    request.onupgradeneeded = () => request.result.createObjectStore(storeName)
+    const request = window.indexedDB.open(databaseName, 2)
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(storeName)) {
+        request.result.createObjectStore(storeName)
+      }
+      if (!request.result.objectStoreNames.contains('assets')) {
+        request.result.createObjectStore('assets')
+      }
+    }
     request.onerror = () => reject(request.error)
     request.onsuccess = () => resolve(request.result)
   })

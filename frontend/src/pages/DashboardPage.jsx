@@ -11,10 +11,11 @@ import {
   bookings as initialBookings,
   savedEvents as initialSavedEvents,
 } from '../data/dashboard.js'
+import { useAppData } from '../context/AppDataContext.jsx'
 
 const savedEventsStorageKey = 'entrada-dashboard-saved-events'
 
-function DashboardHeader({ onPlanItinerary }) {
+function DashboardHeader({ onPlanItinerary, name }) {
   return (
     <header className="space-y-4">
       <nav
@@ -34,7 +35,7 @@ function DashboardHeader({ onPlanItinerary }) {
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl md:text-4xl">
-            Welcome Back, Mazen Essam
+            Welcome Back, {name || 'Guest'}
           </h1>
           <p className="mt-1 text-xs font-medium text-gray-500 sm:text-sm">
             Manage your booked cultural itineraries, ticket passes, live events, and
@@ -126,20 +127,20 @@ function DashboardFooter() {
 
 export default function DashboardPage() {
   const navigate = useNavigate()
-  const [saved, setSaved] = useState(() => {
+  const { activeUser, bookings: accountBookings, savedEvents: accountSavedEvents, toggleSavedEvent } = useAppData()
+  const [legacySaved, setLegacySaved] = useState(() => {
     const stored = window.localStorage.getItem(savedEventsStorageKey)
     return stored ? JSON.parse(stored) : initialSavedEvents
   })
   const [selectedBooking, setSelectedBooking] = useState(null)
   const [notice, setNotice] = useState('')
-  const totalSpending = useMemo(
-    () => initialBookings.reduce((sum, booking) => sum + booking.total, 0),
-    [],
-  )
+  const saved = activeUser ? accountSavedEvents.map((item) => item.event) : legacySaved
+  const dashboardBookings = activeUser ? accountBookings : initialBookings
+  const totalSpending = useMemo(() => dashboardBookings.reduce((sum, booking) => sum + Number(booking.total || 0), 0), [dashboardBookings])
 
   useEffect(() => {
-    window.localStorage.setItem(savedEventsStorageKey, JSON.stringify(saved))
-  }, [saved])
+    if (!activeUser) window.localStorage.setItem(savedEventsStorageKey, JSON.stringify(legacySaved))
+  }, [activeUser, legacySaved])
 
   const showNotice = (message) => {
     setNotice(message)
@@ -147,7 +148,8 @@ export default function DashboardPage() {
   }
 
   const removeSavedEvent = (eventId) => {
-    setSaved((events) => events.filter((event) => event.id !== eventId))
+    if (activeUser) toggleSavedEvent({ id: eventId })
+    else setLegacySaved((events) => events.filter((event) => event.id !== eventId))
     showNotice('Event removed from your watchlist.')
   }
 
@@ -166,8 +168,8 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-[#fcfcfc] text-slate-900">
       <DashboardHeaderBar />
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-        <DashboardHeader onPlanItinerary={() => navigate('/events')} />
-        <DashboardStats bookings={initialBookings} savedEvents={saved} />
+        <DashboardHeader name={activeUser?.name} onPlanItinerary={() => navigate('/events')} />
+        <DashboardStats bookings={dashboardBookings} savedEvents={saved} />
         <section
           className="grid grid-cols-1 gap-6 lg:grid-cols-12"
           aria-label="Event Attendance Analytics"
@@ -176,7 +178,7 @@ export default function DashboardPage() {
           <CategoryChart />
         </section>
         <UpcomingBookings
-          bookings={initialBookings}
+          bookings={dashboardBookings}
           onViewTicket={setSelectedBooking}
           onAddToItinerary={(booking) =>
             showNotice(`${booking.title} added to your itinerary.`)

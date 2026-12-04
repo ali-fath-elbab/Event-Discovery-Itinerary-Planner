@@ -17,7 +17,7 @@ async function canDisplayImage(file) {
   }
 }
 
-export default function useProfileImage(name, original) {
+export default function useProfileImage(name, original, scope = 'guest') {
   const [image, setImage] = useState(null)
   const [preview, setPreview] = useState(original)
   const [error, setError] = useState('')
@@ -29,7 +29,8 @@ export default function useProfileImage(name, original) {
   useEffect(() => {
     let active = true
     const initialRevision = revision.current
-    pending.current = readProfileImage(name).then((stored) => {
+    const storageName = `${scope}:${name}`
+    pending.current = readProfileImage(storageName).then((stored) => stored || readProfileImage(name)).then((stored) => {
       if (!active) return
       saved.current = stored instanceof Blob ? stored : null
       if (revision.current === initialRevision) setImage(saved.current)
@@ -41,7 +42,7 @@ export default function useProfileImage(name, original) {
       selection.current += 1
       revision.current += 1
     }
-  }, [name])
+  }, [name, scope])
 
   useEffect(() => {
     if (!image) {
@@ -74,7 +75,7 @@ export default function useProfileImage(name, original) {
     // Save one image at a time for this slot so a slow write cannot overwrite a newer selection.
     pending.current = pending.current.then(async () => {
       try {
-        await saveProfileImage(name, file)
+        await saveProfileImage(`${scope}:${name}`, file)
         saved.current = file
       } catch {
         if (currentRevision !== revision.current) return

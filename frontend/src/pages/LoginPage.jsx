@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/auth/AuthLayout'
 import AuthInput from '../components/auth/AuthInput'
+import { useAppData } from '../context/AppDataContext.jsx'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const { loginAccount } = useAppData()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(false)
@@ -13,7 +15,7 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     let newErrors = {}
@@ -35,37 +37,11 @@ export default function LoginPage() {
       return
     }
 
-    const users = JSON.parse(localStorage.getItem('entradaUsers')) || []
-
-    const user = users.find(
-      (item) =>
-        item.email.toLowerCase() === email.trim().toLowerCase() &&
-        item.password === password
-    )
-
-    if (!user) {
-      setMessage('Incorrect email or password')
+    try {
+      await loginAccount(email, password, remember)
+    } catch (error) {
+      setMessage(error.message || 'Incorrect email or password')
       return
-    }
-
-    const currentUser = {
-      id: user.id,
-      name: user.name,
-      email: user.email
-    }
-
-    if (remember) {
-      localStorage.setItem(
-        'entradaCurrentUser',
-        JSON.stringify(currentUser)
-      )
-      sessionStorage.removeItem('entradaCurrentUser')
-    } else {
-      sessionStorage.setItem(
-        'entradaCurrentUser',
-        JSON.stringify(currentUser)
-      )
-      localStorage.removeItem('entradaCurrentUser')
     }
 
     setMessage('Signed in successfully!')

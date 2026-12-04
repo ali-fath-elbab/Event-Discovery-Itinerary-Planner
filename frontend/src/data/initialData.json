@@ -1,0 +1,21 @@
+{
+  "categories": ["Concerts", "Comedy", "Nightlife", "Art & Theatre", "Festivals", "Sports"],
+  "venues": ["Teatro 90", "Cairo Jazz Club 610", "AUC Tahrir", "Grand Egyptian Museum", "Al Manara Arena", "Cairo Stadium", "Sayed Darwish Theatre", "El Arena", "Zed Park", "Boom Room"],
+  "promoCodes": { "DESO10": { "type": "percentage", "value": 10, "label": "10% off tickets" } },
+  "profileDefaults": {
+    "fullName": "Sherine Abdel Wahab",
+    "birthDate": "1994-08-14",
+    "phone": "100 123 4567",
+    "identity": "29408140102938",
+    "language": "en"
+  },
+  "preferenceDefaults": {
+    "whatsapp": true,
+    "sms": true,
+    "earlyBird": true,
+    "weekend": false,
+    "twoFactor": true,
+    "district": "New Cairo & Tagamoa",
+    "defaultPayment": "meeza"
+  }
+}

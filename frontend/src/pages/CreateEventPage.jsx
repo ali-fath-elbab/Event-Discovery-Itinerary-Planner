@@ -1,6 +1,6 @@
 
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 
 import {
   initialFormData,
@@ -15,11 +15,13 @@ import EventTicketSection from '../components/create-event/EventTicketSection'
 import EventMediaSection from '../components/create-event/EventMediaSection'
 import EventOrganizerSection from '../components/create-event/EventOrganizerSection'
 import EventPreviewSidebar from '../components/create-event/EventPreviewSidebar'
+import { useAppData } from '../context/AppDataContext.jsx'
 
-function getSavedDraft() {
+function getSavedDraft(userId) {
   try {
     const draft = localStorage.getItem('entradaEventDraft')
-    return draft ? JSON.parse(draft) : null
+    const parsed = draft ? JSON.parse(draft) : null
+    return parsed && (!parsed.creatorId || parsed.creatorId === userId) ? parsed : null
   } catch {
     return null
   }
@@ -296,7 +298,10 @@ function CreateEventFooter() {
 }
 
 export default function CreateEventPage() {
-  const [savedDraft] = useState(() => getSavedDraft())
+  const navigate = useNavigate()
+  const { activeUser, saveEvent: savePublishedEvent, saveDraft: saveEventDraft } = useAppData()
+  const [savedDraft] = useState(() => getSavedDraft(activeUser?.id))
+  const eventIdRef = useRef(savedDraft?.id || `event-${Date.now()}-${Math.random().toString(36).slice(2)}`)
 
   const [formData, setFormData] = useState(() => ({
     ...initialFormData,
@@ -313,6 +318,7 @@ export default function CreateEventPage() {
   )
 
   const [heroPosterPreview, setHeroPosterPreview] = useState('')
+  const [heroPosterFile, setHeroPosterFile] = useState(null)
   const [heroPosterName, setHeroPosterName] = useState(
     savedDraft?.heroPosterName || ''
   )
@@ -415,6 +421,7 @@ export default function CreateEventPage() {
 
     if (posterType === 'hero') {
       setHeroPosterName(file.name)
+      setHeroPosterFile(file)
       setHeroPosterPreview(URL.createObjectURL(file))
     } else {
       setSquarePosterName(file.name)
@@ -462,6 +469,7 @@ export default function CreateEventPage() {
 
     try {
       const draft = {
+        id: eventIdRef.current,
         formData,
         ticketTiers,
         heroPosterName,
@@ -469,10 +477,7 @@ export default function CreateEventPage() {
         updatedAt: new Date().toISOString()
       }
 
-      localStorage.setItem(
-        'entradaEventDraft',
-        JSON.stringify(draft)
-      )
+      saveEventDraft(draft)
 
       setErrors([])
       setFeedback('Draft saved successfully on this device.')
@@ -576,7 +581,7 @@ export default function CreateEventPage() {
     return newErrors
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     setFeedback('')
@@ -593,13 +598,6 @@ export default function CreateEventPage() {
     }
 
     try {
-      const storedEvents = JSON.parse(
-        localStorage.getItem('entradaEvents') || '[]'
-      )
-
-      const savedEvents = Array.isArray(storedEvents)
-        ? storedEvents
-        : []
 
       const totalInventory = ticketTiers.reduce(
         (total, tier) => total + Number(tier.quantity),
@@ -613,7 +611,7 @@ export default function CreateEventPage() {
       )
 
       const newEvent = {
-        id: Date.now(),
+        id: eventIdRef.current,
         ...formData,
         ticketTiers: ticketTiers.map((tier) => ({
           ...tier,
@@ -628,18 +626,12 @@ export default function CreateEventPage() {
         createdAt: new Date().toISOString()
       }
 
-      savedEvents.push(newEvent)
-
-      localStorage.setItem(
-        'entradaEvents',
-        JSON.stringify(savedEvents)
-      )
-
-      localStorage.removeItem('entradaEventDraft')
+      await savePublishedEvent(newEvent, heroPosterFile)
 
       setErrors([])
-      setFeedback('Event submitted successfully for review.')
+      setFeedback('Event published successfully.')
       setFeedbackType('success')
+      navigate('/events')
     } catch {
       setFeedback('Could not submit the event. Please check your browser storage.')
       setFeedbackType('error')

@@ -1,10 +1,13 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/auth/AuthLayout'
 import RegisterInput from '../components/auth/RegisterInput'
+import { useAppData } from '../context/AppDataContext.jsx'
 
 export default function RegisterPage() {
+  const navigate = useNavigate()
+  const { registerAccount } = useAppData()
   const [fullName, setFullName] = useState('')
   const [countryCode, setCountryCode] = useState('+20')
   const [phone, setPhone] = useState('')
@@ -57,7 +60,7 @@ export default function RegisterPage() {
     return newErrors
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     setMessage('')
@@ -69,33 +72,13 @@ export default function RegisterPage() {
       return
     }
 
-    const users = JSON.parse(localStorage.getItem('entradaUsers')) || []
-
-    const emailExists = users.some(
-      (user) => user.email.toLowerCase() === email.trim().toLowerCase()
-    )
-
-    if (emailExists) {
-      setErrors({
-        email: 'An account with this email already exists'
-      })
-      return
+    try {
+      await registerAccount({ fullName, countryCode, phone, email, password })
+      setMessage('Account created successfully. You are now signed in.')
+      window.setTimeout(() => navigate('/profile'), 250)
+    } catch (error) {
+      setErrors({ email: error.message || 'Could not create this account' })
     }
-
-    const newUser = {
-      id: Date.now(),
-      name: fullName.trim(),
-      email: email.trim().toLowerCase(),
-      password: password,
-      countryCode: countryCode,
-      phone: phone.trim()
-    }
-
-    users.push(newUser)
-
-    localStorage.setItem('entradaUsers', JSON.stringify(users))
-
-    setMessage('Account created successfully. You can now sign in.')
   }
 
   const heroContent = (

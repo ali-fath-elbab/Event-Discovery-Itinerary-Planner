@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { FaIcon } from './Icon.jsx'
+import { useAppData } from '../context/AppDataContext.jsx'
 
 const navLinkClass = ({ isActive }) =>
   `hover:text-slate-950 transition ${isActive ? 'font-bold text-slate-950' : ''}`
 
 export default function Navbar({ search, onSearchChange, onSearchSubmit }) {
   const [language, setLanguage] = useState('EN')
+  const { activeUser } = useAppData()
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -66,14 +68,14 @@ export default function Navbar({ search, onSearchChange, onSearchSubmit }) {
                 title="Go to Dashboard / Login"
                 className="flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-amber-500 active:scale-95"
               >
-                <span>Login / Register</span>
+                <span>{activeUser?.name || 'Login / Register'}</span>
               </Link>
               <Link
                 to="/profile"
                 title="User Profile & Dashboard"
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-slate-700 transition hover:bg-gray-50"
               >
-                <FaIcon name="user" style="regular" className="text-xs" />
+                {activeUser?.name?.slice(0, 1).toUpperCase() || <FaIcon name="user" style="regular" className="text-xs" />}
               </Link>
             </div>
           </div>

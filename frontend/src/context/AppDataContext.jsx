@@ -1,0 +1,199 @@
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import initialData from '../data/initialData.json'
+import { searchableEvents } from '../data/events.js'
+import { normalizeEvent } from '../data/eventCatalog.js'
+import { readImageAsset, saveImageAsset, fileToObjectUrl } from '../data/imageStorage.js'
+
+const AppDataContext = createContext(null)
+const USERS_KEY = 'entradaUsers'
+const ACTIVE_KEY = 'entradaCurrentUser'
+const EVENTS_KEY = 'entradaEvents'
+const DRAFT_KEY = 'entradaEventDraft'
+const PROFILES_KEY = 'entradaProfiles'
+const PREFS_KEY = 'entradaPreferences'
+const BOOKINGS_KEY = 'entradaBookings'
+const SAVED_KEY = 'entradaSavedEvents'
+const ITINERARY_KEY = 'entradaItineraries'
+
+const read = (key, fallback) => {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value ?? fallback
+  } catch {
+    return fallback
+  }
+}
+
+const readActiveUser = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(ACTIVE_KEY) || localStorage.getItem(ACTIVE_KEY) || 'null')
+  } catch {
+    return null
+  }
+}
+
+const write = (key, value) => localStorage.setItem(key, JSON.stringify(value))
+
+function stableId(prefix) {
+  return `${prefix}-${crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`
+}
+
+async function hashPassword(password) {
+  const bytes = new TextEncoder().encode(password)
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+export function AppDataProvider({ children }) {
+  const [users, setUsers] = useState(() => read(USERS_KEY, []))
+  const [activeUser, setActiveUser] = useState(readActiveUser)
+  const [storedEvents, setStoredEvents] = useState(() => read(EVENTS_KEY, []))
+  const [profiles, setProfiles] = useState(() => read(PROFILES_KEY, {}))
+  const [preferences, setPreferences] = useState(() => read(PREFS_KEY, {}))
+  const [bookings, setBookings] = useState(() => read(BOOKINGS_KEY, []))
+  const [savedEvents, setSavedEvents] = useState(() => read(SAVED_KEY, []))
+  const [itineraries, setItineraries] = useState(() => read(ITINERARY_KEY, []))
+  const [imageUrls, setImageUrls] = useState({})
+
+  useEffect(() => {
+    let cancelled = false
+    async function migrate() {
+      const nextUsers = []
+      for (const user of users) {
+        if (!user?.email) continue
+        if (user.passwordHash) nextUsers.push({ ...user, id: String(user.id || stableId('user')) })
+        else if (user.password) nextUsers.push({ ...user, id: String(user.id || stableId('user')), passwordHash: await hashPassword(user.password), password: undefined })
+        else nextUsers.push({ ...user, id: String(user.id || stableId('user')) })
+      }
+      if (cancelled) return
+      write(USERS_KEY, nextUsers)
+      setUsers(nextUsers)
+      const migratedEvents = storedEvents.map((event) => ({ ...event, id: String(event.id || stableId('event')), creatorId: event.creatorId || activeUser?.id || null }))
+      write(EVENTS_KEY, migratedEvents)
+      setStoredEvents(migratedEvents)
+    }
+    migrate()
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => { write(PROFILES_KEY, profiles) }, [profiles])
+  useEffect(() => { write(PREFS_KEY, preferences) }, [preferences])
+  useEffect(() => { write(BOOKINGS_KEY, bookings) }, [bookings])
+  useEffect(() => { write(SAVED_KEY, savedEvents) }, [savedEvents])
+  useEffect(() => { write(ITINERARY_KEY, itineraries) }, [itineraries])
+
+  useEffect(() => {
+    if (!activeUser) return
+    const account = profiles[activeUser.id]
+    if (!account) {
+      setProfiles((current) => ({ ...current, [activeUser.id]: { ...initialData.profileDefaults, fullName: activeUser.name, email: activeUser.email } }))
+    }
+    if (!preferences[activeUser.id]) setPreferences((current) => ({ ...current, [activeUser.id]: { ...initialData.preferenceDefaults, paymentMethods: [] } }))
+  }, [activeUser])
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all(storedEvents.filter((event) => event.imageRef).map(async (event) => {
+      const blob = await readImageAsset(event.imageRef).catch(() => null)
+      return [event.id, fileToObjectUrl(blob)]
+    })).then((entries) => {
+      if (cancelled) return
+      setImageUrls((current) => ({ ...current, ...Object.fromEntries(entries.filter(([, url]) => url)) }))
+    })
+    return () => { cancelled = true }
+  }, [storedEvents])
+
+  const events = useMemo(() => {
+    const byId = new Map(searchableEvents.map((event) => [String(event.id), normalizeEvent(event)]))
+    storedEvents.filter((event) => event.status !== 'draft').forEach((event) => byId.set(String(event.id), normalizeEvent(event, imageUrls[event.id])))
+    return [...byId.values()]
+  }, [storedEvents, imageUrls])
+
+  async function registerAccount(details) {
+    const email = details.email.trim().toLowerCase()
+    if (users.some((user) => user.email.toLowerCase() === email)) throw new Error('An account with this email already exists')
+    const user = { id: stableId('user'), name: details.fullName.trim(), email, countryCode: details.countryCode, phone: details.phone.trim(), passwordHash: await hashPassword(details.password) }
+    const next = [...users, user]
+    write(USERS_KEY, next)
+    setUsers(next)
+    await loginAccount(email, details.password, true, next)
+    return user
+  }
+
+  async function loginAccount(emailInput, password, remember = false, sourceUsers = users) {
+    const email = emailInput.trim().toLowerCase()
+    const user = sourceUsers.find((item) => item.email.toLowerCase() === email)
+    const passwordHash = user?.passwordHash || (user?.password ? await hashPassword(password) : '')
+    if (!user || passwordHash !== (user.passwordHash || await hashPassword(password))) throw new Error('Incorrect email or password')
+    const normalized = { id: String(user.id), name: user.name, email: user.email }
+    if (user.password) {
+      const next = sourceUsers.map((item) => item.id === user.id ? { ...item, passwordHash, password: undefined } : item)
+      write(USERS_KEY, next)
+      setUsers(next)
+    }
+    if (remember) {
+      localStorage.setItem(ACTIVE_KEY, JSON.stringify(normalized))
+      sessionStorage.removeItem(ACTIVE_KEY)
+    } else {
+      sessionStorage.setItem(ACTIVE_KEY, JSON.stringify(normalized))
+      localStorage.removeItem(ACTIVE_KEY)
+    }
+    setActiveUser(normalized)
+    return normalized
+  }
+
+  function logout() {
+    localStorage.removeItem(ACTIVE_KEY)
+    sessionStorage.removeItem(ACTIVE_KEY)
+    setActiveUser(null)
+  }
+
+  async function saveEvent(event, imageBlob) {
+    const id = String(event.id || stableId('event'))
+    const imageRef = imageBlob ? `event:${id}:cover` : event.imageRef
+    if (imageBlob) await saveImageAsset(imageRef, imageBlob)
+    const record = { ...event, id, imageRef, creatorId: event.creatorId || activeUser?.id || null, status: 'published' }
+    const next = [...storedEvents.filter((item) => String(item.id) !== id), record]
+    write(EVENTS_KEY, next)
+    setStoredEvents(next)
+    window.dispatchEvent(new Event('entrada-events-updated'))
+    return record
+  }
+
+  function saveDraft(draft) {
+    write(DRAFT_KEY, { ...draft, id: String(draft.id || stableId('draft')), creatorId: activeUser?.id || null, status: 'draft' })
+  }
+
+  function updateProfile(next) {
+    if (!activeUser) return
+    setProfiles((current) => ({ ...current, [activeUser.id]: { ...current[activeUser.id], ...next } }))
+  }
+
+  function updatePreferences(next) {
+    if (!activeUser) return
+    setPreferences((current) => ({ ...current, [activeUser.id]: { ...current[activeUser.id], ...next } }))
+  }
+
+  function confirmBooking(booking) {
+    if (!activeUser) throw new Error('Please sign in before confirming a booking.')
+    const record = { ...booking, id: booking.id || stableId('booking'), userId: activeUser.id, createdAt: new Date().toISOString() }
+    setBookings((current) => [...current, record])
+    return record
+  }
+
+  function toggleSavedEvent(event) {
+    if (!activeUser) return
+    setSavedEvents((current) => current.some((item) => item.userId === activeUser.id && String(item.eventId) === String(event.id))
+      ? current.filter((item) => !(item.userId === activeUser.id && String(item.eventId) === String(event.id)))
+      : [...current, { userId: activeUser.id, eventId: event.id, event }])
+  }
+
+  const value = { activeUser, users, events, bookings: bookings.filter((item) => item.userId === activeUser?.id), allBookings: bookings, savedEvents: savedEvents.filter((item) => item.userId === activeUser?.id), itineraries: itineraries.filter((item) => item.userId === activeUser?.id), profile: profiles[activeUser?.id] || null, preferences: preferences[activeUser?.id] || null, registerAccount, loginAccount, logout, saveEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
+  return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
+}
+
+export function useAppData() {
+  const value = useContext(AppDataContext)
+  if (!value) throw new Error('useAppData must be used inside AppDataProvider')
+  return value
+}

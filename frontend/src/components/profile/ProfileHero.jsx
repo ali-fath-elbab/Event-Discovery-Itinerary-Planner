@@ -4,11 +4,11 @@ import avatarImage from '../../../../phase-2-archive/assets/IMAGES/Ar3a.jpg'
 import { defaultProfile } from '../../data/profile.js'
 import useProfileImage from './useProfileImage.js'
 
-export default function ProfileHero({ profile }) {
+export default function ProfileHero({ profile, stats = {} }) {
   const coverInput = useRef(null)
   const avatarInput = useRef(null)
-  const { preview: cover, selectImage: selectCover, error: coverError } = useProfileImage('cover', coverImage)
-  const { preview: avatar, selectImage: selectAvatar, error: avatarError } = useProfileImage('avatar', avatarImage)
+  const { preview: cover, selectImage: selectCover, error: coverError } = useProfileImage('cover', coverImage, profile.id)
+  const { preview: avatar, selectImage: selectAvatar, error: avatarError } = useProfileImage('avatar', avatarImage, profile.id)
 
   return (
     <section className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -80,7 +80,7 @@ export default function ProfileHero({ profile }) {
 
                     <div className="rounded-xl bg-white px-3 py-2 text-center shadow-sm sm:px-4">
                         <span className="block text-xl font-extrabold text-slate-900 sm:text-2xl">
-                            24
+                            {stats.attended ?? 0}
                         </span>
                         <span className="block text-xs text-slate-500">
                             Events Attended
@@ -89,7 +89,7 @@ export default function ProfileHero({ profile }) {
 
                     <div className="rounded-xl bg-white px-3 py-2 text-center shadow-sm sm:px-4">
                         <span className="block text-xl font-extrabold text-slate-900 sm:text-2xl">
-                            12
+                            {stats.saved ?? 0}
                         </span>
                         <span className="block text-xs text-slate-500">
                             Saved Watchlist
@@ -98,7 +98,7 @@ export default function ProfileHero({ profile }) {
 
                     <div className="rounded-xl bg-white px-3 py-2 text-center shadow-sm sm:px-4">
                         <span className="block text-xl font-extrabold text-amber-600 sm:text-2xl">
-                            3
+                            {stats.tickets ?? 0}
                         </span>
                         <span className="block text-xs text-slate-500">
                             Active Tickets

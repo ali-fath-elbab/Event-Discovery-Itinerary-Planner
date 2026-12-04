@@ -7,7 +7,6 @@ import {
   PRICE_OPTIONS,
   SORT_OPTIONS,
   VENUE_OPTIONS,
-  searchableEvents,
 } from '../data/events.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import Navbar from '../components/Navbar.jsx'
@@ -19,6 +18,7 @@ import EmptyState from '../components/EmptyState.jsx'
 import Pagination from '../components/Pagination.jsx'
 import GenreCard from '../components/GenreCard.jsx'
 import { MaterialIcon } from '../components/Icon.jsx'
+import { useAppData } from '../context/AppDataContext.jsx'
 
 const PAGE_SIZE = 12
 
@@ -30,6 +30,7 @@ function matchesPrice(event, filter) {
 }
 
 export default function AllEventsPage() {
+  const { events } = useAppData()
   const [searchParams] = useSearchParams()
   const [search, setSearch] = useState(searchParams.get('q') ?? '')
   const [dateFilter, setDateFilter] = useState('all')
@@ -42,7 +43,7 @@ export default function AllEventsPage() {
 
   const filteredEvents = useMemo(() => {
     const term = search.trim().toLowerCase()
-    const result = searchableEvents.filter((event) => {
+    const result = events.filter((event) => {
       if (term && !event.searchText.includes(term)) return false
       if (dateFilter !== 'all' && !event.dateISO.startsWith(dateFilter)) return false
       if (categoryFilter !== 'all' && event.category !== categoryFilter) return false
@@ -53,7 +54,7 @@ export default function AllEventsPage() {
     if (sortBy === 'price-asc') return [...result].sort((a, b) => a.price - b.price)
     if (sortBy === 'price-desc') return [...result].sort((a, b) => b.price - a.price)
     return [...result].sort((a, b) => a.dateISO.localeCompare(b.dateISO))
-  }, [search, dateFilter, categoryFilter, venueFilter, priceFilter, sortBy])
+  }, [events, search, dateFilter, categoryFilter, venueFilter, priceFilter, sortBy])
 
   useEffect(() => {
     setPage(1)

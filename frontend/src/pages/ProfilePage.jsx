@@ -11,13 +11,15 @@ import ProfilePreferences from '../components/profile/ProfilePreferences.jsx'
 import ProfileSections from '../components/profile/ProfileSections.jsx'
 import ProfileSecurity from '../components/profile/ProfileSecurity.jsx'
 import ProfileTastes from '../components/profile/ProfileTastes.jsx'
-import useProfileStorage from '../components/profile/useProfileStorage.js'
-import { bookings, defaultPreferences, defaultProfile } from '../data/profile.js'
+import { defaultPreferences, defaultProfile } from '../data/profile.js'
+import { useAppData } from '../context/AppDataContext.jsx'
 import './ProfilePage.css'
 
 export default function ProfilePage({ showChrome = true }) {
-  const [profile, saveProfile] = useProfileStorage('entrada.profile.details', defaultProfile)
-  const [preferences, savePreferences] = useProfileStorage('entrada.profile.notifications', defaultPreferences)
+  const { activeUser, profile: activeProfile, preferences: activePreferences, bookings: userBookings, savedEvents, updateProfile, updatePreferences } = useAppData()
+  const profile = { id: activeUser?.id || 'guest', ...(activeProfile || { ...defaultProfile, ...(activeUser ? { fullName: activeUser.name, email: activeUser.email } : {}) }) }
+  const preferences = activePreferences || defaultPreferences
+  const accountBookings = userBookings
   const [dialog, setDialog] = useState(null)
   const dialogRef = useRef(null)
   const paymentMethods = getPaymentMethods(preferences)
@@ -29,7 +31,7 @@ export default function ProfilePage({ showChrome = true }) {
 
   function changePreference(name, value) {
     try {
-      savePreferences({ ...preferences, [name]: value })
+      updatePreferences({ [name]: value })
     } catch {
       setDialog({ title: 'Preferences could not be saved', message: 'Check that browser storage is available and try again.' })
     }
@@ -37,8 +39,7 @@ export default function ProfilePage({ showChrome = true }) {
 
   function savePaymentMethods(methods, preferredDefault) {
     const nextDefault = methods.find(({ id }) => id === preferredDefault)?.id ?? methods[0]?.id ?? ''
-    savePreferences({
-      ...preferences,
+    updatePreferences({
       paymentMethods: methods,
       paymentMethodsInitialized: true,
       defaultPayment: nextDefault,
@@ -69,7 +70,7 @@ export default function ProfilePage({ showChrome = true }) {
   }
 
   function exportBookings() {
-    const file = new Blob([JSON.stringify(bookings, null, 2)], { type: 'application/json' })
+    const file = new Blob([JSON.stringify(accountBookings, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(file)
     const link = document.createElement('a')
     link.href = url
@@ -86,12 +87,12 @@ export default function ProfilePage({ showChrome = true }) {
       {showChrome && <ProfileNavbar />}
       <main id="main-content" className="w-full flex-1 py-8 sm:py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-          <ProfileHero profile={profile} />
+          <ProfileHero profile={profile} stats={{ attended: accountBookings.length, saved: savedEvents.length, tickets: accountBookings.reduce((sum, booking) => sum + (booking.items?.reduce((count, item) => count + item.quantity, 0) || 0), 0) }} />
           <ProfileSections onHistory={() => setDialog({ title: 'Order History & Invoices', history: true })} />
 
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             <div className="flex flex-col gap-8 lg:col-span-8">
-              <PersonalDetails profile={profile} onSave={saveProfile} />
+              <PersonalDetails profile={profile} onSave={updateProfile} />
               <ProfileSecurity email={profile.email} twoFactor={preferences.twoFactor} onTwoFactorChange={(value) => changePreference('twoFactor', value)} />
               <ProfilePayments
                 defaultPayment={defaultPayment}
@@ -124,7 +125,7 @@ export default function ProfilePage({ showChrome = true }) {
             {dialog.message && <p className="text-sm text-slate-600">{dialog.message}</p>}
             {dialog.history && (
               <ul className="space-y-3">
-                {bookings.map((booking) => (
+                {accountBookings.map((booking) => (
                   <li key={booking.id} className="rounded-xl bg-slate-100 p-3 text-sm">
                     <p className="font-semibold">{booking.event}</p>
                     <p>{booking.id} · {booking.displayDate} · {booking.total}</p>

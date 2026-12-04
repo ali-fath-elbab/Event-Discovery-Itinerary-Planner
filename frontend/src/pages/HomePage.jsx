@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { upcomingEvents, hotEvents } from '../data/events.js'
 import { categories, venues } from '../data/venues.js'
+import { useAppData } from '../context/AppDataContext.jsx'
 
 const filters = [
   'All Dates',
@@ -31,6 +32,7 @@ function Logo() {
 
 function Header({ search, setSearch }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { activeUser } = useAppData()
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -81,10 +83,10 @@ function Header({ search, setSearch }) {
           </span>
           <div className="flex items-center gap-2.5 border-t border-gray-100 pt-4 lg:border-0 lg:pt-0">
             <Link
-              to="/register"
+              to={activeUser ? '/profile' : '/login'}
               className="rounded-full bg-amber-400 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-amber-500"
             >
-              Login / Register
+              {activeUser?.name || 'Login / Register'}
             </Link>
             <Link
               to="/profile"
@@ -141,7 +143,7 @@ function HotEvents({ onSelect }) {
         {hotEvents.map((event) => (
           <Link
             key={event.title}
-            to="/events/ramy-sabry"
+            to="/events/7"
             onClick={() => onSelect(event)}
             className="group relative aspect-[16/11] overflow-hidden rounded-2xl bg-slate-950 shadow-sm transition-all duration-300 hover:shadow-xl"
           >
@@ -169,16 +171,23 @@ function HotEvents({ onSelect }) {
   )
 }
 
-function UpcomingEvents({ search }) {
+function UpcomingEvents({ search, events }) {
   const [activeFilter, setActiveFilter] = useState(filters[0])
   const visibleEvents = useMemo(
-    () =>
-      upcomingEvents.filter(
+    () => [
+      ...upcomingEvents,
+      ...events.filter((event) => String(event.id).startsWith('event-')).map((event) => ({
+        ...event,
+        date: event.dateLabel,
+        day: event.dateLabel,
+        price: event.priceValue,
+      })),
+    ].filter(
         (event) =>
           event.title.toLowerCase().includes(search.toLowerCase()) ||
           event.venue.toLowerCase().includes(search.toLowerCase()),
       ),
-    [search],
+    [events, search],
   )
   return (
     <section>
@@ -200,7 +209,7 @@ function UpcomingEvents({ search }) {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {visibleEvents.map((event) => (
           <article
-            key={event.title}
+            key={event.id || event.title}
             className="group flex flex-col rounded-3xl border border-gray-200/80 bg-white p-4 shadow-sm transition-all duration-300 hover:shadow-xl"
           >
             <div className="relative mb-4 aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100">
@@ -230,7 +239,7 @@ function UpcomingEvents({ search }) {
                 </div>
               </div>
               <Link
-                to="/events/ramy-sabry"
+                to={typeof event.id === 'string' ? `/events/${event.id}` : '/events/7'}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gray-50 px-4 py-2.5 text-xs font-bold text-slate-700 transition group-hover:bg-amber-400 group-hover:text-slate-950"
               >
                 Select Tickets →
@@ -257,6 +266,7 @@ function UpcomingEvents({ search }) {
 }
 
 function HomePage() {
+  const { events } = useAppData()
   const [search, setSearch] = useState('')
   const [featuredIndex, setFeaturedIndex] = useState(0)
   const featured = {
@@ -304,7 +314,7 @@ function HomePage() {
                   ▣ &nbsp; Book Now
                 </Link>
                 <Link
-                  to="/events/ramy-sabry"
+                  to="/events/7"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 sm:text-sm"
                 >
                   More Info ›
@@ -347,7 +357,7 @@ function HomePage() {
           </div>
         </section>
         <HotEvents onSelect={() => {}} />
-        <UpcomingEvents search={search} />
+        <UpcomingEvents search={search} events={events} />
         <section>
           <SectionHeading
             title="Explore Top Categories For Fun Things To Do"

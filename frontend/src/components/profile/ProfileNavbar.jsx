@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import useProfileStorage from './useProfileStorage.js'
+import { useAppData } from '../../context/AppDataContext.jsx'
 
 export default function ProfileNavbar({ fixed = false }) {
   const [search, setSearch] = useState('')
   const [settings, saveSettings] = useProfileStorage('entrada.profile.navbar', { language: 'en' })
   const [language, setLanguage] = useState(settings.language)
   const navigate = useNavigate()
+  const { activeUser } = useAppData()
 
   function handleSearch(event) {
     if (event.key === 'Enter' && search.trim()) navigate('/events?q=' + encodeURIComponent(search.trim()))
@@ -61,12 +63,12 @@ export default function ProfileNavbar({ fixed = false }) {
                         <NavLink to="/register"
                             className="px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-sm transition active:scale-95"
                             title="Go to Dashboard / Login">
-                            <span>Login / Register</span>
+                            <span>{activeUser?.name || 'Login / Register'}</span>
                         </NavLink>
                         <NavLink to="/profile"
                             className={"w-9 h-9 rounded-full border border-gray-200 hover:bg-gray-50 flex items-center justify-center text-slate-700 transition " + (fixed ? "bg-white" : "bg-amber-400")}
                             title="User Profile & Dashboard" aria-label="Profile">
-                            <i className="fa-regular fa-user text-xs" aria-hidden="true" />
+                            {activeUser?.name?.slice(0, 1).toUpperCase() || <i className="fa-regular fa-user text-xs" aria-hidden="true" />}
                         </NavLink>
                     </div>
                 </div>
