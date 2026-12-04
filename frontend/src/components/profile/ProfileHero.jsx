@@ -12,7 +12,7 @@ export default function ProfileHero({ profile }) {
   return (
     <section className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-        <div className="relative h-48 w-full bg-cover bg-center sm:h-64"
+        <div className="relative h-48 w-full overflow-hidden bg-cover bg-center sm:h-64"
             style={{ backgroundImage: 'url(' + cover + ')' }}>
 
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
@@ -29,13 +29,13 @@ export default function ProfileHero({ profile }) {
 
         </div>
 
-        <div className="px-6 pb-8 pt-0 sm:px-8">
+        <div className="px-6 pb-8 pt-4 sm:px-8">
 
-            <div className="-mt-16 flex flex-col justify-between gap-6 sm:-mt-28 lg:flex-row lg:items-end">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
 
-                <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-end">
+                <div className="flex min-w-0 flex-col items-start gap-5 sm:flex-row">
 
-                    <div className="group relative shrink-0">
+                    <div className="group relative z-10 -mt-20 shrink-0 sm:-mt-32">
 
                         <div
                             className="h-28 w-28 overflow-hidden rounded-2xl bg-slate-200 shadow-md ring-4 ring-white sm:h-36 sm:w-36">
@@ -50,7 +50,7 @@ export default function ProfileHero({ profile }) {
 
                     </div>
 
-                    <div className="space-y-1.5 pb-1">
+                    <div className="min-w-0 space-y-1.5 pb-1 wrap-anywhere">
 
                         <div className="flex flex-wrap items-center gap-2.5">
                             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
