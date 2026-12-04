@@ -1,173 +1,118 @@
-import { useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import cover from '../../../phase-2-archive/assets/IMAGES/Sherine AbdelWahab.jpg'
-import avatar from '../../../phase-2-archive/assets/IMAGES/Ar3a.jpg'
+import { useEffect, useRef, useState } from 'react'
 import PersonalDetails from '../components/profile/PersonalDetails.jsx'
-import ProfilePanel from '../components/profile/ProfilePanel.jsx'
-import { BookingNotifications, TasteProfile } from '../components/profile/ProfilePreferences.jsx'
-import { bookings, defaultProfile, paymentMethods } from '../data/profile.js'
+import ProfileAccount from '../components/profile/ProfileAccount.jsx'
+import ProfileFooter from '../components/profile/ProfileFooter.jsx'
+import ProfileHero from '../components/profile/ProfileHero.jsx'
+import ProfileNavbar from '../components/profile/ProfileNavbar.jsx'
+import ProfilePayments from '../components/profile/ProfilePayments.jsx'
+import ProfilePreferences from '../components/profile/ProfilePreferences.jsx'
+import ProfileSections from '../components/profile/ProfileSections.jsx'
+import ProfileSecurity from '../components/profile/ProfileSecurity.jsx'
+import ProfileTastes from '../components/profile/ProfileTastes.jsx'
 import useProfileStorage from '../components/profile/useProfileStorage.js'
+import { bookings, defaultPreferences, defaultProfile } from '../data/profile.js'
+import './ProfilePage.css'
 
-const sections = [
-  { id: 'personal-info', label: 'Personal Info & Security' },
-  { id: 'ticketing-preferences', label: 'Ticketing Preferences & Venues' },
-  { id: 'payment-methods', label: 'Saved Payment Methods & Meeza' },
-  { id: 'notifications', label: 'Notification Settings' },
-  { id: 'order-history', label: 'Order History' },
-]
-
-const stats = [
-  { label: 'Events Attended', count: 24 },
-  { label: 'Saved Watchlist', count: 12 },
-  { label: 'Active Tickets', count: 3, accent: true },
-]
-
-function ProfileHero({ profile }) {
-  return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="relative h-48 sm:h-64">
-        <img src={cover} alt="" className="h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent" />
-      </div>
-      <div className="relative px-5 pb-8 sm:px-8">
-        <div className="-mt-16 flex flex-col gap-5 sm:-mt-28 sm:flex-row sm:items-start">
-          <img src={avatar} alt="" className="size-28 shrink-0 rounded-2xl bg-slate-200 object-cover shadow-md ring-4 ring-white sm:size-36" />
-          <div className="flex min-w-0 flex-1 flex-col justify-between gap-5 sm:pt-28 lg:flex-row lg:items-end">
-            <div className="min-w-0 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl font-extrabold tracking-tight wrap-anywhere sm:text-3xl">{profile.fullName}</h1>
-                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">VIP Platinum Tier</span>
-              </div>
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
-                <span className="min-w-0 wrap-anywhere">{profile.email}</span>
-                <span aria-hidden="true" className="size-1 rounded-full bg-slate-400" />
-                <span>Member since March 2024</span>
-              </p>
-            </div>
-            <dl className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-100 p-2 lg:shrink-0">
-              {stats.map(({ label, count, accent }) => (
-                <div key={label} className="flex min-w-0 flex-col-reverse rounded-xl bg-white px-1 py-2 text-center shadow-sm sm:px-4">
-                  <dt className="text-xs text-slate-500">{label}</dt>
-                  <dd className={`text-xl font-extrabold sm:text-2xl ${accent ? 'text-amber-700' : ''}`}>{count}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function ProfileNavigation() {
-  const { hash } = useLocation()
-  const activeSection = hash.slice(1) || sections[0].id
+export default function ProfilePage({ showChrome = true }) {
+  const [profile, saveProfile] = useProfileStorage('entrada.profile.details', defaultProfile)
+  const [preferences, savePreferences] = useProfileStorage('entrada.profile.notifications', defaultPreferences)
+  const [dialog, setDialog] = useState(null)
+  const dialogRef = useRef(null)
 
   useEffect(() => {
-    if (hash) document.getElementById(activeSection)?.scrollIntoView()
-  }, [activeSection, hash])
+    if (dialog && !dialogRef.current.open) dialogRef.current.showModal()
+  }, [dialog])
+
+  function changePreference(name, value) {
+    try {
+      savePreferences({ ...preferences, [name]: value })
+    } catch {
+      setDialog({ title: 'Preferences could not be saved', message: 'Check that browser storage is available and try again.' })
+    }
+  }
+
+  function showMockAction(title) {
+    setDialog({ title, message: 'This action is simulated in the Profile demo.' })
+  }
+
+  function exportBookings() {
+    const file = new Blob([JSON.stringify(bookings, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(file)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'entrada-ticket-archive.json'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
 
   return (
-    <nav aria-label="Profile sections" className="overflow-x-auto pb-1">
-      <div className="flex w-max min-w-full items-center gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
-        {sections.map(({ id, label }) => (
-          <Link
-            key={id}
-            to={`#${id}`}
-            aria-current={activeSection === id ? 'location' : undefined}
-            onClick={() => {
-              if (hash === `#${id}`) document.getElementById(id)?.scrollIntoView()
-            }}
-            className="whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 aria-[current=location]:bg-slate-900 aria-[current=location]:text-white sm:text-sm"
-          >
-            {label}
-          </Link>
-        ))}
-      </div>
-    </nav>
-  )
-}
+    <div className="entrada-profile min-h-screen flex flex-col bg-slate-50 font-sans text-slate-900">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" precedence="profile" />
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" precedence="profile" />
 
-function PaymentCard({ method }) {
-  const { badge, brand, detail, id, issuer, logo, name, note } = method
+      {showChrome && <ProfileNavbar />}
+      <main id="main-content" className="w-full flex-1 py-8 sm:py-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+          <ProfileHero profile={profile} />
+          <ProfileSections onHistory={() => setDialog({ title: 'Order History & Invoices', history: true })} />
 
-  return (
-    <li className="flex min-h-40 flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-linear-to-br from-slate-100 to-slate-200/70 p-4 shadow-sm sm:p-5">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <span className={`mb-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${id === 'meeza' ? 'bg-amber-400' : 'bg-white text-slate-600'}`}>{badge}</span>
-          <h3 className="font-bold">{name}</h3>
-          <p className="text-xs text-slate-600">{issuer}</p>
-        </div>
-        {logo ? (
-          <img src={logo} alt="" className="size-10 shrink-0 rounded-full object-cover shadow-sm" />
-        ) : (
-          <span aria-hidden="true" className="rounded-lg bg-white px-2 py-1 text-xs font-black tracking-wide shadow-sm">{brand}</span>
-        )}
-      </div>
-      <div>
-        <p className="font-mono text-sm font-bold tracking-wider">{detail}</p>
-        <p className="text-xs text-slate-600">{note}</p>
-      </div>
-    </li>
-  )
-}
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            <div className="flex flex-col gap-8 lg:col-span-8">
+              <PersonalDetails profile={profile} onSave={saveProfile} />
+              <ProfileSecurity email={profile.email} twoFactor={preferences.twoFactor} onTwoFactorChange={(value) => changePreference('twoFactor', value)} />
+              <ProfilePayments defaultPayment={preferences.defaultPayment} onDefaultChange={(value) => changePreference('defaultPayment', value)} onMock={showMockAction} />
+            </div>
 
-function BookingRow({ booking }) {
-  const { id, event, venue, date, displayDate, tickets, total, status } = booking
-
-  return (
-    <li className="flex flex-col justify-between gap-3 rounded-xl bg-slate-100 p-4 sm:flex-row sm:items-center">
-      <div>
-        <h3 className="font-semibold">{event}</h3>
-        <p className="text-sm text-slate-600">{venue} • <time dateTime={date}>{displayDate}</time></p>
-        <p className="mt-1 text-xs text-slate-600">{id} • {tickets} {tickets === 1 ? 'ticket' : 'tickets'}</p>
-      </div>
-      <div className="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
-        <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800">{status}</span>
-        <span className="text-sm font-bold">{total}</span>
-      </div>
-    </li>
-  )
-}
-
-export default function ProfilePage() {
-  const [profile, saveProfile] = useProfileStorage('entrada.profile.details', defaultProfile)
-
-  return (
-    <div className="flex flex-1 flex-col bg-slate-50 text-slate-900">
-      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <ProfileHero profile={profile} />
-        <ProfileNavigation />
-        <div className="grid items-start gap-8 lg:grid-cols-12">
-          <div className="min-w-0 space-y-8 lg:col-span-8">
-            <PersonalDetails profile={profile} onSave={saveProfile} />
-            <ProfilePanel category="Authentication" title="Security & Password">
-              <p className="rounded-xl bg-slate-100 p-4 text-sm text-slate-600">Password changes and two-factor authentication require a connected account.</p>
-            </ProfilePanel>
-            <ProfilePanel id="payment-methods" category="Instant Checkout" title="Saved Payment Methods">
-              <ul className="grid gap-4 sm:grid-cols-2">
-                {paymentMethods.map((method) => <PaymentCard key={method.id} method={method} />)}
-              </ul>
-            </ProfilePanel>
-            <ProfilePanel id="order-history" category="Your Tickets" title="Booking History">
-              <ul className="space-y-3">
-                {bookings.map((booking) => <BookingRow key={booking.id} booking={booking} />)}
-              </ul>
-            </ProfilePanel>
+            <aside className="flex flex-col gap-8 lg:col-span-4">
+              <ProfileTastes
+                district={preferences.district}
+                onChangeDistrict={() => setDialog({ title: 'Primary Search District', editDistrict: true })}
+                onMock={showMockAction}
+              />
+              <ProfilePreferences preferences={preferences} onChange={changePreference} />
+              <ProfileAccount onExport={exportBookings} onMock={showMockAction} />
+            </aside>
           </div>
-          <aside aria-label="Profile preferences" className="min-w-0 space-y-8 lg:col-span-4">
-            <TasteProfile />
-            <BookingNotifications />
-            <ProfilePanel category="Membership" title="Account Management" compact>
-              <div className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
-                <h3 className="font-bold">VIP Platinum</h3>
-                <p className="text-xs leading-5">Membership includes waived ticketing service fees.</p>
-              </div>
-            </ProfilePanel>
-          </aside>
         </div>
       </main>
+      {showChrome && <ProfileFooter onMock={showMockAction} />}
+
+      <dialog ref={dialogRef} aria-label={dialog?.title} onClose={() => setDialog(null)} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-lg backdrop:bg-black/50">
+        {dialog && (
+          <div className="space-y-4">
+            <h2 className="text-xl font-bold">{dialog.title}</h2>
+            {dialog.message && <p className="text-sm text-slate-600">{dialog.message}</p>}
+            {dialog.history && (
+              <ul className="space-y-3">
+                {bookings.map((booking) => (
+                  <li key={booking.id} className="rounded-xl bg-slate-100 p-3 text-sm">
+                    <p className="font-semibold">{booking.event}</p>
+                    <p>{booking.id} · {booking.displayDate} · {booking.total}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {dialog.editDistrict && (
+              <form onSubmit={(event) => {
+                event.preventDefault()
+                const district = new FormData(event.currentTarget).get('district').trim()
+                if (!district) return
+                dialogRef.current.close()
+                changePreference('district', district)
+              }} className="space-y-3">
+                <label className="block text-sm font-semibold">
+                  District
+                  <input name="district" defaultValue={preferences.district} required className="mt-1 block w-full rounded-xl bg-slate-100 p-3" />
+                </label>
+                <button className="rounded-full bg-amber-400 px-4 py-2 text-sm font-bold">Save</button>
+              </form>
+            )}
+            <form method="dialog">
+              <button autoFocus className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold">Close</button>
+            </form>
+          </div>
+        )}
+      </dialog>
     </div>
   )
 }

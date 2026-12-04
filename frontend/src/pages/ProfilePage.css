@@ -1,0 +1,49 @@
+.entrada-profile {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.entrada-profile button,
+.entrada-profile a,
+.entrada-profile input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.entrada-profile a {
+  text-decoration: none;
+}
+
+.entrada-profile button {
+  cursor: pointer;
+}
+
+.entrada-profile ::selection {
+  background: #fde047;
+  color: #111827;
+}
+
+:root:has(.entrada-profile)::-webkit-scrollbar,
+.entrada-profile ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+:root:has(.entrada-profile)::-webkit-scrollbar-track,
+.entrada-profile ::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+:root:has(.entrada-profile)::-webkit-scrollbar-thumb,
+.entrada-profile ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+:root:has(.entrada-profile)::-webkit-scrollbar-thumb:hover,
+.entrada-profile ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.entrada-profile main section[id] {
+  scroll-margin-top: 6rem;
+}

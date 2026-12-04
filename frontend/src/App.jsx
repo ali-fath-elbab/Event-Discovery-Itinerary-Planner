@@ -1,9 +1,20 @@
+import { Route, Routes } from 'react-router-dom'
+import ProfilePage from './pages/ProfilePage.jsx'
+
 export default function App() {
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <h1 className="text-4xl font-bold text-amber-500">
-        ENTRADA - Phase 3
-      </h1>
-    </div>
+    <Routes>
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route
+        path="*"
+        element={
+          <div className="min-h-screen flex items-center justify-center">
+            <h1 className="text-4xl font-bold text-amber-500">
+              ENTRADA - Phase 3
+            </h1>
+          </div>
+        }
+      />
+    </Routes>
   )
 }
