@@ -29,7 +29,12 @@ export const notificationOptions = [
   { id: 'weekend', label: 'ENTRADA Weekend Curator', description: 'Weekly digest of nightlife, galleries and comedy.' },
 ]
 
-export const defaultNotifications = Object.fromEntries(notificationOptions.map(({ id }) => [id, true]))
+export const defaultNotifications = {
+  whatsapp: true,
+  sms: true,
+  earlyBird: true,
+  weekend: true,
+}
 
 export const paymentMethods = [
   { id: 'meeza', name: 'Meeza National Debit', issuer: 'National Bank of Egypt (NBE)', badge: 'Default Method', brand: 'MEEZA', detail: '•••• •••• •••• 9012', note: 'Exp 11/28' },

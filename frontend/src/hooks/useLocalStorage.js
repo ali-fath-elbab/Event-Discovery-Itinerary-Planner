@@ -4,10 +4,16 @@ export default function useLocalStorage(key, defaults) {
   const [value, setValue] = useState(() => {
     try {
       const stored = JSON.parse(window.localStorage.getItem(key))
-      return Object.fromEntries(Object.entries(defaults).map(([field, fallback]) => [
-        field,
-        typeof stored?.[field] === typeof fallback ? stored[field] : fallback,
-      ]))
+      const initialValue = { ...defaults }
+
+      // Keep defaults for missing fields or values with the wrong type.
+      for (const field of Object.keys(defaults)) {
+        if (typeof stored?.[field] === typeof defaults[field]) {
+          initialValue[field] = stored[field]
+        }
+      }
+
+      return initialValue
     } catch {
       return defaults
     }
