@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { languages, profileFields } from '../../data/profile.js'
-import { validateProfile } from '../../utils/validation.js'
+import { validateProfile } from './validateProfile.js'
 import ProfilePanel from './ProfilePanel.jsx'
 
 function ProfileField({ field, value, error, onChange }) {

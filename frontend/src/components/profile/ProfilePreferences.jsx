@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { defaultNotifications, notificationOptions, venues } from '../../data/profile.js'
-import useLocalStorage from '../../hooks/useLocalStorage.js'
+import useProfileStorage from './useProfileStorage.js'
 import ProfilePanel from './ProfilePanel.jsx'
 
 function NotificationToggle({ option, checked, onChange }) {
@@ -29,7 +29,7 @@ function NotificationToggle({ option, checked, onChange }) {
 }
 
 export function BookingNotifications() {
-  const [preferences, savePreferences] = useLocalStorage('entrada.profile.notifications', defaultNotifications)
+  const [preferences, savePreferences] = useProfileStorage('entrada.profile.notifications', defaultNotifications)
   const [error, setError] = useState('')
 
   function updatePreference(id, checked) {

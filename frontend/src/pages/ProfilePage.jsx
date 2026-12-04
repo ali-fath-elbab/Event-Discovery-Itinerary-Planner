@@ -6,7 +6,7 @@ import PersonalDetails from '../components/profile/PersonalDetails.jsx'
 import ProfilePanel from '../components/profile/ProfilePanel.jsx'
 import { BookingNotifications, TasteProfile } from '../components/profile/ProfilePreferences.jsx'
 import { bookings, defaultProfile, paymentMethods } from '../data/profile.js'
-import useLocalStorage from '../hooks/useLocalStorage.js'
+import useProfileStorage from '../components/profile/useProfileStorage.js'
 
 const sections = [
   { id: 'personal-info', label: 'Personal Info & Security' },
@@ -132,11 +132,11 @@ function BookingRow({ booking }) {
 }
 
 export default function ProfilePage() {
-  const [profile, saveProfile] = useLocalStorage('entrada.profile.details', defaultProfile)
+  const [profile, saveProfile] = useProfileStorage('entrada.profile.details', defaultProfile)
 
   return (
-    <>
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <div className="flex flex-1 flex-col bg-slate-50 text-slate-900">
+      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <ProfileHero profile={profile} />
         <ProfileNavigation />
         <div className="grid items-start gap-8 lg:grid-cols-12">
@@ -168,13 +168,6 @@ export default function ProfilePage() {
           </aside>
         </div>
       </main>
-      <footer className="mt-16 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-8 text-xs text-slate-600 sm:px-6 lg:px-8">
-          <Link to="/" className="text-sm font-extrabold text-slate-900">ENTRADA</Link>
-          <p>© ENTRADA 2026. All rights reserved.</p>
-          <a href="tel:16826" className="underline">Call Center · 16826</a>
-        </div>
-      </footer>
-    </>
+    </div>
   )
 }
