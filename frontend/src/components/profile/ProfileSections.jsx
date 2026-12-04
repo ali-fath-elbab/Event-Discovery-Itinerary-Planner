@@ -6,8 +6,10 @@ const sections = [
   { id: 'ticketing-preferences', label: 'Ticketing Preferences & Venues', icon: 'theater_comedy' },
   { id: 'payment-methods', label: 'Saved Payment Methods & Meeza', icon: 'credit_card' },
   { id: 'notifications', label: 'Notification Settings', icon: 'notifications_active' },
-  { id: 'order-history', label: 'Order History & Invoices', icon: 'receipt_long' },
 ]
+
+const controlClass = 'flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-semibold sm:text-sm'
+const inactiveClass = 'text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900'
 
 export default function ProfileSections({ onHistory }) {
   const { hash } = useLocation()
@@ -25,25 +27,19 @@ export default function ProfileSections({ onHistory }) {
             key={id}
             to={'#' + id}
             aria-current={current === id ? 'location' : undefined}
-            onClick={(event) => {
-              if (id === 'order-history') {
-                event.preventDefault()
-                onHistory()
-              } else if (hash === '#' + id) {
-                document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-              }
+            onClick={() => {
+              if (hash === '#' + id) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
             }}
-            className={
-              'flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-semibold sm:text-sm ' +
-              (current === id
-                ? 'bg-slate-900 text-white shadow-sm transition-all'
-                : 'text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900')
-            }
+            className={controlClass + ' ' + (current === id ? 'bg-slate-900 text-white shadow-sm transition-all' : inactiveClass)}
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{icon}</span>
             <span>{label}</span>
           </Link>
         ))}
+        <button type="button" onClick={onHistory} className={controlClass + ' ' + inactiveClass}>
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+          <span>Order History &amp; Invoices</span>
+        </button>
       </div>
     </nav>
   )

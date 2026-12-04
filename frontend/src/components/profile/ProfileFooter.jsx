@@ -31,12 +31,12 @@ export default function ProfileFooter({ onMock }) {
           <div className="lg:col-span-2 space-y-3">
             <h4 className="font-bold text-slate-900 text-xs tracking-wider uppercase">Company</h4>
             <ul className="space-y-2 text-xs">
-              <li><a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }} className="hover:text-slate-950 transition">About Us</a></li>
-              <li><a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }} className="hover:text-slate-950 transition">Contact Us</a></li>
-              <li><a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }} className="hover:text-slate-950 transition">Careers</a></li>
-              <li><a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }} className="hover:text-slate-950 transition">Policies</a></li>
-              <li><a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }} className="hover:text-slate-950 transition">Privacy Policy</a></li>
-              <li><a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }} className="hover:text-slate-950 transition">FAQs</a></li>
+              <li><button type="button" onClick={() => onMock?.("About Us")} className="hover:text-slate-950 transition">About Us</button></li>
+              <li><button type="button" onClick={() => onMock?.("Contact Us")} className="hover:text-slate-950 transition">Contact Us</button></li>
+              <li><button type="button" onClick={() => onMock?.("Careers")} className="hover:text-slate-950 transition">Careers</button></li>
+              <li><button type="button" onClick={() => onMock?.("Policies")} className="hover:text-slate-950 transition">Policies</button></li>
+              <li><button type="button" onClick={() => onMock?.("Privacy Policy")} className="hover:text-slate-950 transition">Privacy Policy</button></li>
+              <li><button type="button" onClick={() => onMock?.("FAQs")} className="hover:text-slate-950 transition">FAQs</button></li>
             </ul>
           </div>
 
@@ -51,34 +51,34 @@ export default function ProfileFooter({ onMock }) {
                   <i className="fa-solid fa-phone text-emerald-600" aria-hidden="true" />
                   <span>Call Center</span>
                 </a>
-                <a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }}
+                <button type="button" onClick={() => onMock?.("Live Chat")}
                   className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 hover:border-gray-300 text-slate-800 font-semibold text-xs flex items-center gap-2 shadow-2xs transition">
                   <i className="fa-solid fa-comments text-amber-600" aria-hidden="true" />
                   <span>Live Chat</span>
-                </a>
+                </button>
               </div>
 
               <div className="flex items-center gap-2 pt-2 border-t border-gray-200/60">
-                <a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }}
+                <button type="button" onClick={() => onMock?.("Website")}
                   className="w-8 h-8 rounded-full border border-gray-200 bg-white hover:bg-gray-100 flex items-center justify-center text-gray-600 transition"
                   aria-label="Website">
                   <i className="fa-solid fa-globe text-xs" aria-hidden="true" />
-                </a>
-                <a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }}
+                </button>
+                <button type="button" onClick={() => onMock?.("Instagram")}
                   className="w-8 h-8 rounded-full border border-gray-200 bg-white hover:bg-gray-100 flex items-center justify-center text-gray-600 transition"
                   aria-label="Instagram">
                   <i className="fa-brands fa-instagram text-xs" aria-hidden="true" />
-                </a>
-                <a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }}
+                </button>
+                <button type="button" onClick={() => onMock?.("TikTok")}
                   className="w-8 h-8 rounded-full border border-gray-200 bg-white hover:bg-gray-100 flex items-center justify-center text-gray-600 transition"
                   aria-label="TikTok">
                   <i className="fa-brands fa-tiktok text-xs" aria-hidden="true" />
-                </a>
-                <a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }}
+                </button>
+                <button type="button" onClick={() => onMock?.("Facebook")}
                   className="w-8 h-8 rounded-full border border-gray-200 bg-white hover:bg-gray-100 flex items-center justify-center text-gray-600 transition"
                   aria-label="Facebook">
                   <i className="fa-brands fa-facebook text-xs" aria-hidden="true" />
-                </a>
+                </button>
               </div>
             </div>
           </div>
@@ -88,9 +88,9 @@ export default function ProfileFooter({ onMock }) {
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
           <p>© ENTRADA 2026 - All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }} className="hover:text-slate-700 transition">Privacy</a>
-            <a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }} className="hover:text-slate-700 transition">Terms</a>
-            <a href="#" onClick={(event) => { event.preventDefault(); onMock(event.currentTarget.innerText.trim() || event.currentTarget.getAttribute("aria-label")) }} className="hover:text-slate-700 transition">Support</a>
+            <button type="button" onClick={() => onMock?.("Privacy")} className="hover:text-slate-700 transition">Privacy</button>
+            <button type="button" onClick={() => onMock?.("Terms")} className="hover:text-slate-700 transition">Terms</button>
+            <button type="button" onClick={() => onMock?.("Support")} className="hover:text-slate-700 transition">Support</button>
           </div>
         </div>
 

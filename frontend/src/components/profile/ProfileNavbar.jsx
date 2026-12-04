@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import useProfileStorage from './useProfileStorage.js'
 
 export default function ProfileNavbar() {
@@ -27,13 +27,13 @@ export default function ProfileNavbar() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
 
                 <div className="flex items-center gap-6">
-                    <Link to="/" className="flex items-center gap-2.5 group">
+                    <NavLink to="/" end className="flex items-center gap-2.5 group">
                         <div
                             className="w-10 h-10 rounded-xl bg-amber-400 flex items-center justify-center text-slate-950 font-black shadow-sm group-hover:bg-amber-500 transition">
                             <i className="fa-solid fa-ticket text-lg" aria-hidden="true" />
                         </div>
                         <span className="text-xl font-extrabold tracking-tight text-slate-950">ENTRADA</span>
-                    </Link>
+                    </NavLink>
 
                     <div className="hidden md:flex items-center relative w-72 lg:w-96">
                         <i className="fa-solid fa-magnifying-glass absolute left-4 text-gray-400 text-xs" aria-hidden="true" />
@@ -43,9 +43,9 @@ export default function ProfileNavbar() {
 
                 <div className="flex items-center gap-3 sm:gap-6">
                     <div className="hidden lg:flex items-center gap-6 text-xs font-semibold text-gray-600">
-                        <Link to="/events" className="hover:text-slate-950 transition">Events</Link>
-                        <Link to="/dashboard" className="hover:text-slate-950 transition">Dashboard</Link>
-                        <Link to="/create-event" className="hover:text-slate-950 transition">Create Event</Link>
+                        <NavLink to="/events" className="hover:text-slate-950 transition">Events</NavLink>
+                        <NavLink to="/dashboard" className="hover:text-slate-950 transition">Dashboard</NavLink>
+                        <NavLink to="/create-event" className="hover:text-slate-950 transition">Create Event</NavLink>
                         <span className="text-gray-300">|</span>
                         <div
                             className="flex items-center gap-1.5 cursor-pointer text-gray-500 hover:text-slate-950 transition">
@@ -56,11 +56,11 @@ export default function ProfileNavbar() {
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                        <Link to="/register"
+                        <NavLink to="/register"
                             className="px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-sm transition active:scale-95"
                             title="Go to Dashboard / Login">
                             <span>Login / Register</span>
-                        </Link>
+                        </NavLink>
                         <NavLink to="/profile"
                             className="w-9 h-9 rounded-full border border-gray-200 bg-amber-400 hover:bg-gray-50 flex items-center justify-center text-slate-700 transition"
                             title="User Profile & Dashboard" aria-label="Profile">
