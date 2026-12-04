@@ -38,3 +38,7 @@ export function readProfileImage(name) {
 export function saveProfileImage(name, image) {
   return runImageTransaction('readwrite', (store) => store.put(image, name))
 }
+
+export function deleteProfileImage(name) {
+  return runImageTransaction('readwrite', (store) => store.delete(name))
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import PersonalDetails from '../components/profile/PersonalDetails.jsx'
 import ProfileAccount from '../components/profile/ProfileAccount.jsx'
 import ProfileFooter from '../components/profile/ProfileFooter.jsx'
@@ -16,7 +17,8 @@ import { useAppData } from '../context/AppDataContext.jsx'
 import './ProfilePage.css'
 
 export default function ProfilePage({ showChrome = true }) {
-  const { activeUser, profile: activeProfile, preferences: activePreferences, bookings: userBookings, savedEvents, updateProfile, updatePreferences } = useAppData()
+  const navigate = useNavigate()
+  const { activeUser, profile: activeProfile, preferences: activePreferences, bookings: userBookings, savedEvents, updateProfile, updatePreferences, deleteAccount } = useAppData()
   const profile = { id: activeUser?.id || 'guest', ...(activeProfile || { ...defaultProfile, ...(activeUser ? { fullName: activeUser.name, email: activeUser.email } : {}) }) }
   const preferences = activePreferences || defaultPreferences
   const accountBookings = userBookings
@@ -79,6 +81,15 @@ export default function ProfilePage({ showChrome = true }) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
+  async function permanentlyDeleteAccount() {
+    try {
+      await deleteAccount()
+      navigate('/login', { replace: true })
+    } catch {
+      setDialog({ title: 'Account could not be deleted', message: 'Check that browser storage is available and try again.' })
+    }
+  }
+
   return (
     <div className="entrada-profile min-h-screen flex flex-col bg-slate-50 font-sans text-slate-900">
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" precedence="profile" />
@@ -111,7 +122,7 @@ export default function ProfilePage({ showChrome = true }) {
                 onMock={showMockAction}
               />
               <ProfilePreferences preferences={preferences} onChange={changePreference} />
-              <ProfileAccount onExport={exportBookings} onMock={showMockAction} />
+              <ProfileAccount onExport={exportBookings} onDeleteAccount={() => setDialog({ deleteAccount: true, title: 'Delete ENTRADA account' })} />
             </aside>
           </div>
         </div>
@@ -157,6 +168,19 @@ export default function ProfilePage({ showChrome = true }) {
                 <div className="flex flex-wrap justify-end gap-2">
                   <button type="button" autoFocus onClick={() => dialogRef.current.close()} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:bg-slate-200">Cancel</button>
                   <button type="button" onClick={removePaymentMethod} className="rounded-full bg-red-700 px-5 py-2 text-sm font-bold text-white hover:bg-red-800">Remove</button>
+                </div>
+              </div>
+            ) : dialog.deleteAccount ? (
+              <div className="space-y-4">
+                <p className="text-sm leading-6 text-slate-600">
+                  This will permanently delete the signed-in demo account <strong className="text-slate-900">{activeUser?.email}</strong> and remove its profile, preferences, saved payment methods, saved events, itinerary data, and uploaded avatar and cover.
+                </p>
+                <p className="text-sm leading-6 text-amber-800">
+                  Ticket records are preserved by this demo, but ticket access after account deletion is not supported.
+                </p>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <button type="button" autoFocus onClick={() => dialogRef.current.close()} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:bg-slate-200">Cancel</button>
+                  <button type="button" onClick={permanentlyDeleteAccount} className="rounded-full bg-red-700 px-5 py-2 text-sm font-bold text-white hover:bg-red-800">Delete account</button>
                 </div>
               </div>
             ) : dialog.addPayment || dialog.paymentMethod ? (

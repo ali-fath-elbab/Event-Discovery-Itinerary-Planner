@@ -3,6 +3,7 @@ import initialData from '../data/initialData.json'
 import { searchableEvents } from '../data/events.js'
 import { normalizeEvent } from '../data/eventCatalog.js'
 import { readImageAsset, saveImageAsset, fileToObjectUrl } from '../data/imageStorage.js'
+import { deleteProfileImage } from '../components/profile/profileImageStorage.js'
 
 const AppDataContext = createContext(null)
 const USERS_KEY = 'entradaUsers'
@@ -148,6 +149,43 @@ export function AppDataProvider({ children }) {
     setActiveUser(null)
   }
 
+  async function deleteAccount() {
+    if (!activeUser) throw new Error('No signed-in account is active.')
+
+    const accountId = String(activeUser.id)
+    const accountEmail = activeUser.email?.trim().toLowerCase()
+    const nextUsers = users.filter((user) => String(user.id) !== accountId && user.email?.trim().toLowerCase() !== accountEmail)
+    const nextProfiles = { ...profiles }
+    const nextPreferences = { ...preferences }
+    delete nextProfiles[accountId]
+    delete nextPreferences[accountId]
+    const nextSavedEvents = savedEvents.filter((item) => item.userId !== accountId)
+    const nextItineraries = itineraries.filter((item) => item.userId !== accountId)
+
+    let draft = null
+    try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null') } catch { draft = null }
+    if (draft?.creatorId === accountId) localStorage.removeItem(DRAFT_KEY)
+
+    await Promise.all([
+      deleteProfileImage(`${accountId}:avatar`),
+      deleteProfileImage(`${accountId}:cover`),
+    ])
+
+    write(USERS_KEY, nextUsers)
+    write(PROFILES_KEY, nextProfiles)
+    write(PREFS_KEY, nextPreferences)
+    write(SAVED_KEY, nextSavedEvents)
+    write(ITINERARY_KEY, nextItineraries)
+    localStorage.removeItem(ACTIVE_KEY)
+    sessionStorage.removeItem(ACTIVE_KEY)
+    setUsers(nextUsers)
+    setProfiles(nextProfiles)
+    setPreferences(nextPreferences)
+    setSavedEvents(nextSavedEvents)
+    setItineraries(nextItineraries)
+    setActiveUser(null)
+  }
+
   async function saveEvent(event, imageBlob) {
     const id = String(event.id || stableId('event'))
     const imageRef = imageBlob ? `event:${id}:cover` : event.imageRef
@@ -188,7 +226,7 @@ export function AppDataProvider({ children }) {
       : [...current, { userId: activeUser.id, eventId: event.id, event }])
   }
 
-  const value = { activeUser, users, events, bookings: bookings.filter((item) => item.userId === activeUser?.id), allBookings: bookings, savedEvents: savedEvents.filter((item) => item.userId === activeUser?.id), itineraries: itineraries.filter((item) => item.userId === activeUser?.id), profile: profiles[activeUser?.id] || null, preferences: preferences[activeUser?.id] || null, registerAccount, loginAccount, logout, saveEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
+  const value = { activeUser, users, events, bookings: bookings.filter((item) => item.userId === activeUser?.id), allBookings: bookings, savedEvents: savedEvents.filter((item) => item.userId === activeUser?.id), itineraries: itineraries.filter((item) => item.userId === activeUser?.id), profile: profiles[activeUser?.id] || null, preferences: preferences[activeUser?.id] || null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
 }
 

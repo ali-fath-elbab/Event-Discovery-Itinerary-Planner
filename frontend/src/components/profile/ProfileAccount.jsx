@@ -1,4 +1,4 @@
-export default function ProfileAccount({ onExport, onMock }) {
+export default function ProfileAccount({ onExport, onDeleteAccount }) {
   return (
     <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
@@ -40,14 +40,14 @@ export default function ProfileAccount({ onExport, onMock }) {
         </div>
 
         <div className="flex flex-col items-center gap-1.5 pt-3 text-center">
-            <button type="button" onClick={() => onMock("Deactivate or Delete ENTRADA Account")}
+            <button type="button" onClick={onDeleteAccount}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 transition-colors hover:text-red-700">
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">no_accounts</span>
                 <span>Deactivate or Delete ENTRADA Account</span>
             </button>
 
             <span className="text-xs text-slate-400">
-                Requires 30 days cool-off period. Active tickets remain valid.
+                Deletion is immediate and permanent. Existing ticket records remain available in this demo, but ticket access after deletion is not supported.
             </span>
         </div>
 
