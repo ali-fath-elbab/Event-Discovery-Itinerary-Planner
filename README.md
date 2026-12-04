@@ -25,12 +25,23 @@ Event Discovery Itinerary Planner helps users discover events and organize selec
    ```
 2. Install dependencies:
    ```bash
-   npm install
+   npm ci
    ```
 3. Start the frontend development server:
    ```bash
    npm run dev
    ```
+
+4. Open the local URL printed by Vite and go to `/profile`, or select **Profile** in the navigation.
+
+Profile details save when you submit the form, and notification preferences save when you toggle them. Both are stored in the current browser. Saved payment methods and booking history use mock data.
+
+To build and preview the production frontend from the `frontend` directory:
+
+```bash
+npm run build
+npm run preview
+```
 
 ### Backend (Mock Data/API Integration)
 1. Navigate to the backend folder:
