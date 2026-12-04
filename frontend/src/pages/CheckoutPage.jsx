@@ -4,12 +4,11 @@ import CheckoutCustomer from '../components/checkout/CheckoutCustomer.jsx'
 import CheckoutDelivery from '../components/checkout/CheckoutDelivery.jsx'
 import CheckoutFooter from '../components/checkout/CheckoutFooter.jsx'
 import CheckoutPayment from '../components/checkout/CheckoutPayment.jsx'
-import CheckoutProgress from '../components/checkout/CheckoutProgress.jsx'
 import CheckoutSummary from '../components/checkout/CheckoutSummary.jsx'
 import CheckoutTerms from '../components/checkout/CheckoutTerms.jsx'
 import validateCheckout from '../components/checkout/validateCheckout.js'
 import ProfileNavbar from '../components/profile/ProfileNavbar.jsx'
-import { checkoutDefaults, deliveryLabels, formatMoney, getCheckoutBooking, getCheckoutTotals, paymentLabels } from '../data/checkout.js'
+import { checkoutDefaults, checkoutPromoCode, deliveryLabels, formatMoney, getCheckoutBooking, getCheckoutTotals, paymentLabels } from '../data/checkout.js'
 import './CheckoutPage.css'
 
 export default function CheckoutPage() {
@@ -69,11 +68,11 @@ function Checkout({ booking }) {
 
   function applyPromo() {
     const code = promo.input.trim().toUpperCase()
-    const applied = code === 'CAIRO2026' ? code : ''
+    const applied = code === checkoutPromoCode ? code : ''
     const discount = getCheckoutTotals(booking, delivery, applied).discount
-    let message = 'That promo code is invalid. Try CAIRO2026 for 10% off tickets.'
+    let message = 'That promo code is invalid. Try ' + checkoutPromoCode + ' for 10% off tickets.'
     if (!code) message = 'Enter a promo or voucher code.'
-    if (applied) message = "Promo code 'CAIRO2026' applied (-" + formatMoney(discount) + ')'
+    if (applied) message = "Promo code '" + checkoutPromoCode + "' applied (-" + formatMoney(discount) + ')'
     setPromo({ input: promo.input, applied, message })
     setConfirmation(null)
   }
@@ -114,35 +113,32 @@ function Checkout({ booking }) {
       <ProfileNavbar fixed />
 
       <main className="w-full pt-20 bg-canvas-bg min-h-[calc(100vh-80px)]">
-        <div className="flex flex-col w-full">
-          <CheckoutProgress confirmed={Boolean(confirmation)} />
-          <section className="w-full pb-space-2xl">
-            <div className="max-w-7xl mx-auto px-margin-mobile lg:px-margin">
-              <form noValidate autoComplete="off" onSubmit={confirmOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
-                <div className="lg:col-span-7 flex min-w-0 flex-col gap-space-lg">
-                  <CheckoutCustomer field={field} errors={errors} />
-                  <CheckoutDelivery delivery={delivery} onChange={changeDelivery} field={field} errors={errors} />
-                  <CheckoutPayment
-                    payment={payment} onChange={changePayment} field={field} errors={errors}
-                    saveCard={saveCard} onSaveCardChange={(event) => setSaveCard(event.target.checked)}
-                  />
-                  <CheckoutTerms accepted={accepted} onChange={(event) => {
-                    setAccepted(event.target.checked)
-                    setErrors({ ...errors, termsAgree: undefined })
-                    setConfirmation(null)
-                  }} errors={errors} onInfo={setInformation} />
-                  {hasErrors && <p role="alert" className="text-sm font-semibold text-red-700">Check the highlighted fields before confirming your order.</p>}
-                </div>
-
-                <CheckoutSummary
-                  booking={booking} totals={totals} delivery={delivery} payment={payment} promo={promo}
-                  onPromoChange={(input) => setPromo({ ...promo, input })}
-                  onApplyPromo={applyPromo} confirmed={Boolean(confirmation)}
+        <section className="w-full pb-space-2xl">
+          <div className="max-w-7xl mx-auto px-margin-mobile lg:px-margin">
+            <form noValidate autoComplete="off" onSubmit={confirmOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+              <div className="mt-space-lg lg:col-span-7 flex min-w-0 flex-col gap-space-lg">
+                <CheckoutCustomer field={field} errors={errors} />
+                <CheckoutDelivery delivery={delivery} onChange={changeDelivery} field={field} errors={errors} />
+                <CheckoutPayment
+                  payment={payment} onChange={changePayment} field={field} errors={errors}
+                  saveCard={saveCard} onSaveCardChange={(event) => setSaveCard(event.target.checked)}
                 />
-              </form>
-            </div>
-          </section>
-        </div>
+                <CheckoutTerms accepted={accepted} onChange={(event) => {
+                  setAccepted(event.target.checked)
+                  setErrors({ ...errors, termsAgree: undefined })
+                  setConfirmation(null)
+                }} errors={errors} onInfo={setInformation} />
+                {hasErrors && <p role="alert" className="text-sm font-semibold text-red-700">Check the highlighted fields before confirming your order.</p>}
+              </div>
+
+              <CheckoutSummary
+                booking={booking} totals={totals} delivery={delivery} payment={payment} promo={promo}
+                onPromoChange={(input) => setPromo({ ...promo, input })}
+                onApplyPromo={applyPromo} confirmed={Boolean(confirmation)}
+              />
+            </form>
+          </div>
+        </section>
       </main>
       <CheckoutFooter onInfo={setInformation} />
 

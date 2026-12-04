@@ -15,6 +15,8 @@ export const defaultPreferences = {
   twoFactor: true,
   district: 'New Cairo & Tagamoa',
   defaultPayment: 'meeza',
+  paymentMethods: [],
+  paymentMethodsInitialized: false,
 }
 
 export const bookings = [

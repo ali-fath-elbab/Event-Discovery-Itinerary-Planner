@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import coverImage from '../../../../phase-2-archive/assets/IMAGES/Sherine AbdelWahab.jpg'
 import avatarImage from '../../../../phase-2-archive/assets/IMAGES/Ar3a.jpg'
 import { defaultProfile } from '../../data/profile.js'
+import useProfileImage from './useProfileImage.js'
 
 export default function ProfileHero({ profile }) {
   const coverInput = useRef(null)
   const avatarInput = useRef(null)
-  const [cover, selectCover] = useImagePreview(coverImage)
-  const [avatar, selectAvatar] = useImagePreview(avatarImage)
+  const { preview: cover, selectImage: selectCover, error: coverError } = useProfileImage('cover', coverImage)
+  const { preview: avatar, selectImage: selectAvatar, error: avatarError } = useProfileImage('avatar', avatarImage)
 
   return (
     <section className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -110,24 +111,14 @@ export default function ProfileHero({ profile }) {
 
         </div>
 
+        {(coverError || avatarError) && (
+          <div role="alert" className="space-y-1 px-6 pb-4 text-sm text-red-700 sm:px-8">
+            {coverError && <p>{coverError}</p>}
+            {avatarError && <p>{avatarError}</p>}
+          </div>
+        )}
         <input ref={coverInput} type="file" accept="image/*" hidden onChange={selectCover} />
         <input ref={avatarInput} type="file" accept="image/*" hidden onChange={selectAvatar} />
     </section>
   )
-}
-
-function useImagePreview(original) {
-  const [image, setImage] = useState(original)
-
-  useEffect(() => {
-    if (image !== original) return () => URL.revokeObjectURL(image)
-  }, [image, original])
-
-  function selectImage(event) {
-    const file = event.target.files[0]
-    if (file?.type.startsWith('image/')) setImage(URL.createObjectURL(file))
-    event.target.value = ''
-  }
-
-  return [image, selectImage]
 }

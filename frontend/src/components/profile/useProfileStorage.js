@@ -8,8 +8,11 @@ export default function useProfileStorage(key, defaults) {
 
       // Keep defaults for missing fields or values with the wrong type.
       for (const field of Object.keys(defaults)) {
-        if (typeof stored?.[field] === typeof defaults[field]) {
-          initialValue[field] = stored[field]
+        const value = stored?.[field]
+        const fallback = defaults[field]
+        const matches = Array.isArray(fallback) ? Array.isArray(value) : typeof value === typeof fallback
+        if (matches) {
+          initialValue[field] = value
         }
       }
 

@@ -5,6 +5,8 @@ import ProfileFooter from '../components/profile/ProfileFooter.jsx'
 import ProfileHero from '../components/profile/ProfileHero.jsx'
 import ProfileNavbar from '../components/profile/ProfileNavbar.jsx'
 import ProfilePayments from '../components/profile/ProfilePayments.jsx'
+import ProfilePaymentForm from '../components/profile/ProfilePaymentForm.jsx'
+import { getPaymentMethods } from '../components/profile/profilePaymentMethods.js'
 import ProfilePreferences from '../components/profile/ProfilePreferences.jsx'
 import ProfileSections from '../components/profile/ProfileSections.jsx'
 import ProfileSecurity from '../components/profile/ProfileSecurity.jsx'
@@ -18,6 +20,8 @@ export default function ProfilePage({ showChrome = true }) {
   const [preferences, savePreferences] = useProfileStorage('entrada.profile.notifications', defaultPreferences)
   const [dialog, setDialog] = useState(null)
   const dialogRef = useRef(null)
+  const paymentMethods = getPaymentMethods(preferences)
+  const defaultPayment = paymentMethods.find(({ id }) => id === preferences.defaultPayment)?.id ?? paymentMethods[0]?.id ?? ''
 
   useEffect(() => {
     if (dialog && !dialogRef.current.open) dialogRef.current.showModal()
@@ -28,6 +32,35 @@ export default function ProfilePage({ showChrome = true }) {
       savePreferences({ ...preferences, [name]: value })
     } catch {
       setDialog({ title: 'Preferences could not be saved', message: 'Check that browser storage is available and try again.' })
+    }
+  }
+
+  function savePaymentMethods(methods, preferredDefault) {
+    const nextDefault = methods.find(({ id }) => id === preferredDefault)?.id ?? methods[0]?.id ?? ''
+    savePreferences({
+      ...preferences,
+      paymentMethods: methods,
+      paymentMethodsInitialized: true,
+      defaultPayment: nextDefault,
+    })
+  }
+
+  function savePaymentMethod(details) {
+    const existing = dialog.paymentMethod
+    const methods = existing
+      ? paymentMethods.map((method) => method.id === existing.id ? { ...details, id: method.id } : method)
+      : [...paymentMethods, { ...details, id: crypto.randomUUID() }]
+    savePaymentMethods(methods, defaultPayment)
+    dialogRef.current.close()
+  }
+
+  function removePaymentMethod() {
+    const methods = paymentMethods.filter(({ id }) => id !== dialog.removeMethod.id)
+    try {
+      savePaymentMethods(methods, defaultPayment)
+      dialogRef.current.close()
+    } catch {
+      setDialog({ ...dialog, error: 'This method could not be removed. Check that browser storage is available and try again.' })
     }
   }
 
@@ -60,7 +93,14 @@ export default function ProfilePage({ showChrome = true }) {
             <div className="flex flex-col gap-8 lg:col-span-8">
               <PersonalDetails profile={profile} onSave={saveProfile} />
               <ProfileSecurity email={profile.email} twoFactor={preferences.twoFactor} onTwoFactorChange={(value) => changePreference('twoFactor', value)} />
-              <ProfilePayments defaultPayment={preferences.defaultPayment} onDefaultChange={(value) => changePreference('defaultPayment', value)} onMock={showMockAction} />
+              <ProfilePayments
+                defaultPayment={defaultPayment}
+                onDefaultChange={(value) => changePreference('defaultPayment', value)}
+                methods={paymentMethods}
+                onEdit={(paymentMethod) => setDialog({ title: 'Edit Payment Method', paymentMethod })}
+                onRemove={(removeMethod) => setDialog({ title: 'Remove Payment Method', removeMethod })}
+                onAdd={() => setDialog({ title: 'Add Payment Method', addPayment: true })}
+              />
             </div>
 
             <aside className="flex flex-col gap-8 lg:col-span-4">
@@ -77,7 +117,7 @@ export default function ProfilePage({ showChrome = true }) {
       </main>
       {showChrome && <ProfileFooter onMock={showMockAction} />}
 
-      <dialog ref={dialogRef} aria-label={dialog?.title} onClose={() => setDialog(null)} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-lg backdrop:bg-black/50">
+      <dialog ref={dialogRef} aria-label={dialog?.title} onClose={() => setDialog(null)} className="m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-lg backdrop:bg-black/50">
         {dialog && (
           <div className="space-y-4">
             <h2 className="text-xl font-bold">{dialog.title}</h2>
@@ -107,9 +147,29 @@ export default function ProfilePage({ showChrome = true }) {
                 <button className="rounded-full bg-amber-400 px-4 py-2 text-sm font-bold">Save</button>
               </form>
             )}
-            <form method="dialog">
-              <button autoFocus className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold">Close</button>
-            </form>
+            {dialog.removeMethod ? (
+              <div className="space-y-4">
+                <p className="text-sm text-slate-600">
+                  Remove <strong className="text-slate-900">{dialog.removeMethod.displayName}</strong> from your saved payment methods?
+                </p>
+                {dialog.error && <p role="alert" className="text-sm text-red-700">{dialog.error}</p>}
+                <div className="flex flex-wrap justify-end gap-2">
+                  <button type="button" autoFocus onClick={() => dialogRef.current.close()} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold hover:bg-slate-200">Cancel</button>
+                  <button type="button" onClick={removePaymentMethod} className="rounded-full bg-red-700 px-5 py-2 text-sm font-bold text-white hover:bg-red-800">Remove</button>
+                </div>
+              </div>
+            ) : dialog.addPayment || dialog.paymentMethod ? (
+              <ProfilePaymentForm
+                key={dialog.paymentMethod?.id ?? 'add'}
+                method={dialog.paymentMethod}
+                onSave={savePaymentMethod}
+                onCancel={() => dialogRef.current.close()}
+              />
+            ) : (
+              <form method="dialog">
+                <button autoFocus className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold">Close</button>
+              </form>
+            )}
           </div>
         )}
       </dialog>

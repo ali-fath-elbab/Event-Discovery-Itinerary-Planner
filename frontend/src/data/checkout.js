@@ -77,12 +77,14 @@ export function getCheckoutBooking(state) {
   }
 }
 
+export const checkoutPromoCode = 'DESO10'
+
 export function getCheckoutTotals(booking, delivery, promoCode) {
   const subtotalInPiastres = booking.items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0)
   // Match the Event Details handoff, which rounds its 4% fee to a whole pound.
   const feeInPiastres = Math.round(subtotalInPiastres * 4 / 10000) * 100
   const deliveryInPiastres = delivery === 'courier' ? 5000 : 0
-  const discountInPiastres = promoCode === 'CAIRO2026' ? Math.round(subtotalInPiastres * 0.1) : 0
+  const discountInPiastres = promoCode === checkoutPromoCode ? Math.round(subtotalInPiastres * 0.1) : 0
 
   return {
     subtotal: subtotalInPiastres / 100,
