@@ -1,0 +1,34 @@
+.entrada-checkout {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.entrada-checkout :is(button, a, input) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.entrada-checkout a {
+  text-decoration: none;
+}
+
+.entrada-checkout button:not(:disabled) {
+  cursor: pointer;
+}
+
+.entrada-checkout ::selection {
+  background: #fde047;
+  color: #111827;
+}
+
+:root:has(.entrada-checkout) {
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+
+.entrada-checkout ::-webkit-scrollbar {
+  display: none;
+}
+
+.entrada-checkout form :is(input, select) {
+  scroll-margin-top: 6rem;
+}
