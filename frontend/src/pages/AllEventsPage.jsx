@@ -30,7 +30,7 @@ function matchesPrice(event, filter) {
 }
 
 export default function AllEventsPage() {
-  const { events } = useAppData()
+  const { seedEvents, publishedEvents } = useAppData()
   const [searchParams] = useSearchParams()
   const [search, setSearch] = useState(searchParams.get('q') ?? '')
   const [dateFilter, setDateFilter] = useState('all')
@@ -41,9 +41,17 @@ export default function AllEventsPage() {
   const [viewMode, setViewMode] = useLocalStorage('entrada-event-view', 'grid')
   const [page, setPage] = useState(1)
 
+  const catalogEvents = useMemo(() => {
+    const publishedById = new Map(publishedEvents.map((event) => [String(event.id), event]))
+    const seedIds = new Set(seedEvents.map((event) => String(event.id)))
+    const firstPage = seedEvents.map((event) => publishedById.get(String(event.id)) || event)
+    const appended = publishedEvents.filter((event) => !seedIds.has(String(event.id)))
+    return [...firstPage, ...appended]
+  }, [publishedEvents, seedEvents])
+
   const filteredEvents = useMemo(() => {
     const term = search.trim().toLowerCase()
-    const result = events.filter((event) => {
+    const result = catalogEvents.filter((event) => {
       if (term && !event.searchText.includes(term)) return false
       if (dateFilter !== 'all' && !event.dateISO.startsWith(dateFilter)) return false
       if (categoryFilter !== 'all' && event.category !== categoryFilter) return false
@@ -51,10 +59,12 @@ export default function AllEventsPage() {
       return matchesPrice(event, priceFilter)
     })
 
+    const isDefaultCatalogView = !term && dateFilter === 'all' && categoryFilter === 'all' && venueFilter === 'all' && priceFilter === 'any' && sortBy === 'soonest'
+    if (isDefaultCatalogView) return result
     if (sortBy === 'price-asc') return [...result].sort((a, b) => a.price - b.price)
     if (sortBy === 'price-desc') return [...result].sort((a, b) => b.price - a.price)
     return [...result].sort((a, b) => a.dateISO.localeCompare(b.dateISO))
-  }, [events, search, dateFilter, categoryFilter, venueFilter, priceFilter, sortBy])
+  }, [catalogEvents, search, dateFilter, categoryFilter, venueFilter, priceFilter, sortBy])
 
   useEffect(() => {
     setPage(1)

@@ -109,6 +109,11 @@ export function AppDataProvider({ children }) {
     storedEvents.filter((event) => event.status !== 'draft').forEach((event) => byId.set(String(event.id), normalizeEvent(event, imageUrls[event.id])))
     return [...byId.values()]
   }, [storedEvents, imageUrls])
+  const seedEvents = useMemo(() => searchableEvents.slice(0, 12).map((event) => normalizeEvent(event)), [])
+  const publishedEvents = useMemo(
+    () => storedEvents.filter((event) => event.status !== 'draft').map((event) => normalizeEvent(event, imageUrls[event.id])),
+    [storedEvents, imageUrls]
+  )
 
   async function registerAccount(details) {
     const email = details.email.trim().toLowerCase()
@@ -226,7 +231,7 @@ export function AppDataProvider({ children }) {
       : [...current, { userId: activeUser.id, eventId: event.id, event }])
   }
 
-  const value = { activeUser, users, events, bookings: bookings.filter((item) => item.userId === activeUser?.id), allBookings: bookings, savedEvents: savedEvents.filter((item) => item.userId === activeUser?.id), itineraries: itineraries.filter((item) => item.userId === activeUser?.id), profile: profiles[activeUser?.id] || null, preferences: preferences[activeUser?.id] || null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
+  const value = { activeUser, users, events, seedEvents, publishedEvents, bookings: bookings.filter((item) => item.userId === activeUser?.id), allBookings: bookings, savedEvents: savedEvents.filter((item) => item.userId === activeUser?.id), itineraries: itineraries.filter((item) => item.userId === activeUser?.id), profile: profiles[activeUser?.id] || null, preferences: preferences[activeUser?.id] || null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
 }
 
