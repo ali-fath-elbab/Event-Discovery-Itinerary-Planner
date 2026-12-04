@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import useProfileStorage from './useProfileStorage.js'
 
-export default function ProfileNavbar() {
+export default function ProfileNavbar({ fixed = false }) {
   const [search, setSearch] = useState('')
   const [settings, saveSettings] = useProfileStorage('entrada.profile.navbar', { language: 'en' })
   const [language, setLanguage] = useState(settings.language)
@@ -22,7 +22,9 @@ export default function ProfileNavbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+    <header className={fixed
+      ? 'fixed top-0 left-0 right-0 w-full z-50 bg-surface-card/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]'
+      : 'sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md'}>
         <nav className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-md">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
 
@@ -62,7 +64,7 @@ export default function ProfileNavbar() {
                             <span>Login / Register</span>
                         </NavLink>
                         <NavLink to="/profile"
-                            className="w-9 h-9 rounded-full border border-gray-200 bg-amber-400 hover:bg-gray-50 flex items-center justify-center text-slate-700 transition"
+                            className={"w-9 h-9 rounded-full border border-gray-200 hover:bg-gray-50 flex items-center justify-center text-slate-700 transition " + (fixed ? "bg-white" : "bg-amber-400")}
                             title="User Profile & Dashboard" aria-label="Profile">
                             <i className="fa-regular fa-user text-xs" aria-hidden="true" />
                         </NavLink>

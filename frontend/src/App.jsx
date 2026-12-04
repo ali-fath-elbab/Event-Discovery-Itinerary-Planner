@@ -1,10 +1,12 @@
 import { Route, Routes } from 'react-router-dom'
+import CheckoutPage from './pages/CheckoutPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 
 export default function App() {
   return (
     <Routes>
       <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/checkout" element={<CheckoutPage />} />
       <Route
         path="/"
         element={

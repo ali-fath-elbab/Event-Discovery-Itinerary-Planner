@@ -1,9 +1,13 @@
 import { Link } from 'react-router-dom'
 
-export default function ProfileFooter({ onMock }) {
+export default function ProfileFooter({
+  onMock,
+  children,
+  className = 'w-full border-t border-gray-100 bg-white pt-16 pb-12 mt-16 text-xs text-gray-500',
+}) {
   return (
-    <footer id="footer-section" className="w-full border-t border-gray-100 bg-white pt-16 pb-12 mt-16 text-xs text-gray-500">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer id="footer-section" className={className}>
+      {children ?? <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-gray-100">
 
@@ -94,7 +98,7 @@ export default function ProfileFooter({ onMock }) {
           </div>
         </div>
 
-      </div>
+      </div>}
     </footer>
   )
 }
