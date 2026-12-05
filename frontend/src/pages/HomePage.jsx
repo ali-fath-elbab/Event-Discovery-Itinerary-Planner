@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { upcomingEvents, hotEvents } from '../data/events.js'
 import { categories, venues } from '../data/venues.js'
 import { useAppData } from '../context/AppDataContext.jsx'
 
@@ -12,6 +11,39 @@ const filters = [
   'Live Music',
   'Sports & Fitness',
 ]
+
+const FEATURED_EVENT_IDS = ['7', '8']
+const HOT_EVENT_IDS = ['8', '1', '7', '6']
+const HOT_EVENT_LIMIT = 4
+
+function eventDateValue(event) {
+  const timestamp = Date.parse(`${event.dateISO || ''}T23:59:59`)
+  return Number.isNaN(timestamp) ? Number.POSITIVE_INFINITY : timestamp
+}
+
+function isUpcoming(event) {
+  return eventDateValue(event) >= Date.now()
+}
+
+function uniqueEvents(events) {
+  const seen = new Set()
+  return events.filter((event) => {
+    const id = String(event.id)
+    if (seen.has(id)) return false
+    seen.add(id)
+    return true
+  })
+}
+
+function buildHotEvents(events, publishedEvents) {
+  const recentPublished = publishedEvents
+    .filter(isUpcoming)
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+  const featuredSeeds = HOT_EVENT_IDS
+    .map((id) => events.find((event) => String(event.id) === id))
+    .filter(Boolean)
+  return uniqueEvents([...recentPublished, ...featuredSeeds]).slice(0, HOT_EVENT_LIMIT)
+}
 
 function Logo() {
   return (
@@ -132,7 +164,9 @@ function SectionHeading({ title, subtitle }) {
   )
 }
 
-function HotEvents({ onSelect }) {
+function HotEvents({ events, publishedEvents }) {
+  const hotEvents = useMemo(() => buildHotEvents(events, publishedEvents), [events, publishedEvents])
+
   return (
     <section>
       <SectionHeading
@@ -142,9 +176,8 @@ function HotEvents({ onSelect }) {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {hotEvents.map((event) => (
           <Link
-            key={event.title}
-            to="/events/7"
-            onClick={() => onSelect(event)}
+            key={event.id}
+            to={`/events/${event.id}`}
             className="group relative aspect-[16/11] overflow-hidden rounded-2xl bg-slate-950 shadow-sm transition-all duration-300 hover:shadow-xl"
           >
             <img
@@ -154,14 +187,14 @@ function HotEvents({ onSelect }) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20" />
             <span className="absolute left-3 top-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-slate-950">
-              {event.tag}
+              {event.badge}
             </span>
             <div className="absolute bottom-3.5 left-3.5 right-3.5">
               <h3 className="font-extrabold leading-snug text-white transition group-hover:text-amber-400">
                 {event.title}
               </h3>
               <p className="mt-0.5 text-xs font-medium text-gray-300">
-                {event.date} | {event.venue}
+                {event.dateLabel} | {event.venue}
               </p>
             </div>
           </Link>
@@ -173,22 +206,32 @@ function HotEvents({ onSelect }) {
 
 function UpcomingEvents({ search, events }) {
   const [activeFilter, setActiveFilter] = useState(filters[0])
-  const visibleEvents = useMemo(
-    () => [
-      ...upcomingEvents,
-      ...events.filter((event) => String(event.id).startsWith('event-')).map((event) => ({
-        ...event,
-        date: event.dateLabel,
-        day: event.dateLabel,
-        price: event.priceValue,
-      })),
-    ].filter(
-        (event) =>
-          event.title.toLowerCase().includes(search.toLowerCase()) ||
-          event.venue.toLowerCase().includes(search.toLowerCase()),
-      ),
-    [events, search],
-  )
+  const visibleEvents = useMemo(() => {
+    const term = search.trim().toLowerCase()
+    const today = new Date()
+    const todayKey = today.toISOString().slice(0, 10)
+    const weekendEnd = new Date(today)
+    weekendEnd.setDate(today.getDate() + (today.getDay() === 0 ? 6 : 7 - today.getDay()))
+
+    return events
+      .filter(isUpcoming)
+      .filter((event) => {
+        if (!term) return true
+        return event.searchText.includes(term)
+      })
+      .filter((event) => {
+        if (activeFilter === 'All Dates') return true
+        if (activeFilter === 'Today') return event.dateISO === todayKey
+        if (activeFilter === 'This Weekend') {
+          const eventDate = new Date(`${event.dateISO}T23:59:59`)
+          return eventDate >= today && eventDate <= weekendEnd
+        }
+        if (activeFilter === 'Standup Comedy') return event.category === 'Comedy'
+        if (activeFilter === 'Live Music') return event.category === 'Concerts'
+        return event.category === 'Sports'
+      })
+      .sort((a, b) => eventDateValue(a) - eventDateValue(b))
+  }, [activeFilter, events, search])
   return (
     <section>
       <SectionHeading
@@ -219,7 +262,7 @@ function UpcomingEvents({ search, events }) {
                 className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
               <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-black text-slate-900 shadow-sm">
-                {event.day}
+                {event.dateLabel}
               </span>
             </div>
             <div className="flex flex-1 flex-col justify-between">
@@ -228,18 +271,18 @@ function UpcomingEvents({ search, events }) {
                   {event.title}
                 </h3>
                 <p className="mb-0.5 text-xs font-medium text-gray-400">
-                  {event.date}
+                  {event.dateLabel}
                 </p>
                 <p className="mb-3 text-xs font-medium text-gray-500">
                   {event.venue}
                 </p>
                 <div className="mb-4 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  Price: {event.price}
+                  Price: {event.priceValue}
                 </div>
               </div>
               <Link
-                to={typeof event.id === 'string' ? `/events/${event.id}` : '/events/7'}
+                to={`/events/${event.id}`}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gray-50 px-4 py-2.5 text-xs font-bold text-slate-700 transition group-hover:bg-amber-400 group-hover:text-slate-950"
               >
                 Select Tickets →
@@ -266,16 +309,22 @@ function UpcomingEvents({ search, events }) {
 }
 
 function HomePage() {
-  const { events } = useAppData()
+  const { events, publishedEvents } = useAppData()
   const [search, setSearch] = useState('')
   const [featuredIndex, setFeaturedIndex] = useState(0)
-  const featured = {
-    title: '20 Years of Ramy Sabry',
-    date: 'Nov 6 | 09:00 PM',
-    venue: 'El Arena',
-    image: '/assets/IMAGES/Ramy Sabry home.jpg',
+  const featuredEvents = useMemo(
+    () => FEATURED_EVENT_IDS
+      .map((id) => events.find((event) => String(event.id) === id))
+      .filter(Boolean),
+    [events],
+  )
+  const featured = featuredEvents[featuredIndex] || featuredEvents[0]
+  const moveFeatured = (step) => {
+    setFeaturedIndex((current) => (current + step + featuredEvents.length) % featuredEvents.length)
   }
-  const moveFeatured = (step) => setFeaturedIndex((featuredIndex + step + 2) % 2)
+
+  if (!featured) return null
+
   return (
     <div className="min-h-screen">
       <Header search={search} setSearch={setSearch} />
@@ -291,7 +340,7 @@ function HomePage() {
               </h1>
               <div className="mb-6 space-y-2 text-xs sm:text-sm">
                 <p className="font-semibold text-slate-700">
-                  ◷ &nbsp;{featured.date}
+                  ◷ &nbsp;{featured.dateLabel}
                 </p>
                 <p className="font-medium text-gray-500">⌖ &nbsp;{featured.venue}</p>
               </div>
@@ -308,13 +357,13 @@ function HomePage() {
               </div>
               <div className="flex items-center gap-4">
                 <Link
-                  to="/checkout"
+                  to={`/events/${featured.id}`}
                   className="rounded-full bg-amber-400 px-7 py-3 text-xs font-bold text-slate-950 shadow-sm hover:bg-amber-500 sm:text-sm"
                 >
                   ▣ &nbsp; Book Now
                 </Link>
                 <Link
-                  to="/events/7"
+                  to={`/events/${featured.id}`}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 sm:text-sm"
                 >
                   More Info ›
@@ -344,10 +393,10 @@ function HomePage() {
                     ›
                   </button>
                   <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5">
-                    {[0, 1].map((dot) => (
+                    {featuredEvents.map((event) => (
                       <span
-                        key={dot}
-                        className={`h-1.5 w-1.5 rounded-full ${featuredIndex === dot ? 'bg-amber-400' : 'bg-white/70'}`}
+                        key={event.id}
+                        className={`h-1.5 w-1.5 rounded-full ${featuredIndex === featuredEvents.indexOf(event) ? 'bg-amber-400' : 'bg-white/70'}`}
                       />
                     ))}
                   </div>
@@ -356,7 +405,7 @@ function HomePage() {
             </div>
           </div>
         </section>
-        <HotEvents onSelect={() => {}} />
+        <HotEvents events={events} publishedEvents={publishedEvents} />
         <UpcomingEvents search={search} events={events} />
         <section>
           <SectionHeading

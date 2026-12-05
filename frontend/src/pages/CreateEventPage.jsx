@@ -102,74 +102,6 @@ function CreateEventHeader() {
   )
 }
 
-function CreateEventSteps() {
-  return (
-    <nav
-      className="mb-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3"
-      aria-label="Event creation steps"
-    >
-      <ol className="flex min-w-max items-center gap-3 sm:gap-5">
-
-        <li className="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400 font-bold">
-            1
-          </span>
-
-          <span>
-            <span className="block text-xs text-slate-500">STEP 1</span>
-            <span className="text-sm font-semibold">Basic Info</span>
-          </span>
-        </li>
-
-        <li className="flex items-center gap-2 px-2 py-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 font-bold">
-            2
-          </span>
-
-          <span>
-            <span className="block text-xs text-slate-500">STEP 2</span>
-            <span className="text-sm font-semibold">Venue & Date</span>
-          </span>
-        </li>
-
-        <li className="flex items-center gap-2 px-2 py-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 font-bold">
-            3
-          </span>
-
-          <span>
-            <span className="block text-xs text-slate-500">STEP 3</span>
-            <span className="text-sm font-semibold">Ticket Tiers</span>
-          </span>
-        </li>
-
-        <li className="flex items-center gap-2 px-2 py-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 font-bold">
-            4
-          </span>
-
-          <span>
-            <span className="block text-xs text-slate-500">STEP 4</span>
-            <span className="text-sm font-semibold">Media</span>
-          </span>
-        </li>
-
-        <li className="flex items-center gap-2 px-2 py-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 font-bold">
-            5
-          </span>
-
-          <span>
-            <span className="block text-xs text-slate-500">STEP 5</span>
-            <span className="text-sm font-semibold">Payout & Legal</span>
-          </span>
-        </li>
-
-      </ol>
-    </nav>
-  )
-}
-
 function CreateEventFooter() {
   return (
     <footer
@@ -706,7 +638,6 @@ export default function CreateEventPage() {
           </div>
         </section>
 
-        <CreateEventSteps />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
 
