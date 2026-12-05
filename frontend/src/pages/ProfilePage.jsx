@@ -96,7 +96,7 @@ export default function ProfilePage() {
 
       <main id="main-content" className="w-full flex-1 py-8 sm:py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-          <ProfileHero profile={profile} stats={{ attended: accountBookings.length, saved: savedEvents.length, tickets: accountBookings.reduce((sum, booking) => sum + (booking.items?.reduce((count, item) => count + item.quantity, 0) || 0), 0) }} />
+          <ProfileHero key={profile.id} profile={profile} stats={{ attended: accountBookings.length, saved: savedEvents.length, tickets: accountBookings.reduce((sum, booking) => sum + (booking.items?.reduce((count, item) => count + item.quantity, 0) || 0), 0) }} />
           <ProfileSections onHistory={() => setDialog({ title: 'Order History & Invoices', history: true })} />
 
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">

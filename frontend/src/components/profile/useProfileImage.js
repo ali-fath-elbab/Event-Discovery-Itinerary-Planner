@@ -17,7 +17,7 @@ async function canDisplayImage(file) {
   }
 }
 
-export default function useProfileImage(name, original, scope = 'guest') {
+export default function useProfileImage(name, original = '', scope = 'guest') {
   const [image, setImage] = useState(null)
   const [preview, setPreview] = useState(original)
   const [error, setError] = useState('')
@@ -30,7 +30,17 @@ export default function useProfileImage(name, original, scope = 'guest') {
     let active = true
     const initialRevision = revision.current
     const storageName = `${scope}:${name}`
-    pending.current = readProfileImage(storageName).then((stored) => stored || readProfileImage(name)).then((stored) => {
+    setImage(null)
+    setError('')
+    saved.current = null
+    const onImageChanged = (event) => {
+      if (event.detail.key !== storageName) return
+      revision.current += 1
+      saved.current = event.detail.image
+      setImage(event.detail.image)
+    }
+    window.addEventListener('entrada-profile-image-changed', onImageChanged)
+    pending.current = (scope ? readProfileImage(storageName) : Promise.resolve(null)).then((stored) => {
       if (!active) return
       saved.current = stored instanceof Blob ? stored : null
       if (revision.current === initialRevision) setImage(saved.current)
@@ -39,6 +49,7 @@ export default function useProfileImage(name, original, scope = 'guest') {
     })
     return () => {
       active = false
+      window.removeEventListener('entrada-profile-image-changed', onImageChanged)
       selection.current += 1
       revision.current += 1
     }
@@ -77,6 +88,7 @@ export default function useProfileImage(name, original, scope = 'guest') {
       try {
         await saveProfileImage(`${scope}:${name}`, file)
         saved.current = file
+        window.dispatchEvent(new CustomEvent('entrada-profile-image-changed', { detail: { key: `${scope}:${name}`, image: file } }))
       } catch {
         if (currentRevision !== revision.current) return
         setImage(saved.current)

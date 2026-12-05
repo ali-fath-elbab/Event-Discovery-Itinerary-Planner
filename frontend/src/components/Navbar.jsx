@@ -2,6 +2,12 @@ import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { FaIcon } from './Icon.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
+import useProfileImage from './profile/useProfileImage.js'
+
+function AccountAvatar({ userId }) {
+  const { preview } = useProfileImage('avatar', '', userId)
+  return preview ? <img src={preview} alt="" className="h-full w-full rounded-full object-cover" /> : <FaIcon name="user" style="regular" className="text-xs" />
+}
 
 const navLinkClass = ({ isActive }) =>
   `hover:text-slate-950 transition ${isActive ? 'font-bold text-slate-950' : ''}`
@@ -105,7 +111,7 @@ export default function Navbar({ search: controlledSearch, onSearchChange, onSea
                     onClick={() => setAccountMenuOpen((open) => !open)}
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-slate-700 transition hover:bg-gray-50"
                   >
-                    {activeUser.name?.slice(0, 1).toUpperCase() || <FaIcon name="user" style="regular" className="text-xs" />}
+                    <AccountAvatar key={activeUser.id} userId={activeUser.id} />
                   </button>
                   {accountMenuOpen && (
                     <div

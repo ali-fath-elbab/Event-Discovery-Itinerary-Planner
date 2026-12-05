@@ -191,45 +191,6 @@ export default function PersonalDetails({ profile, onSave }) {
                 </p>
             </div>
 
-            <fieldset className="pt-2">
-                <legend className="mb-2 text-sm font-semibold text-slate-900">
-                    Preferred Communication Language
-                </legend>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-
-                    <label
-                        className="flex cursor-pointer items-center justify-between rounded-xl bg-slate-100 p-3.5 transition-colors hover:bg-slate-200">
-                        <div className="flex items-center gap-3">
-                            <input type="radio" name="language" value="en" checked={draft.language === "en"} onChange={changeLanguage}
-                                className="h-4 w-4 accent-amber-500" />
-                            <div>
-                                <span className="block text-sm font-semibold text-slate-900">English</span>
-                                <span className="block text-xs text-slate-500">Interface &amp;
-                                    Receipts</span>
-                            </div>
-                        </div>
-                        <span className="text-xs font-bold text-slate-400">EN</span>
-                    </label>
-
-                    <label
-                        className="flex cursor-pointer items-center justify-between rounded-xl bg-slate-100 p-3.5 transition-colors hover:bg-slate-200">
-                        <div className="flex items-center gap-3">
-                            <input type="radio" name="language" value="ar" checked={draft.language === "ar"} onChange={changeLanguage}
-                                className="h-4 w-4 accent-amber-500" />
-                            <div>
-                                <span className="block text-sm font-semibold text-slate-900">العربية</span>
-                                <span className="block text-xs text-slate-500">الواجهة والتذاكر</span>
-                            </div>
-                        </div>
-                        <span className="text-xs font-bold text-slate-400">AR</span>
-                    </label>
-
-
-
-                </div>
-            </fieldset>
-
             <div className="flex flex-col items-center justify-between gap-4 pt-4 sm:flex-row">
                 <span className="flex items-center gap-1.5 text-xs text-slate-500">
                     <span className="material-symbols-outlined text-[16px] text-green-600" aria-hidden="true">check_circle</span>

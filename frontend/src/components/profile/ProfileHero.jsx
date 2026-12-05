@@ -1,22 +1,21 @@
 import { useRef } from 'react'
-import coverImage from '../../../../phase-2-archive/assets/IMAGES/Sherine AbdelWahab.jpg'
-import avatarImage from '../../../../phase-2-archive/assets/IMAGES/Ar3a.jpg'
+import { FaIcon } from '../Icon.jsx'
 import { defaultProfile } from '../../data/profile.js'
 import useProfileImage from './useProfileImage.js'
 
 export default function ProfileHero({ profile, stats = {} }) {
   const coverInput = useRef(null)
   const avatarInput = useRef(null)
-  const { preview: cover, selectImage: selectCover, error: coverError } = useProfileImage('cover', coverImage, profile.id)
-  const { preview: avatar, selectImage: selectAvatar, error: avatarError } = useProfileImage('avatar', avatarImage, profile.id)
+  const { preview: cover, selectImage: selectCover, error: coverError } = useProfileImage('cover', '', profile.id)
+  const { preview: avatar, selectImage: selectAvatar, error: avatarError } = useProfileImage('avatar', '', profile.id)
 
   return (
     <section className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-        <div className="relative h-48 w-full overflow-hidden bg-cover bg-center sm:h-64"
-            style={{ backgroundImage: 'url(' + cover + ')' }}>
+        <div className="relative h-48 w-full overflow-hidden bg-slate-200 bg-cover bg-center sm:h-64"
+            style={cover ? { backgroundImage: `url("${cover}")` } : undefined}>
 
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+            {cover && <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>}
 
             <div className="absolute right-4 top-4 flex items-center gap-2">
 
@@ -39,9 +38,8 @@ export default function ProfileHero({ profile, stats = {} }) {
                     <div className="group relative z-10 -mt-20 shrink-0 sm:-mt-32">
 
                         <div
-                            className="h-28 w-28 overflow-hidden rounded-2xl bg-slate-200 shadow-md ring-4 ring-white sm:h-36 sm:w-36">
-                            <img src={avatar} alt="Sherine Abdel Wahab portrait"
-                                className="h-full w-full object-cover" />
+                            className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-2xl bg-slate-200 text-slate-500 shadow-md ring-4 ring-white sm:h-36 sm:w-36">
+                            {avatar ? <img src={avatar} alt="Profile" className="h-full w-full object-cover" /> : <FaIcon name="user" style="regular" className="text-4xl" />}
                         </div>
 
                         <button type="button" onClick={() => avatarInput.current.click()} title="Update Profile Picture"
@@ -76,7 +74,7 @@ export default function ProfileHero({ profile, stats = {} }) {
                 </div>
 
                 <div
-                    className="grid w-full grid-cols-3 gap-3 rounded-2xl bg-slate-100 p-2 sm:p-2.5 lg:w-auto lg:self-end">
+                    className="grid w-full grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-2 sm:p-2.5 lg:w-auto lg:self-end">
 
                     <div className="rounded-xl bg-white px-3 py-2 text-center shadow-sm sm:px-4">
                         <span className="block text-xl font-extrabold text-slate-900 sm:text-2xl">
@@ -84,15 +82,6 @@ export default function ProfileHero({ profile, stats = {} }) {
                         </span>
                         <span className="block text-xs text-slate-500">
                             Events Attended
-                        </span>
-                    </div>
-
-                    <div className="rounded-xl bg-white px-3 py-2 text-center shadow-sm sm:px-4">
-                        <span className="block text-xl font-extrabold text-slate-900 sm:text-2xl">
-                            {stats.saved ?? 0}
-                        </span>
-                        <span className="block text-xs text-slate-500">
-                            Saved Watchlist
                         </span>
                     </div>
 
