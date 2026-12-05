@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import CheckoutCustomer from '../components/checkout/CheckoutCustomer.jsx'
 import CheckoutDelivery from '../components/checkout/CheckoutDelivery.jsx'
 import CheckoutFooter from '../components/checkout/CheckoutFooter.jsx'
@@ -13,7 +13,9 @@ import { useAppData } from '../context/AppDataContext.jsx'
 
 export default function CheckoutPage() {
   const location = useLocation()
-  return <Checkout key={location.key} booking={getCheckoutBooking(location.state)} />
+  const booking = getCheckoutBooking(location.state)
+  if (!booking) return <div className="min-h-[50vh] p-10 text-center"><h1 className="text-2xl font-bold">No tickets selected</h1><Link className="mt-5 inline-block font-semibold text-amber-700" to="/events">Browse events</Link></div>
+  return <Checkout key={location.key} booking={booking} />
 }
 
 function Checkout({ booking }) {

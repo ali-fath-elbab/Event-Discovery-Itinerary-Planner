@@ -5,9 +5,6 @@ import CategoryChart from '../components/dashboard/CategoryChart.jsx'
 import RoleSummaryStats from '../components/dashboard/RoleSummaryStats.jsx'
 import TicketModal from '../components/dashboard/TicketModal.jsx'
 import UpcomingBookings from '../components/dashboard/UpcomingBookings.jsx'
-import {
-  bookings as initialBookings,
-} from '../data/dashboard.js'
 import { formatBookingForDashboard } from '../data/bookingCatalog.js'
 import { useAppData } from '../context/AppDataContext.jsx'
 
@@ -186,7 +183,7 @@ export default function DashboardPage() {
   const [notice, setNotice] = useState('')
   const isAdmin = activeUser?.role === 'admin'
   const dashboardBookings = useMemo(
-    () => activeUser ? accountBookings.map((booking) => formatBookingForDashboard(booking, events)) : initialBookings,
+    () => activeUser ? accountBookings.map((booking) => formatBookingForDashboard(booking, events)) : [],
     [activeUser, accountBookings, events]
   )
   const analytics = useMemo(() => {

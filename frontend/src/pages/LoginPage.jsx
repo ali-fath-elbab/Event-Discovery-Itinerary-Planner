@@ -1,12 +1,13 @@
 
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/auth/AuthLayout'
 import AuthInput from '../components/auth/AuthInput'
 import { useAppData } from '../context/AppDataContext.jsx'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { loginAccount } = useAppData()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -46,7 +47,9 @@ export default function LoginPage() {
 
     setMessage('Signed in successfully!')
 
-    navigate('/')
+    const from = location.state?.from
+    const target = typeof from?.pathname === 'string' && from.pathname.startsWith('/') && !from.pathname.startsWith('//') ? from : null
+    navigate(target ? target.pathname + (target.search || '') + (target.hash || '') : '/', { replace: true, state: target?.state })
   }
 
 
@@ -266,7 +269,7 @@ export default function LoginPage() {
           Don't have an ENTRADA account?
         </span>
 
-        <Link to="/register" className="font-bold text-amber-800 transition-colors hover:text-amber-950 hover:underline">
+        <Link to="/register" state={location.state} className="font-bold text-amber-800 transition-colors hover:text-amber-950 hover:underline">
           Create account ↗
         </Link>
       </div>

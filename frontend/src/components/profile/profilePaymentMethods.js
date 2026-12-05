@@ -25,21 +25,6 @@ export function isSavedPaymentMethod(method) {
     Object.keys(validatePaymentMethod(method)).length === 0
 }
 
-const builtInPaymentMethods = [
-  { id: 'meeza', type: 'card', provider: 'Meeza', displayName: 'Meeza National Debit', lastFour: '9012' },
-  { id: 'mastercard', type: 'card', provider: 'Mastercard', displayName: 'CIB Titanium Mastercard', lastFour: '5678' },
-  { id: 'vodafone', type: 'wallet', provider: 'Vodafone Cash', displayName: 'Vodafone Cash Wallet', lastFour: '4567' },
-]
-
 export function getPaymentMethods(preferences) {
-  const savedMethods = preferences.paymentMethods.filter(isSavedPaymentMethod)
-
-  // Older profiles stored only added methods and edits to sample methods.
-  if (preferences.paymentMethodsInitialized) return savedMethods
-
-  const builtInIds = new Set(builtInPaymentMethods.map(({ id }) => id))
-  return [
-    ...builtInPaymentMethods.map((method) => savedMethods.find(({ id }) => id === method.id) || method),
-    ...savedMethods.filter(({ id }) => !builtInIds.has(id)),
-  ]
+  return (preferences.paymentMethods || []).filter(isSavedPaymentMethod)
 }

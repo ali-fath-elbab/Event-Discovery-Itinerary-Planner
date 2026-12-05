@@ -1,6 +1,5 @@
 import { useRef } from 'react'
 import { FaIcon } from '../Icon.jsx'
-import { defaultProfile } from '../../data/profile.js'
 import useProfileImage from './useProfileImage.js'
 
 export default function ProfileHero({ profile, stats = {} }) {
@@ -53,7 +52,7 @@ export default function ProfileHero({ profile, stats = {} }) {
 
                         <div className="flex flex-wrap items-center gap-2.5">
                             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                                {profile.fullName === defaultProfile.fullName ? "Sherine AbdelWahab" : profile.fullName}
+                                {profile.fullName}
                             </h1>
 
                             <span

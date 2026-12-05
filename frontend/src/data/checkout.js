@@ -13,10 +13,10 @@ export const demoBooking = {
 }
 
 export const checkoutDefaults = {
-  fullName: 'Kareem Mostafa',
-  email: 'kareem.mostafa@cairocreative.eg',
-  phone: '100 892 4119',
-  nationalId: '29810140102938',
+  fullName: '',
+  email: '',
+  phone: '',
+  nationalId: '',
   address: '',
   outlet: '',
   cardNumber: '',
@@ -51,14 +51,14 @@ export function formatMoney(amount) {
 }
 
 export function getCheckoutBooking(state) {
-  if (!state?.event?.title || !Array.isArray(state.items) || !state.items.length) return demoBooking
+  if (!state?.event?.title || !Array.isArray(state.items) || !state.items.length) return null
 
   const validItems = state.items.every((item) =>
     item && item.id != null && typeof item.name === 'string' &&
     Number.isInteger(item.quantity) && item.quantity > 0 &&
     Number.isFinite(item.price) && item.price >= 0
   )
-  if (!validItems) return demoBooking
+  if (!validItems) return null
 
   const date = new Date(state.event.dateISO + 'T00:00:00')
   const dateLabel = Number.isNaN(date.getTime()) ? 'Date to be confirmed' : new Intl.DateTimeFormat('en-US', {

@@ -78,8 +78,8 @@ export default function Navbar({ search: controlledSearch, onSearchChange, onSea
             <div className="hidden items-center gap-6 text-xs font-semibold text-gray-600 lg:flex">
               <NavLink to="/" end className={navLinkClass}>Home</NavLink>
               <NavLink to="/events" className={navLinkClass}>Events</NavLink>
-              <NavLink to="/dashboard" className={navLinkClass}>Dashboard</NavLink>
-              <NavLink to="/create-event" className={navLinkClass}>Create Event</NavLink>
+              {activeUser && <NavLink to="/dashboard" className={navLinkClass}>Dashboard</NavLink>}
+              {activeUser?.role === 'admin' && <NavLink to="/create-event" className={navLinkClass}>Create Event</NavLink>}
             </div>
 
             <button
@@ -155,8 +155,8 @@ export default function Navbar({ search: controlledSearch, onSearchChange, onSea
           <div className="absolute left-4 right-4 top-[72px] flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-5 text-sm shadow-xl lg:hidden">
             <NavLink to="/" end className={navLinkClass} onClick={closeMenu}>Home</NavLink>
             <NavLink to="/events" className={navLinkClass} onClick={closeMenu}>Events</NavLink>
-            <NavLink to="/dashboard" className={navLinkClass} onClick={closeMenu}>Dashboard</NavLink>
-            <NavLink to="/create-event" className={navLinkClass} onClick={closeMenu}>Create Event</NavLink>
+            {activeUser && <NavLink to="/dashboard" className={navLinkClass} onClick={closeMenu}>Dashboard</NavLink>}
+            {activeUser?.role === 'admin' && <NavLink to="/create-event" className={navLinkClass} onClick={closeMenu}>Create Event</NavLink>}
           </div>
         )}
       </nav>

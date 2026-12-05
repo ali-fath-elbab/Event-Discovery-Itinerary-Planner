@@ -1,12 +1,13 @@
 
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/auth/AuthLayout'
 import RegisterInput from '../components/auth/RegisterInput'
 import { useAppData } from '../context/AppDataContext.jsx'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { registerAccount } = useAppData()
   const [fullName, setFullName] = useState('')
   const [countryCode, setCountryCode] = useState('+20')
@@ -75,7 +76,9 @@ export default function RegisterPage() {
     try {
       await registerAccount({ fullName, countryCode, phone, email, password })
       setMessage('Account created successfully. You are now signed in.')
-      window.setTimeout(() => navigate('/profile'), 250)
+      const from = location.state?.from
+      const target = typeof from?.pathname === 'string' && from.pathname.startsWith('/') && !from.pathname.startsWith('//') ? from : null
+      navigate(target ? target.pathname + (target.search || '') + (target.hash || '') : '/profile', { replace: true, state: target?.state })
     } catch (error) {
       setErrors({ email: error.message || 'Could not create this account' })
     }
@@ -410,6 +413,7 @@ export default function RegisterPage() {
 
         <Link
           to="/login"
+          state={location.state}
           className="inline-block rounded-full border border-slate-200 px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm"
         >
           Sign In

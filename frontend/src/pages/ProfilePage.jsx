@@ -11,15 +11,15 @@ import ProfilePreferences from '../components/profile/ProfilePreferences.jsx'
 import ProfileSections from '../components/profile/ProfileSections.jsx'
 import ProfileSecurity from '../components/profile/ProfileSecurity.jsx'
 import ProfileTastes from '../components/profile/ProfileTastes.jsx'
-import { defaultPreferences, defaultProfile } from '../data/profile.js'
+import { defaultPreferences } from '../data/profile.js'
 import { useAppData } from '../context/AppDataContext.jsx'
 import './ProfilePage.css'
 
 export default function ProfilePage() {
   const navigate = useNavigate()
   const { activeUser, profile: activeProfile, preferences: activePreferences, bookings: userBookings, savedEvents, updateProfile, updatePreferences, deleteAccount } = useAppData()
-  const profile = { id: activeUser?.id || 'guest', ...(activeProfile || { ...defaultProfile, ...(activeUser ? { fullName: activeUser.name, email: activeUser.email } : {}) }) }
-  const preferences = activePreferences || defaultPreferences
+  const profile = { id: activeUser?.id, fullName: activeUser?.name || '', email: activeUser?.email || '', phone: '', birthDate: '', identity: '', language: 'en', ...activeProfile }
+  const preferences = activePreferences || { ...defaultPreferences, defaultPayment: '', paymentMethodsInitialized: true }
   const accountBookings = userBookings
   const [dialog, setDialog] = useState(null)
   const dialogRef = useRef(null)
@@ -101,7 +101,7 @@ export default function ProfilePage() {
 
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             <div className="flex flex-col gap-8 lg:col-span-8">
-              <PersonalDetails profile={profile} onSave={updateProfile} />
+              <PersonalDetails key={`${profile.id}:${Boolean(activeProfile)}`} profile={profile} onSave={updateProfile} />
               <ProfileSecurity email={profile.email} twoFactor={preferences.twoFactor} onTwoFactorChange={(value) => changePreference('twoFactor', value)} />
               <ProfilePayments
                 defaultPayment={defaultPayment}

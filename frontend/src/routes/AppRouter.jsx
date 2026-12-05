@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { useAppData } from '../context/AppDataContext.jsx'
 
 import HomePage from '../pages/HomePage.jsx'
 import DashboardPage from '../pages/DashboardPage.jsx'
@@ -25,6 +26,14 @@ function ScrollToTop() {
 function EventDetailsRoute() {
   const { id } = useParams()
   return <EventDetailsPage key={id} />
+}
+
+function RequireAccess({ admin = false }) {
+  const { activeUser } = useAppData()
+  const location = useLocation()
+  if (!activeUser) return <Navigate to="/login" replace state={{ from: { pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }} />
+  if (admin && activeUser.role !== 'admin') return <div className="min-h-[50vh] p-10 text-center"><h1 className="text-2xl font-bold">Access denied</h1><p className="mt-3 text-slate-600">Only admins can manage events.</p><Link className="mt-5 inline-block font-semibold text-amber-700" to="/">Return home</Link></div>
+  return <Outlet />
 }
 
 function NotFoundPage() {
@@ -53,6 +62,8 @@ function NotFoundPage() {
 }
 
 export default function AppRouter() {
+  const { authReady } = useAppData()
+  if (!authReady) return <div className="p-10 text-center text-slate-600" role="status">Loading your session…</div>
   return (
     <>
       <ScrollToTop />
@@ -62,11 +73,15 @@ export default function AppRouter() {
           <Route path="/" element={<HomePage />} />
           <Route path="/events" element={<AllEventsPage />} />
           <Route path="/events/:id" element={<EventDetailsRoute />} />
-          <Route path="/events/:id/edit" element={<CreateEventPage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/create-event" element={<CreateEventPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
+          <Route element={<RequireAccess />}>
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
+          <Route element={<RequireAccess admin />}>
+            <Route path="/events/:id/edit" element={<CreateEventPage />} />
+            <Route path="/create-event" element={<CreateEventPage />} />
+          </Route>
         </Route>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

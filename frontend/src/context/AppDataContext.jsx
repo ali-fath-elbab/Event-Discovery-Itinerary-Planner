@@ -52,6 +52,7 @@ export function AppDataProvider({ children }) {
     return current.some((user) => user.email === initialData.demoAdmin.email) ? current : [...current, initialData.demoAdmin]
   })
   const [activeUser, setActiveUser] = useState(readActiveUser)
+  const [authReady, setAuthReady] = useState(false)
   const [storedEvents, setStoredEvents] = useState(() => read(EVENTS_KEY, []))
   const [deletedEventIds, setDeletedEventIds] = useState(() => read(DELETED_EVENTS_KEY, []))
   const [profiles, setProfiles] = useState(() => read(PROFILES_KEY, {}))
@@ -76,11 +77,20 @@ export function AppDataProvider({ children }) {
       if (cancelled) return
       write(USERS_KEY, nextUsers)
       setUsers(nextUsers)
+      if (activeUser) {
+        const account = nextUsers.find((user) => String(user.id) === String(activeUser.id) && user.email === activeUser.email)
+        if (account) setActiveUser({ id: String(account.id), name: account.name, email: account.email, role: account.role })
+        else {
+          localStorage.removeItem(ACTIVE_KEY)
+          sessionStorage.removeItem(ACTIVE_KEY)
+          setActiveUser(null)
+        }
+      }
       const migratedEvents = storedEvents.map((event) => ({ ...event, id: String(event.id || stableId('event')), creatorId: event.creatorId || activeUser?.id || null }))
       write(EVENTS_KEY, migratedEvents)
       setStoredEvents(migratedEvents)
     }
-    migrate()
+    migrate().catch(() => { if (!cancelled) setActiveUser(null) }).finally(() => { if (!cancelled) setAuthReady(true) })
     return () => { cancelled = true }
   }, [])
 
@@ -91,13 +101,14 @@ export function AppDataProvider({ children }) {
   useEffect(() => { write(ITINERARY_KEY, itineraries) }, [itineraries])
 
   useEffect(() => {
-    if (!activeUser) return
+    if (!authReady || !activeUser) return
     const account = profiles[activeUser.id]
     if (!account) {
-      setProfiles((current) => ({ ...current, [activeUser.id]: { ...initialData.profileDefaults, fullName: activeUser.name, email: activeUser.email } }))
+      const user = users.find((item) => String(item.id) === String(activeUser.id))
+      setProfiles((current) => ({ ...current, [activeUser.id]: { fullName: activeUser.name, email: activeUser.email, phone: user?.phone || '', birthDate: '', identity: '', language: 'en' } }))
     }
-    if (!preferences[activeUser.id]) setPreferences((current) => ({ ...current, [activeUser.id]: { ...initialData.preferenceDefaults, paymentMethods: [] } }))
-  }, [activeUser])
+    if (!preferences[activeUser.id]) setPreferences((current) => ({ ...current, [activeUser.id]: { ...initialData.preferenceDefaults, defaultPayment: '', paymentMethods: [], paymentMethodsInitialized: true } }))
+  }, [activeUser, authReady])
 
   useEffect(() => {
     let cancelled = false
@@ -199,6 +210,7 @@ export function AppDataProvider({ children }) {
   }
 
   async function saveEvent(event, imageBlob) {
+    if (activeUser?.role !== 'admin') throw new Error('Admin access required')
     const id = String(event.id || stableId('event'))
     const imageRef = imageBlob ? `event:${id}:cover` : event.imageRef
     if (imageBlob) await saveImageAsset(imageRef, imageBlob)
@@ -232,16 +244,17 @@ export function AppDataProvider({ children }) {
   }
 
   function saveDraft(draft) {
+    if (activeUser?.role !== 'admin') throw new Error('Admin access required')
     write(DRAFT_KEY, { ...draft, id: String(draft.id || stableId('draft')), creatorId: activeUser?.id || null, status: 'draft' })
   }
 
   function updateProfile(next) {
-    if (!activeUser) return
+    if (!activeUser) throw new Error('Please sign in first.')
     setProfiles((current) => ({ ...current, [activeUser.id]: { ...current[activeUser.id], ...next } }))
   }
 
   function updatePreferences(next) {
-    if (!activeUser) return
+    if (!activeUser) throw new Error('Please sign in first.')
     setPreferences((current) => ({ ...current, [activeUser.id]: { ...current[activeUser.id], ...next } }))
   }
 
@@ -259,13 +272,13 @@ export function AppDataProvider({ children }) {
   }
 
   function toggleSavedEvent(event) {
-    if (!activeUser) return
+    if (!activeUser) throw new Error('Please sign in first.')
     setSavedEvents((current) => current.some((item) => item.userId === activeUser.id && String(item.eventId) === String(event.id))
       ? current.filter((item) => !(item.userId === activeUser.id && String(item.eventId) === String(event.id)))
       : [...current, { userId: activeUser.id, eventId: event.id, event }])
   }
 
-  const value = { activeUser, users, events, seedEvents, publishedEvents, promoCodes: initialData.promoCodes, bookings: bookings.filter((item) => item.userId === activeUser?.id), allBookings: bookings, savedEvents: savedEvents.filter((item) => item.userId === activeUser?.id), itineraries: itineraries.filter((item) => item.userId === activeUser?.id), profile: profiles[activeUser?.id] || null, preferences: preferences[activeUser?.id] || null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, updateEvent, deleteEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
+  const value = { activeUser, authReady, users: activeUser?.role === 'admin' ? users : [], events, seedEvents, publishedEvents, promoCodes: initialData.promoCodes, bookings: bookings.filter((item) => activeUser && item.userId === activeUser.id), allBookings: activeUser?.role === 'admin' ? bookings : [], savedEvents: savedEvents.filter((item) => activeUser && item.userId === activeUser.id), itineraries: itineraries.filter((item) => activeUser && item.userId === activeUser.id), profile: activeUser ? profiles[activeUser.id] || null : null, preferences: activeUser ? preferences[activeUser.id] || null : null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, updateEvent, deleteEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
 }
 
