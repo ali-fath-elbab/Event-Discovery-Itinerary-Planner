@@ -222,7 +222,7 @@ function UpcomingEvents({ search, events }) {
 }
 
 function HomePage() {
-  const { events, publishedEvents } = useAppData()
+  const { activeUser, events, publishedEvents } = useAppData()
   const [searchParams] = useSearchParams()
   const search = searchParams.get('q') || ''
   const [featuredIndex, setFeaturedIndex] = useState(0)
@@ -378,25 +378,27 @@ function HomePage() {
             ))}
           </div>
         </section>
-        <section className="relative overflow-hidden rounded-3xl border border-amber-200/60 bg-gradient-to-b from-[#fffdf5] via-[#fff9e6] to-[#fef0c7]/80 p-10 text-center shadow-sm sm:p-14 md:p-16">
-          <div className="relative mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-amber-200/80 bg-white text-xl shadow-sm">
-            ♙
-          </div>
-          <h2 className="relative mb-3 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl md:text-4xl">
-            Login Or Signup To Gain Additional Benefits
-          </h2>
-          <p className="relative mx-auto mb-8 max-w-xl text-xs leading-relaxed text-gray-600 sm:text-sm">
-            Get your own personal profile, follow artists you love, store your
-            e-tickets safely, and receive exclusive priority access to hot Cairo
-            events.
-          </p>
-          <Link
-            to="/register"
-            className="relative inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-8 py-3 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-slate-950 hover:text-white sm:text-sm"
-          >
-            Login / Signup →
-          </Link>
-        </section>
+        {!activeUser && (
+          <section className="relative overflow-hidden rounded-3xl border border-amber-200/60 bg-gradient-to-b from-[#fffdf5] via-[#fff9e6] to-[#fef0c7]/80 p-10 text-center shadow-sm sm:p-14 md:p-16">
+            <div className="relative mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-amber-200/80 bg-white text-xl shadow-sm">
+              ♙
+            </div>
+            <h2 className="relative mb-3 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl md:text-4xl">
+              Login Or Signup To Gain Additional Benefits
+            </h2>
+            <p className="relative mx-auto mb-8 max-w-xl text-xs leading-relaxed text-gray-600 sm:text-sm">
+              Get your own personal profile, follow artists you love, store your
+              e-tickets safely, and receive exclusive priority access to hot Cairo
+              events.
+            </p>
+            <Link
+              to="/register"
+              className="relative inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-8 py-3 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-slate-950 hover:text-white sm:text-sm"
+            >
+              Login / Signup →
+            </Link>
+          </section>
+        )}
       </main>
       <Footer />
     </div>

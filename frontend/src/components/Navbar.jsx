@@ -9,7 +9,8 @@ const navLinkClass = ({ isActive }) =>
 export default function Navbar({ search: controlledSearch, onSearchChange, onSearchSubmit }) {
   const [internalSearch, setInternalSearch] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
-  const { activeUser } = useAppData()
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const { activeUser, logout } = useAppData()
   const navigate = useNavigate()
   const search = controlledSearch ?? internalSearch
 
@@ -29,6 +30,12 @@ export default function Navbar({ search: controlledSearch, onSearchChange, onSea
 
   function closeMenu() {
     setMenuOpen(false)
+  }
+
+  function handleLogout() {
+    logout()
+    setAccountMenuOpen(false)
+    navigate('/')
   }
 
   return (
@@ -79,7 +86,7 @@ export default function Navbar({ search: controlledSearch, onSearchChange, onSea
               ☰
             </button>
 
-            <div className="flex items-center gap-2.5">
+            <div className="relative flex items-center gap-2.5">
               <Link
                 to={activeUser ? '/profile' : '/login'}
                 title="Go to Profile / Login"
@@ -87,13 +94,53 @@ export default function Navbar({ search: controlledSearch, onSearchChange, onSea
               >
                 <span>{activeUser?.name || 'Login / Register'}</span>
               </Link>
-              <Link
-                to="/profile"
-                title="User Profile & Dashboard"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-slate-700 transition hover:bg-gray-50"
-              >
-                {activeUser?.name?.slice(0, 1).toUpperCase() || <FaIcon name="user" style="regular" className="text-xs" />}
-              </Link>
+              {activeUser ? (
+                <>
+                  <button
+                    type="button"
+                    title="Open account menu"
+                    aria-label="Open account menu"
+                    aria-expanded={accountMenuOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setAccountMenuOpen((open) => !open)}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-slate-700 transition hover:bg-gray-50"
+                  >
+                    {activeUser.name?.slice(0, 1).toUpperCase() || <FaIcon name="user" style="regular" className="text-xs" />}
+                  </button>
+                  {accountMenuOpen && (
+                    <div
+                      role="menu"
+                      aria-label="Account menu"
+                      className="absolute right-0 top-12 z-50 min-w-36 rounded-xl border border-gray-100 bg-white p-2 text-sm shadow-xl"
+                    >
+                      <Link
+                        to="/profile"
+                        role="menuitem"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="block rounded-lg px-3 py-2 font-semibold text-slate-700 transition hover:bg-gray-50 hover:text-slate-950"
+                      >
+                        Profile
+                      </Link>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        className="block w-full rounded-lg px-3 py-2 text-left font-semibold text-slate-700 transition hover:bg-gray-50 hover:text-slate-950"
+                      >
+                        Log Out
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <Link
+                  to="/profile"
+                  title="User Profile & Dashboard"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-slate-700 transition hover:bg-gray-50"
+                >
+                  <FaIcon name="user" style="regular" className="text-xs" />
+                </Link>
+              )}
             </div>
           </div>
         </div>
