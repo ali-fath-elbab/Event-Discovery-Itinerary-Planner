@@ -36,7 +36,7 @@ export default function AllEventsPage() {
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [venueFilter, setVenueFilter] = useState('all')
   const [priceFilter, setPriceFilter] = useState('any')
-  const [sortBy, setSortBy] = useLocalStorage('entrada-event-sort', 'soonest')
+  const [sortBy, setSortBy] = useLocalStorage('entrada-event-sort-v2', 'default')
   const [viewMode, setViewMode] = useLocalStorage('entrada-event-view', 'grid')
   const [page, setPage] = useState(1)
 
@@ -58,8 +58,7 @@ export default function AllEventsPage() {
       return matchesPrice(event, priceFilter)
     })
 
-    const isDefaultCatalogView = !term && dateFilter === 'all' && categoryFilter === 'all' && venueFilter === 'all' && priceFilter === 'any' && sortBy === 'soonest'
-    if (isDefaultCatalogView) return result
+    if (sortBy === 'default') return result
     if (sortBy === 'price-asc') return [...result].sort((a, b) => a.price - b.price)
     if (sortBy === 'price-desc') return [...result].sort((a, b) => b.price - a.price)
     return [...result].sort((a, b) => a.dateISO.localeCompare(b.dateISO))

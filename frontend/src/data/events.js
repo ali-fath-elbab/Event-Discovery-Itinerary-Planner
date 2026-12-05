@@ -107,6 +107,7 @@ export const PRICE_OPTIONS = [
 ]
 
 export const SORT_OPTIONS = [
+  { value: 'default', label: 'Featured order' },
   { value: 'soonest', label: 'Date: Soonest first' },
   { value: 'price-asc', label: 'Price: Low to High' },
   { value: 'price-desc', label: 'Price: High to Low' },

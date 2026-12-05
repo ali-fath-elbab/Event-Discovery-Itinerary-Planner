@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import initialData from '../data/initialData.json'
 import { searchableEvents } from '../data/events.js'
-import { normalizeEvent } from '../data/eventCatalog.js'
+import { normalizeEvent, publicSeedEvents } from '../data/eventCatalog.js'
 import { readImageAsset, saveImageAsset, fileToObjectUrl } from '../data/imageStorage.js'
 import { deleteProfileImage } from '../components/profile/profileImageStorage.js'
 
@@ -123,15 +123,24 @@ export function AppDataProvider({ children }) {
   }, [storedEvents])
 
   const events = useMemo(() => {
-    const byId = new Map(searchableEvents.map((event) => [String(event.id), normalizeEvent(event)]))
+    const byId = new Map(publicSeedEvents.map((event) => [String(event.id), normalizeEvent(event)]))
     storedEvents.filter((event) => event.status !== 'draft').forEach((event) => byId.set(String(event.id), normalizeEvent(event, imageUrls[event.id])))
     return [...byId.values()].filter((event) => !deletedEventIds.includes(String(event.id)))
   }, [storedEvents, imageUrls, deletedEventIds])
-  const seedEvents = useMemo(() => searchableEvents.map((event) => events.find((item) => item.id === String(event.id))).filter(Boolean), [events])
+  const seedEvents = useMemo(() => publicSeedEvents.map((event) => events.find((item) => item.id === String(event.id))).filter(Boolean), [events])
   const publishedEvents = useMemo(
-    () => storedEvents.filter((event) => event.status !== 'draft' && !deletedEventIds.includes(String(event.id)) && !searchableEvents.some((seed) => String(seed.id) === String(event.id))).map((event) => normalizeEvent(event, imageUrls[event.id])),
-    [storedEvents, imageUrls, deletedEventIds]
+    () => events.filter((event) => !publicSeedEvents.some((seed) => String(seed.id) === String(event.id))),
+    [events]
   )
+
+  function getEventById(id) {
+    const eventId = String(id)
+    if (deletedEventIds.includes(eventId)) return null
+    const event = events.find((item) => item.id === eventId)
+    if (event) return event
+    const legacy = searchableEvents.find((item) => String(item.id) === eventId)
+    return legacy ? normalizeEvent(legacy) : null
+  }
 
   async function registerAccount(details) {
     const email = details.email.trim().toLowerCase()
@@ -278,7 +287,7 @@ export function AppDataProvider({ children }) {
       : [...current, { userId: activeUser.id, eventId: event.id, event }])
   }
 
-  const value = { activeUser, authReady, users: activeUser?.role === 'admin' ? users : [], events, seedEvents, publishedEvents, promoCodes: initialData.promoCodes, bookings: bookings.filter((item) => activeUser && item.userId === activeUser.id), allBookings: activeUser?.role === 'admin' ? bookings : [], savedEvents: savedEvents.filter((item) => activeUser && item.userId === activeUser.id), itineraries: itineraries.filter((item) => activeUser && item.userId === activeUser.id), profile: activeUser ? profiles[activeUser.id] || null : null, preferences: activeUser ? preferences[activeUser.id] || null : null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, updateEvent, deleteEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
+  const value = { activeUser, authReady, users: activeUser?.role === 'admin' ? users : [], events, seedEvents, publishedEvents, getEventById, promoCodes: initialData.promoCodes, bookings: bookings.filter((item) => activeUser && item.userId === activeUser.id), allBookings: activeUser?.role === 'admin' ? bookings : [], savedEvents: savedEvents.filter((item) => activeUser && item.userId === activeUser.id), itineraries: itineraries.filter((item) => activeUser && item.userId === activeUser.id), profile: activeUser ? profiles[activeUser.id] || null : null, preferences: activeUser ? preferences[activeUser.id] || null : null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, updateEvent, deleteEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
 }
 

@@ -55,12 +55,12 @@ const performerTones = {
 
 export default function EventDetailsPage() {
   const { id } = useParams()
-  const { events } = useAppData()
+  const { events, getEventById } = useAppData()
   const [activeTab, setActiveTab] = useState('about')
   const [shared, setShared] = useState(false)
   const [quantities, setQuantities] = useLocalStorage(ticketStorageKey(id), DEFAULT_QUANTITIES)
 
-  const event = useMemo(() => events.find((item) => String(item.id) === String(id)), [events, id])
+  const event = getEventById(id)
   const details = useMemo(() => (event ? buildEventDetails(event) : null), [event])
   const relatedEvents = useMemo(() => (event ? getRelatedEvents(event, events) : []), [event, events])
 
