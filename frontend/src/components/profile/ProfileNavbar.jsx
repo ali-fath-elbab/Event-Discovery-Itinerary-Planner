@@ -1,26 +1,14 @@
 import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
-import useProfileStorage from './useProfileStorage.js'
 import { useAppData } from '../../context/AppDataContext.jsx'
 
 export default function ProfileNavbar({ fixed = false }) {
   const [search, setSearch] = useState('')
-  const [settings, saveSettings] = useProfileStorage('entrada.profile.navbar', { language: 'en' })
-  const [language, setLanguage] = useState(settings.language)
   const navigate = useNavigate()
   const { activeUser } = useAppData()
 
   function handleSearch(event) {
     if (event.key === 'Enter' && search.trim()) navigate('/events?q=' + encodeURIComponent(search.trim()))
-  }
-
-  function changeLanguage(value) {
-    setLanguage(value)
-    try {
-      saveSettings({ language: value })
-    } catch {
-      // The current selection still works for this visit.
-    }
   }
 
   return (
@@ -50,13 +38,6 @@ export default function ProfileNavbar({ fixed = false }) {
                         <NavLink to="/events" className="hover:text-slate-950 transition">Events</NavLink>
                         <NavLink to="/dashboard" className="hover:text-slate-950 transition">Dashboard</NavLink>
                         <NavLink to="/create-event" className="hover:text-slate-950 transition">Create Event</NavLink>
-                        <span className="text-gray-300">|</span>
-                        <div
-                            className="flex items-center gap-1.5 cursor-pointer text-gray-500 hover:text-slate-950 transition">
-                            <button type="button" aria-pressed={language === "en"} onClick={() => changeLanguage("en")}>EN</button>
-                            <span className="text-gray-300">/</span>
-                            <button type="button" aria-pressed={language === "ar"} onClick={() => changeLanguage("ar")}>AR</button>
-                        </div>
                     </div>
 
                     <div className="flex items-center gap-2.5">

@@ -27,81 +27,6 @@ function getSavedDraft(userId) {
   }
 }
 
-function CreateEventHeader() {
-  return (
-    <header className="border-b border-slate-200 bg-white">
-      <nav className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-
-          <div className="flex items-center gap-6">
-            <Link to="/" className="group flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 font-black text-slate-950 shadow-sm transition group-hover:bg-amber-500">
-                <i className="fa-solid fa-ticket text-lg"></i>
-              </div>
-
-              <span className="text-xl font-extrabold tracking-tight text-slate-950">
-                ENTRADA
-              </span>
-            </Link>
-
-            <div className="relative hidden w-72 items-center md:flex lg:w-96">
-              <i className="fa-solid fa-magnifying-glass absolute left-4 text-xs text-gray-400"></i>
-
-              <input
-                type="text"
-                placeholder="Search events, artists, and venues..."
-                className="w-full rounded-full border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-4 text-xs text-slate-800 placeholder-gray-400 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 sm:gap-6">
-            <div className="hidden items-center gap-6 text-xs font-semibold text-gray-600 lg:flex">
-              <Link to="/" className="transition hover:text-slate-950">
-                Home
-              </Link>
-
-              <Link to="/events" className="transition hover:text-slate-950">
-                Events
-              </Link>
-
-              <Link to="/dashboard" className="transition hover:text-slate-950">
-                Dashboard
-              </Link>
-
-              <span className="text-gray-300">|</span>
-
-              <div className="flex cursor-pointer items-center gap-1.5 text-gray-500 transition hover:text-slate-950">
-                <span>EN</span>
-                <span className="text-gray-300">/</span>
-                <span>AR</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <Link
-                to="/login"
-                className="flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-amber-500 active:scale-95"
-                title="Go to Login"
-              >
-                <span>Login / Register</span>
-              </Link>
-
-              <Link
-                to="/profile"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-slate-700 transition hover:bg-gray-50"
-                title="Profile"
-              >
-                <i className="fa-regular fa-user text-xs"></i>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
-    </header>
-  )
-}
-
 function CreateEventFooter() {
   return (
     <footer
@@ -569,8 +494,6 @@ export default function CreateEventPage() {
         fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif"
       }}
     >
-      <CreateEventHeader />
-
       <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
 
         <section className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

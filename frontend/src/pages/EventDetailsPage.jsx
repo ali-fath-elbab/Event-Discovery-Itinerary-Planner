@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { buildEventDetails, getRelatedEvents } from '../data/eventDetails.js'
 import { useAppData } from '../context/AppDataContext.jsx'
 import { formatCurrency, shiftClockTime, toIsoClock } from '../utils/formatters.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
-import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
 import TicketTierCard from '../components/TicketTierCard.jsx'
 import RelatedEventCard from '../components/RelatedEventCard.jsx'
@@ -57,8 +56,6 @@ const performerTones = {
 export default function EventDetailsPage() {
   const { id } = useParams()
   const { events } = useAppData()
-  const navigate = useNavigate()
-  const [navSearch, setNavSearch] = useState('')
   const [activeTab, setActiveTab] = useState('about')
   const [shared, setShared] = useState(false)
   const [quantities, setQuantities] = useLocalStorage(ticketStorageKey(id), DEFAULT_QUANTITIES)
@@ -147,12 +144,6 @@ export default function EventDetailsPage() {
       >
         Skip to main content
       </a>
-
-      <Navbar
-        search={navSearch}
-        onSearchChange={setNavSearch}
-        onSearchSubmit={(value) => navigate(`/events?q=${encodeURIComponent(value)}`)}
-      />
 
       <main id="main-content">
         <div className="border-b border-slate-200 bg-white">

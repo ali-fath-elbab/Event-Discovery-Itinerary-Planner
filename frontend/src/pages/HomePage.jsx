@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { categories, venues } from '../data/venues.js'
 import { useAppData } from '../context/AppDataContext.jsx'
+import { FaIcon } from '../components/Icon.jsx'
 
 const filters = [
   'All Dates',
@@ -43,94 +44,6 @@ function buildHotEvents(events, publishedEvents) {
     .map((id) => events.find((event) => String(event.id) === id))
     .filter(Boolean)
   return uniqueEvents([...recentPublished, ...featuredSeeds]).slice(0, HOT_EVENT_LIMIT)
-}
-
-function Logo() {
-  return (
-    <Link
-      to="/"
-      className="flex items-center gap-2.5 group"
-      aria-label="ENTRADA home"
-    >
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-xl font-black text-slate-950 shadow-sm transition group-hover:bg-amber-500">
-        ▣
-      </span>
-      <span className="text-xl font-extrabold tracking-tight text-slate-950">
-        ENTRADA
-      </span>
-    </Link>
-  )
-}
-
-function Header({ search, setSearch }) {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const { activeUser } = useAppData()
-  return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
-          <Logo />
-          <label className="relative hidden w-72 md:block lg:w-96">
-            <span className="absolute left-4 top-2.5 text-gray-400">⌕</span>
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              type="search"
-              placeholder="Search events, artists, and venues..."
-              className="w-full rounded-full border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-4 text-xs text-slate-800 outline-none transition focus:bg-white focus:ring-2 focus:ring-amber-400"
-            />
-          </label>
-        </div>
-        <button
-          className="rounded-lg p-2 text-xl lg:hidden"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
-        >
-          ☰
-        </button>
-        <nav
-          className={`${menuOpen ? 'absolute left-4 right-4 top-[72px] flex' : 'hidden'} flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-5 text-sm shadow-xl lg:static lg:flex lg:flex-row lg:items-center lg:gap-6 lg:border-0 lg:p-0 lg:shadow-none`}
-        >
-          <Link
-            to="/events"
-            className="font-semibold text-gray-600 hover:text-slate-950"
-          >
-            Events
-          </Link>
-          <Link
-            to="/dashboard"
-            className="font-semibold text-gray-600 hover:text-slate-950"
-          >
-            Dashboard
-          </Link>
-          <Link
-            to="/create-event"
-            className="font-semibold text-gray-600 hover:text-slate-950"
-          >
-            Create Event
-          </Link>
-          <span className="hidden text-gray-300 lg:inline">|</span>
-          <span className="text-gray-500">
-            EN <span className="text-gray-300">/</span> AR
-          </span>
-          <div className="flex items-center gap-2.5 border-t border-gray-100 pt-4 lg:border-0 lg:pt-0">
-            <Link
-              to={activeUser ? '/profile' : '/login'}
-              className="rounded-full bg-amber-400 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-amber-500"
-            >
-              {activeUser?.name || 'Login / Register'}
-            </Link>
-            <Link
-              to="/profile"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-slate-700"
-            >
-              ♙
-            </Link>
-          </div>
-        </nav>
-      </div>
-    </header>
-  )
 }
 
 function SectionHeading({ title, subtitle }) {
@@ -310,7 +223,8 @@ function UpcomingEvents({ search, events }) {
 
 function HomePage() {
   const { events, publishedEvents } = useAppData()
-  const [search, setSearch] = useState('')
+  const [searchParams] = useSearchParams()
+  const search = searchParams.get('q') || ''
   const [featuredIndex, setFeaturedIndex] = useState(0)
   const featuredEvents = useMemo(
     () => FEATURED_EVENT_IDS
@@ -327,7 +241,6 @@ function HomePage() {
 
   return (
     <div className="min-h-screen">
-      <Header search={search} setSearch={setSearch} />
       <main className="mx-auto max-w-7xl space-y-16 px-4 py-8 sm:px-6 lg:px-8">
         <section className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-[#f8f9fa] p-6 shadow-sm md:p-10 lg:p-12">
           <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
@@ -496,7 +409,12 @@ function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 border-b border-gray-100 pb-12 md:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-4">
-            <Logo />
+            <Link to="/" className="group flex items-center gap-2.5" aria-label="ENTRADA home">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 font-black text-slate-950 shadow-sm transition group-hover:bg-amber-500">
+                <FaIcon name="ticket" className="text-lg" />
+              </span>
+              <span className="text-xl font-extrabold tracking-tight text-slate-950">ENTRADA</span>
+            </Link>
             <p className="max-w-sm leading-relaxed">
               Your premier ticketing destination for live concerts, theater, sports,
               and cultural entertainment.

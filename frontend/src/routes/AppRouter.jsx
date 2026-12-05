@@ -10,6 +10,7 @@ import RegisterPage from '../pages/RegisterPage'
 import CreateEventPage from '../pages/CreateEventPage'
 import CheckoutPage from '../pages/CheckoutPage.jsx'
 import ProfilePage from '../pages/ProfilePage.jsx'
+import AppLayout from '../components/AppLayout.jsx'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -57,14 +58,16 @@ export default function AppRouter() {
       <ScrollToTop />
 
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/events" element={<AllEventsPage />} />
-        <Route path="/events/:id" element={<EventDetailsRoute />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/create-event" element={<CreateEventPage />} />
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/events" element={<AllEventsPage />} />
+          <Route path="/events/:id" element={<EventDetailsRoute />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/create-event" element={<CreateEventPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

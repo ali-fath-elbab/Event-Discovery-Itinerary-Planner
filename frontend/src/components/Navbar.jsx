@@ -1,14 +1,35 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { FaIcon } from './Icon.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
 
 const navLinkClass = ({ isActive }) =>
   `hover:text-slate-950 transition ${isActive ? 'font-bold text-slate-950' : ''}`
 
-export default function Navbar({ search, onSearchChange, onSearchSubmit }) {
-  const [language, setLanguage] = useState('EN')
+export default function Navbar({ search: controlledSearch, onSearchChange, onSearchSubmit }) {
+  const [internalSearch, setInternalSearch] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
   const { activeUser } = useAppData()
+  const navigate = useNavigate()
+  const search = controlledSearch ?? internalSearch
+
+  function handleSearchChange(value) {
+    if (onSearchChange) onSearchChange(value)
+    else setInternalSearch(value)
+  }
+
+  function handleSearchSubmit(value) {
+    if (onSearchSubmit) {
+      onSearchSubmit(value)
+      return
+    }
+
+    if (value.trim()) navigate(`/events?q=${encodeURIComponent(value.trim())}`)
+  }
+
+  function closeMenu() {
+    setMenuOpen(false)
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -27,11 +48,11 @@ export default function Navbar({ search, onSearchChange, onSearchSubmit }) {
               <input
                 type="text"
                 value={search}
-                onChange={(event) => onSearchChange(event.target.value)}
+                onChange={(event) => handleSearchChange(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter' && onSearchSubmit) {
+                  if (event.key === 'Enter') {
                     event.preventDefault()
-                    onSearchSubmit(search)
+                    handleSearchSubmit(search)
                   }
                 }}
                 placeholder="Search events, artists, and venues..."
@@ -45,27 +66,23 @@ export default function Navbar({ search, onSearchChange, onSearchSubmit }) {
               <NavLink to="/" end className={navLinkClass}>Home</NavLink>
               <NavLink to="/events" className={navLinkClass}>Events</NavLink>
               <NavLink to="/dashboard" className={navLinkClass}>Dashboard</NavLink>
-              <span className="text-gray-300">|</span>
-              <div className="flex cursor-pointer items-center gap-1.5 text-gray-500 transition hover:text-slate-950">
-                {['EN', 'AR'].map((code, index) => (
-                  <span key={code} className="flex items-center gap-1.5">
-                    {index > 0 && <span className="text-gray-300">/</span>}
-                    <button
-                      type="button"
-                      onClick={() => setLanguage(code)}
-                      className={language === code ? 'font-bold text-slate-950' : ''}
-                    >
-                      {code}
-                    </button>
-                  </span>
-                ))}
-              </div>
+              <NavLink to="/create-event" className={navLinkClass}>Create Event</NavLink>
             </div>
+
+            <button
+              type="button"
+              className="rounded-lg p-2 text-lg text-slate-700 lg:hidden"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+            >
+              ☰
+            </button>
 
             <div className="flex items-center gap-2.5">
               <Link
-                to="/register"
-                title="Go to Dashboard / Login"
+                to={activeUser ? '/profile' : '/login'}
+                title="Go to Profile / Login"
                 className="flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-amber-500 active:scale-95"
               >
                 <span>{activeUser?.name || 'Login / Register'}</span>
@@ -80,6 +97,15 @@ export default function Navbar({ search, onSearchChange, onSearchSubmit }) {
             </div>
           </div>
         </div>
+
+        {menuOpen && (
+          <div className="absolute left-4 right-4 top-[72px] flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-5 text-sm shadow-xl lg:hidden">
+            <NavLink to="/" end className={navLinkClass} onClick={closeMenu}>Home</NavLink>
+            <NavLink to="/events" className={navLinkClass} onClick={closeMenu}>Events</NavLink>
+            <NavLink to="/dashboard" className={navLinkClass} onClick={closeMenu}>Dashboard</NavLink>
+            <NavLink to="/create-event" className={navLinkClass} onClick={closeMenu}>Create Event</NavLink>
+          </div>
+        )}
       </nav>
     </header>
   )

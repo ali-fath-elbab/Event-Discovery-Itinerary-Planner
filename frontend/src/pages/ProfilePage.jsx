@@ -4,7 +4,6 @@ import PersonalDetails from '../components/profile/PersonalDetails.jsx'
 import ProfileAccount from '../components/profile/ProfileAccount.jsx'
 import ProfileFooter from '../components/profile/ProfileFooter.jsx'
 import ProfileHero from '../components/profile/ProfileHero.jsx'
-import ProfileNavbar from '../components/profile/ProfileNavbar.jsx'
 import ProfilePayments from '../components/profile/ProfilePayments.jsx'
 import ProfilePaymentForm from '../components/profile/ProfilePaymentForm.jsx'
 import { getPaymentMethods } from '../components/profile/profilePaymentMethods.js'
@@ -16,7 +15,7 @@ import { defaultPreferences, defaultProfile } from '../data/profile.js'
 import { useAppData } from '../context/AppDataContext.jsx'
 import './ProfilePage.css'
 
-export default function ProfilePage({ showChrome = true }) {
+export default function ProfilePage() {
   const navigate = useNavigate()
   const { activeUser, profile: activeProfile, preferences: activePreferences, bookings: userBookings, savedEvents, updateProfile, updatePreferences, deleteAccount } = useAppData()
   const profile = { id: activeUser?.id || 'guest', ...(activeProfile || { ...defaultProfile, ...(activeUser ? { fullName: activeUser.name, email: activeUser.email } : {}) }) }
@@ -95,7 +94,6 @@ export default function ProfilePage({ showChrome = true }) {
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" precedence="profile" />
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" precedence="profile" />
 
-      {showChrome && <ProfileNavbar />}
       <main id="main-content" className="w-full flex-1 py-8 sm:py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           <ProfileHero profile={profile} stats={{ attended: accountBookings.length, saved: savedEvents.length, tickets: accountBookings.reduce((sum, booking) => sum + (booking.items?.reduce((count, item) => count + item.quantity, 0) || 0), 0) }} />
@@ -127,7 +125,7 @@ export default function ProfilePage({ showChrome = true }) {
           </div>
         </div>
       </main>
-      {showChrome && <ProfileFooter onMock={showMockAction} />}
+      <ProfileFooter onMock={showMockAction} />
 
       <dialog ref={dialogRef} aria-label={dialog?.title} onClose={() => setDialog(null)} className="m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-lg backdrop:bg-black/50">
         {dialog && (

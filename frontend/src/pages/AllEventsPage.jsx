@@ -9,7 +9,6 @@ import {
   VENUE_OPTIONS,
 } from '../data/events.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
-import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
 import EventCard from '../components/EventCard.jsx'
 import FilterSelect from '../components/FilterSelect.jsx'
@@ -99,8 +98,6 @@ export default function AllEventsPage() {
       >
         Skip to main content
       </a>
-
-      <Navbar search={search} onSearchChange={setSearch} />
 
       <main id="main-content">
         <h1 className="sr-only">All live events in Cairo &amp; Giza</h1>

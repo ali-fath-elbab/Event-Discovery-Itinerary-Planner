@@ -58,54 +58,6 @@ function DashboardHeader({ onPlanItinerary, name }) {
   )
 }
 
-function DashboardHeaderBar({ activeUser }) {
-  return (
-    <nav className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-xl font-black text-slate-950 shadow-sm">
-            ▣
-          </span>
-          <span className="text-xl font-extrabold tracking-tight text-slate-950">
-            ENTRADA
-          </span>
-        </Link>
-        <div className="hidden w-72 md:block lg:w-80">
-          <div className="rounded-full border border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-400">
-            ⌕ &nbsp; Search events, artists, venues...
-          </div>
-        </div>
-        <div className="flex items-center gap-3 sm:gap-5">
-          <div className="hidden items-center gap-4 text-xs font-semibold text-gray-600 sm:flex">
-            <Link to="/" className="hover:text-slate-950">
-              Home
-            </Link>
-            <Link to="/events" className="hover:text-slate-950">
-              Events
-            </Link>
-            <Link to="/create-event" className="hover:text-slate-950">
-              Create Event
-            </Link>
-            <span className="hidden text-gray-400 lg:inline">EN &nbsp; AR</span>
-          </div>
-          <Link
-            to={activeUser ? '/profile' : '/register'}
-            className="rounded-full bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950 shadow-sm hover:bg-amber-500 sm:px-4"
-          >
-            {activeUser ? activeUser.name : <>Login<span className="hidden sm:inline"> / Register</span></>}
-          </Link>
-          <Link
-            to="/profile"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-amber-400 bg-amber-500/20 text-amber-800"
-          >
-            ♙
-          </Link>
-        </div>
-      </div>
-    </nav>
-  )
-}
-
 function DashboardFooter() {
   return (
     <footer className="mt-16 border-t border-gray-100 bg-white py-12 text-xs text-gray-500">
@@ -268,7 +220,6 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#fcfcfc] text-slate-900">
-      <DashboardHeaderBar activeUser={activeUser} />
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
         <DashboardHeader name={activeUser?.name} onPlanItinerary={() => navigate('/events')} />
         {isAdmin ? (

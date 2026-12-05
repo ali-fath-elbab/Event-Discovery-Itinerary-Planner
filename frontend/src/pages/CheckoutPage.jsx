@@ -7,7 +7,6 @@ import CheckoutPayment from '../components/checkout/CheckoutPayment.jsx'
 import CheckoutSummary from '../components/checkout/CheckoutSummary.jsx'
 import CheckoutTerms from '../components/checkout/CheckoutTerms.jsx'
 import validateCheckout from '../components/checkout/validateCheckout.js'
-import ProfileNavbar from '../components/profile/ProfileNavbar.jsx'
 import { checkoutDefaults, checkoutPromoCode, deliveryLabels, formatMoney, getCheckoutBooking, getCheckoutTotals, paymentLabels } from '../data/checkout.js'
 import './CheckoutPage.css'
 import { useAppData } from '../context/AppDataContext.jsx'
@@ -139,9 +138,7 @@ function Checkout({ booking }) {
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" precedence="checkout" />
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" precedence="profile" />
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" precedence="profile" />
-      <ProfileNavbar fixed />
-
-      <main className="w-full pt-20 bg-canvas-bg min-h-[calc(100vh-80px)]">
+      <main className="w-full bg-canvas-bg min-h-[calc(100vh-80px)]">
         <section className="w-full pb-space-2xl">
           <div className="max-w-7xl mx-auto px-margin-mobile lg:px-margin">
             <form noValidate autoComplete="off" onSubmit={confirmOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
