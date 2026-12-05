@@ -156,8 +156,10 @@ export function AppDataProvider({ children }) {
   async function loginAccount(emailInput, password, remember = false, sourceUsers = users) {
     const email = emailInput.trim().toLowerCase()
     const user = sourceUsers.find((item) => item.email.toLowerCase() === email)
-    const passwordHash = user?.passwordHash || (user?.password ? await hashPassword(password) : '')
-    if (!user || passwordHash !== (user.passwordHash || await hashPassword(password))) throw new Error('Incorrect email or password')
+    if (!user || !password) throw new Error('Incorrect email or password')
+    const storedHash = user.passwordHash || (user.password ? await hashPassword(user.password) : null)
+    const passwordHash = await hashPassword(password)
+    if (!storedHash || passwordHash !== storedHash) throw new Error('Incorrect email or password')
     const normalized = { id: String(user.id), name: user.name, email: user.email, role: user.role || 'user' }
     if (user.password) {
       const next = sourceUsers.map((item) => item.id === user.id ? { ...item, passwordHash, password: undefined } : item)
