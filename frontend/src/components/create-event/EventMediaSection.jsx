@@ -1,7 +1,6 @@
 
 export default function EventMediaSection({
   heroPosterName,
-  squarePosterName,
   onPosterChange
 }) {
   return (
@@ -19,76 +18,39 @@ export default function EventMediaSection({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="hero-poster"
-            className="mb-2 block text-sm font-semibold"
-          >
-            Landscape Hero Poster (16:9)
-          </label>
+      <div>
+        <label
+          htmlFor="hero-poster"
+          className="mb-2 block text-sm font-semibold"
+        >
+          Add Image
+        </label>
 
-          <label
-            htmlFor="hero-poster"
-            className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition-colors hover:bg-slate-100"
-          >
-            <span className="mb-3 text-3xl text-slate-400">↑</span>
-            <span className="font-semibold">Upload Hero Poster</span>
+        <label
+          htmlFor="hero-poster"
+          className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition-colors hover:bg-slate-100"
+        >
+          <span className="mb-3 text-3xl text-slate-400">↑</span>
+          <span className="font-semibold">Upload Image</span>
 
-            <span className="mt-2 text-xs text-slate-500">
-              PNG, JPG or WEBP
-            </span>
+          <span className="mt-2 text-xs text-slate-500">
+            PNG, JPG or WEBP
+          </span>
 
-            <input
-              type="file"
-              id="hero-poster"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(event) => onPosterChange(event, 'hero')}
-              className="sr-only"
-            />
-          </label>
+          <input
+            type="file"
+            id="hero-poster"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={onPosterChange}
+            className="sr-only"
+          />
+        </label>
 
-          {heroPosterName && (
-            <p className="mt-2 text-xs text-green-700">
-              Selected: {heroPosterName}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor="square-poster"
-            className="mb-2 block text-sm font-semibold"
-          >
-            Square Discovery Poster (1:1)
-          </label>
-
-          <label
-            htmlFor="square-poster"
-            className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition-colors hover:bg-slate-100"
-          >
-            <span className="mb-3 text-3xl text-slate-400">↑</span>
-            <span className="font-semibold">Upload Square Poster</span>
-
-            <span className="mt-2 text-xs text-slate-500">
-              PNG, JPG or WEBP
-            </span>
-
-            <input
-              type="file"
-              id="square-poster"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(event) => onPosterChange(event, 'square')}
-              className="sr-only"
-            />
-          </label>
-
-          {squarePosterName && (
-            <p className="mt-2 text-xs text-green-700">
-              Selected: {squarePosterName}
-            </p>
-          )}
-        </div>
+        {heroPosterName && (
+          <p className="mt-2 text-xs text-green-700">
+            Selected: {heroPosterName}
+          </p>
+        )}
       </div>
 
       <div className="mt-5 flex flex-col justify-between gap-3 rounded-xl bg-slate-100 p-4 sm:flex-row sm:items-center">

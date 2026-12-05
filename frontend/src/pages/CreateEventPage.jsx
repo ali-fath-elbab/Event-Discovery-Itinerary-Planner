@@ -252,10 +252,7 @@ export default function CreateEventPage() {
   const [heroPosterPreview, setHeroPosterPreview] = useState('')
   const [heroPosterFile, setHeroPosterFile] = useState(null)
   const [heroPosterName, setHeroPosterName] = useState(
-    savedDraft?.heroPosterName || ''
-  )
-  const [squarePosterName, setSquarePosterName] = useState(
-    savedDraft?.squarePosterName || ''
+    savedDraft?.heroPosterName || savedDraft?.squarePosterName || ''
   )
 
   const [errors, setErrors] = useState([])
@@ -335,7 +332,7 @@ export default function CreateEventPage() {
     )
   }
 
-  function handlePosterChange(event, posterType) {
+  function handlePosterChange(event) {
     const file = event.target.files?.[0]
 
     if (!file) {
@@ -351,13 +348,9 @@ export default function CreateEventPage() {
       return
     }
 
-    if (posterType === 'hero') {
-      setHeroPosterName(file.name)
-      setHeroPosterFile(file)
-      setHeroPosterPreview(URL.createObjectURL(file))
-    } else {
-      setSquarePosterName(file.name)
-    }
+    setHeroPosterName(file.name)
+    setHeroPosterFile(file)
+    setHeroPosterPreview(URL.createObjectURL(file))
 
     setFeedback('Image selected successfully.')
     setFeedbackType('success')
@@ -387,7 +380,7 @@ export default function CreateEventPage() {
         String(tier.quantity ?? '').trim() !== ''
     )
 
-    const hasPoster = Boolean(heroPosterName || squarePosterName)
+    const hasPoster = Boolean(heroPosterName)
 
     return hasEventDetails || hasTicketDetails || hasPoster
   }
@@ -405,7 +398,6 @@ export default function CreateEventPage() {
         formData,
         ticketTiers,
         heroPosterName,
-        squarePosterName,
         updatedAt: new Date().toISOString()
       }
 
@@ -553,7 +545,6 @@ export default function CreateEventPage() {
         totalInventory,
         grossRevenue,
         heroPosterName,
-        squarePosterName,
         status: 'pending-review',
         createdAt: new Date().toISOString()
       }
@@ -568,13 +559,6 @@ export default function CreateEventPage() {
       setFeedback('Could not submit the event. Please check your browser storage.')
       setFeedbackType('error')
     }
-  }
-
-  function showPreview() {
-    document.getElementById('buyer-preview')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'center'
-    })
   }
 
   return (
@@ -599,10 +583,6 @@ export default function CreateEventPage() {
               <h1 className="text-2xl font-extrabold sm:text-3xl">
                 Create & Publish New Event
               </h1>
-
-              <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-                ● Draft
-              </span>
             </div>
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
@@ -611,31 +591,6 @@ export default function CreateEventPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={showPreview}
-              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-100"
-            >
-              Preview
-            </button>
-
-            <button
-              type="button"
-              onClick={saveDraft}
-              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-100"
-            >
-              Save Draft
-            </button>
-
-            <button
-              type="submit"
-              form="create-event-form"
-              className="rounded-full bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300"
-            >
-              Publish Now →
-            </button>
-          </div>
         </section>
 
 
@@ -686,7 +641,6 @@ export default function CreateEventPage() {
 
             <EventMediaSection
               heroPosterName={heroPosterName}
-              squarePosterName={squarePosterName}
               onPosterChange={handlePosterChange}
             />
 
@@ -708,7 +662,7 @@ export default function CreateEventPage() {
                 type="submit"
                 className="rounded-full bg-amber-400 px-6 py-3 font-bold text-slate-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
               >
-                Submit Event for Review →
+                Publish Now →
               </button>
             </div>
           </form>
