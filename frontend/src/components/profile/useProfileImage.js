@@ -40,13 +40,16 @@ export default function useProfileImage(name, original = '', scope = 'guest') {
       setImage(event.detail.image)
     }
     window.addEventListener('entrada-profile-image-changed', onImageChanged)
-    pending.current = (scope ? readProfileImage(storageName) : Promise.resolve(null)).then((stored) => {
-      if (!active) return
-      saved.current = stored instanceof Blob ? stored : null
-      if (revision.current === initialRevision) setImage(saved.current)
-    }).catch(() => {
-      if (active && revision.current === initialRevision) setError('The saved ' + name + ' could not be loaded.')
-    })
+    pending.current = (scope ? readProfileImage(storageName) : Promise.resolve(null))
+      .then((stored) => {
+        if (!active) return
+        saved.current = stored instanceof Blob ? stored : null
+        if (revision.current === initialRevision) setImage(saved.current)
+      })
+      .catch(() => {
+        if (active && revision.current === initialRevision)
+          setError('The saved ' + name + ' could not be loaded.')
+      })
     return () => {
       active = false
       window.removeEventListener('entrada-profile-image-changed', onImageChanged)
@@ -88,11 +91,19 @@ export default function useProfileImage(name, original = '', scope = 'guest') {
       try {
         await saveProfileImage(`${scope}:${name}`, file)
         saved.current = file
-        window.dispatchEvent(new CustomEvent('entrada-profile-image-changed', { detail: { key: `${scope}:${name}`, image: file } }))
+        window.dispatchEvent(
+          new CustomEvent('entrada-profile-image-changed', {
+            detail: { key: `${scope}:${name}`, image: file },
+          }),
+        )
       } catch {
         if (currentRevision !== revision.current) return
         setImage(saved.current)
-        setError('Your ' + name + ' could not be saved. The previous image has been restored.')
+        setError(
+          'Your ' +
+            name +
+            ' could not be saved. The previous image has been restored.',
+        )
       }
     })
   }

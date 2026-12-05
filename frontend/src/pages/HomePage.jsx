@@ -39,11 +39,16 @@ function uniqueEvents(events) {
 function buildHotEvents(events, publishedEvents) {
   const recentPublished = publishedEvents
     .filter(isUpcoming)
-    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
-  const featuredSeeds = HOT_EVENT_IDS
-    .map((id) => events.find((event) => String(event.id) === id))
-    .filter(Boolean)
-  return uniqueEvents([...recentPublished, ...featuredSeeds]).slice(0, HOT_EVENT_LIMIT)
+    .sort((a, b) =>
+      String(b.createdAt || '').localeCompare(String(a.createdAt || '')),
+    )
+  const featuredSeeds = HOT_EVENT_IDS.map((id) =>
+    events.find((event) => String(event.id) === id),
+  ).filter(Boolean)
+  return uniqueEvents([...recentPublished, ...featuredSeeds]).slice(
+    0,
+    HOT_EVENT_LIMIT,
+  )
 }
 
 function SectionHeading({ title, subtitle }) {
@@ -78,7 +83,10 @@ function SectionHeading({ title, subtitle }) {
 }
 
 function HotEvents({ events, publishedEvents }) {
-  const hotEvents = useMemo(() => buildHotEvents(events, publishedEvents), [events, publishedEvents])
+  const hotEvents = useMemo(
+    () => buildHotEvents(events, publishedEvents),
+    [events, publishedEvents],
+  )
 
   return (
     <section>
@@ -124,7 +132,9 @@ function UpcomingEvents({ search, events }) {
     const today = new Date()
     const todayKey = today.toISOString().slice(0, 10)
     const weekendEnd = new Date(today)
-    weekendEnd.setDate(today.getDate() + (today.getDay() === 0 ? 6 : 7 - today.getDay()))
+    weekendEnd.setDate(
+      today.getDate() + (today.getDay() === 0 ? 6 : 7 - today.getDay()),
+    )
 
     return events
       .filter(isUpcoming)
@@ -227,14 +237,17 @@ function HomePage() {
   const search = searchParams.get('q') || ''
   const [featuredIndex, setFeaturedIndex] = useState(0)
   const featuredEvents = useMemo(
-    () => FEATURED_EVENT_IDS
-      .map((id) => events.find((event) => String(event.id) === id))
-      .filter(Boolean),
+    () =>
+      FEATURED_EVENT_IDS.map((id) =>
+        events.find((event) => String(event.id) === id),
+      ).filter(Boolean),
     [events],
   )
   const featured = featuredEvents[featuredIndex] || featuredEvents[0] || events[0]
   const moveFeatured = (step) => {
-    setFeaturedIndex((current) => (current + step + featuredEvents.length) % featuredEvents.length)
+    setFeaturedIndex(
+      (current) => (current + step + featuredEvents.length) % featuredEvents.length,
+    )
   }
 
   if (!featured) return null
@@ -411,11 +424,17 @@ function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 border-b border-gray-100 pb-12 md:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-4">
-            <Link to="/" className="group flex items-center gap-2.5" aria-label="ENTRADA home">
+            <Link
+              to="/"
+              className="group flex items-center gap-2.5"
+              aria-label="ENTRADA home"
+            >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 font-black text-slate-950 shadow-sm transition group-hover:bg-amber-500">
                 <FaIcon name="ticket" className="text-lg" />
               </span>
-              <span className="text-xl font-extrabold tracking-tight text-slate-950">ENTRADA</span>
+              <span className="text-xl font-extrabold tracking-tight text-slate-950">
+                ENTRADA
+              </span>
             </Link>
             <p className="max-w-sm leading-relaxed">
               Your premier ticketing destination for live concerts, theater, sports,

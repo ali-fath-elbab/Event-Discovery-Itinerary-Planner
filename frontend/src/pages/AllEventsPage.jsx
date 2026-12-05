@@ -41,10 +41,16 @@ export default function AllEventsPage() {
   const [page, setPage] = useState(1)
 
   const catalogEvents = useMemo(() => {
-    const publishedById = new Map(publishedEvents.map((event) => [String(event.id), event]))
+    const publishedById = new Map(
+      publishedEvents.map((event) => [String(event.id), event]),
+    )
     const seedIds = new Set(seedEvents.map((event) => String(event.id)))
-    const firstPage = seedEvents.map((event) => publishedById.get(String(event.id)) || event)
-    const appended = publishedEvents.filter((event) => !seedIds.has(String(event.id)))
+    const firstPage = seedEvents.map(
+      (event) => publishedById.get(String(event.id)) || event,
+    )
+    const appended = publishedEvents.filter(
+      (event) => !seedIds.has(String(event.id)),
+    )
     return [...firstPage, ...appended]
   }, [publishedEvents, seedEvents])
 
@@ -62,7 +68,15 @@ export default function AllEventsPage() {
     if (sortBy === 'price-asc') return [...result].sort((a, b) => a.price - b.price)
     if (sortBy === 'price-desc') return [...result].sort((a, b) => b.price - a.price)
     return [...result].sort((a, b) => a.dateISO.localeCompare(b.dateISO))
-  }, [catalogEvents, search, dateFilter, categoryFilter, venueFilter, priceFilter, sortBy])
+  }, [
+    catalogEvents,
+    search,
+    dateFilter,
+    categoryFilter,
+    venueFilter,
+    priceFilter,
+    sortBy,
+  ])
 
   useEffect(() => {
     setPage(1)
@@ -70,8 +84,12 @@ export default function AllEventsPage() {
 
   const totalPages = Math.max(1, Math.ceil(filteredEvents.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
-  const pageEvents = filteredEvents.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
-  const showingStart = filteredEvents.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
+  const pageEvents = filteredEvents.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  )
+  const showingStart =
+    filteredEvents.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const showingEnd = Math.min(currentPage * PAGE_SIZE, filteredEvents.length)
 
   const resetFilters = () => {
@@ -86,7 +104,9 @@ export default function AllEventsPage() {
     resetFilters()
     if (filter.category) setCategoryFilter(filter.category)
     if (filter.venue) setVenueFilter(filter.venue)
-    document.getElementById('events-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document
+      .getElementById('events-section')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
@@ -101,22 +121,36 @@ export default function AllEventsPage() {
       <main id="main-content">
         <h1 className="sr-only">All live events in Cairo &amp; Giza</h1>
 
-        <section aria-labelledby="filters-heading" className="border-b border-slate-200 bg-white">
+        <section
+          aria-labelledby="filters-heading"
+          className="border-b border-slate-200 bg-white"
+        >
           <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
                 <li>
-                  <Link to="/" className="flex items-center gap-1 hover:text-slate-900">
+                  <Link
+                    to="/"
+                    className="flex items-center gap-1 hover:text-slate-900"
+                  >
                     <MaterialIcon name="home" className="text-base" />
                     Home
                   </Link>
                 </li>
-                <li aria-hidden="true" className="text-slate-400">/</li>
-                <li><span aria-current="page" className="font-semibold text-slate-900">All Tickets on Sale</span></li>
+                <li aria-hidden="true" className="text-slate-400">
+                  /
+                </li>
+                <li>
+                  <span aria-current="page" className="font-semibold text-slate-900">
+                    All Tickets on Sale
+                  </span>
+                </li>
               </ol>
             </nav>
 
-            <h2 id="filters-heading" className="sr-only">Search and filter events</h2>
+            <h2 id="filters-heading" className="sr-only">
+              Search and filter events
+            </h2>
 
             <div className="mt-4 rounded-2xl bg-slate-100 p-4 sm:p-5">
               <SearchInput value={search} onChange={setSearch} />
@@ -167,14 +201,28 @@ export default function AllEventsPage() {
             </div>
 
             <div className="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <p role="status" aria-live="polite" className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
-                Showing <span className="font-extrabold">{filteredEvents.length}</span> live events in Cairo &amp; Giza
+              <p
+                role="status"
+                aria-live="polite"
+                className="flex items-center gap-2 text-base font-semibold text-slate-900"
+              >
+                <span
+                  className="h-2.5 w-2.5 rounded-full bg-emerald-600"
+                  aria-hidden="true"
+                ></span>
+                Showing{' '}
+                <span className="font-extrabold">{filteredEvents.length}</span> live
+                events in Cairo &amp; Giza
               </p>
 
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <label htmlFor="sort-events" className="hidden text-sm text-slate-600 md:inline">Sort:</label>
+                  <label
+                    htmlFor="sort-events"
+                    className="hidden text-sm text-slate-600 md:inline"
+                  >
+                    Sort:
+                  </label>
                   <div className="relative">
                     <select
                       id="sort-events"
@@ -183,7 +231,9 @@ export default function AllEventsPage() {
                       className="appearance-none rounded-full border-0 bg-white py-2 pl-4 pr-9 text-sm font-semibold text-slate-900 shadow-sm"
                     >
                       {SORT_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
                       ))}
                     </select>
                     <MaterialIcon
@@ -193,14 +243,20 @@ export default function AllEventsPage() {
                   </div>
                 </div>
 
-                <div role="group" aria-label="View mode" className="flex items-center rounded-full bg-slate-100 p-1">
+                <div
+                  role="group"
+                  aria-label="View mode"
+                  className="flex items-center rounded-full bg-slate-100 p-1"
+                >
                   <button
                     type="button"
                     onClick={() => setViewMode('grid')}
                     aria-label="Grid view"
                     aria-pressed={viewMode === 'grid'}
                     className={`grid h-8 w-8 place-items-center rounded-full ${
-                      viewMode === 'grid' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      viewMode === 'grid'
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     <MaterialIcon name="grid_view" className="text-lg" />
@@ -211,7 +267,9 @@ export default function AllEventsPage() {
                     aria-label="List view"
                     aria-pressed={viewMode === 'list'}
                     className={`grid h-8 w-8 place-items-center rounded-full ${
-                      viewMode === 'list' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      viewMode === 'list'
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     <MaterialIcon name="view_list" className="text-lg" />
@@ -227,7 +285,9 @@ export default function AllEventsPage() {
           aria-labelledby="events-heading"
           className="mx-auto max-w-7xl scroll-mt-24 px-4 py-8 sm:px-6 lg:px-8"
         >
-          <h2 id="events-heading" className="sr-only">Events on sale</h2>
+          <h2 id="events-heading" className="sr-only">
+            Events on sale
+          </h2>
 
           <div
             id="events-grid"
@@ -256,12 +316,20 @@ export default function AllEventsPage() {
           )}
         </section>
 
-        <section aria-labelledby="genres-heading" className="mt-6 border-y border-slate-200 bg-white py-12">
+        <section
+          aria-labelledby="genres-heading"
+          className="mt-6 border-y border-slate-200 bg-white py-12"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-amber-700">Browse by genre</p>
-                <h2 id="genres-heading" className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">
+                <p className="text-xs font-bold uppercase tracking-widest text-amber-700">
+                  Browse by genre
+                </p>
+                <h2
+                  id="genres-heading"
+                  className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl"
+                >
                   Explore Cairo&apos;s Top Scenes
                 </h2>
               </div>
@@ -269,7 +337,11 @@ export default function AllEventsPage() {
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {GENRES.map((genre) => (
-                <GenreCard key={genre.label} genre={genre} onSelect={handleGenreSelect} />
+                <GenreCard
+                  key={genre.label}
+                  genre={genre}
+                  onSelect={handleGenreSelect}
+                />
               ))}
             </div>
           </div>

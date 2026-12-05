@@ -1,7 +1,11 @@
 function isPastDate(value) {
   const date = new Date(value)
   const today = new Date()
-  const startOfToday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+  const startOfToday = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  )
 
   if (Number.isNaN(date.getTime())) return false
 
@@ -33,9 +37,11 @@ export function validateProfile(profile) {
   }
 
   const isNationalId = /^\d{14}$/.test(profile.identity)
-  const isPassportId = /^[a-z0-9]{5,12}$/i.test(profile.identity) && /[a-z]/i.test(profile.identity)
+  const isPassportId =
+    /^[a-z0-9]{5,12}$/i.test(profile.identity) && /[a-z]/i.test(profile.identity)
   if (!isNationalId && !isPassportId) {
-    errors.identity = 'Enter a 14-digit national ID or a passport ID of 5–12 letters and digits, including a letter.'
+    errors.identity =
+      'Enter a 14-digit national ID or a passport ID of 5–12 letters and digits, including a letter.'
   }
 
   if (profile.language !== 'en' && profile.language !== 'ar') {

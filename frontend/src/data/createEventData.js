@@ -1,4 +1,3 @@
-
 export const initialFormData = {
   eventTitle: '',
   category: 'concert',
@@ -14,7 +13,7 @@ export const initialFormData = {
   venue: '',
   organizerName: '',
   organizerEmail: '',
-  legalConfirmation: false
+  legalConfirmation: false,
 }
 
 export const initialTicketTiers = [
@@ -27,7 +26,7 @@ export const initialTicketTiers = [
     price: '',
     quantity: '',
     pricePlaceholder: '450',
-    quantityPlaceholder: '800'
+    quantityPlaceholder: '800',
   },
   {
     id: 'vip',
@@ -38,8 +37,8 @@ export const initialTicketTiers = [
     price: '',
     quantity: '',
     pricePlaceholder: '950',
-    quantityPlaceholder: '250'
-  }
+    quantityPlaceholder: '250',
+  },
 ]
 
 export const categories = [
@@ -48,12 +47,12 @@ export const categories = [
   { value: 'festival', label: 'Festival & Carnival' },
   { value: 'theatre', label: 'Art & Theatre' },
   { value: 'nightlife', label: 'Nightlife & DJ' },
-  { value: 'sports', label: 'Sports & Fitness' }
+  { value: 'sports', label: 'Sports & Fitness' },
 ]
 
 export const venues = [
   'Cairo International Stadium — Nasr City',
   'Cairo Opera House — Zamalek',
   'Zamalek Theatre',
-  'New Cairo Event Hall'
+  'New Cairo Event Hall',
 ]

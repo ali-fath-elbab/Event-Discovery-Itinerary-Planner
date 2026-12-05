@@ -24,7 +24,8 @@ async function runImageTransaction(mode, operation) {
       const transaction = database.transaction(storeName, mode)
       const request = operation(transaction.objectStore(storeName))
       transaction.oncomplete = () => resolve(request.result)
-      transaction.onabort = () => reject(transaction.error || new Error('Image storage was interrupted.'))
+      transaction.onabort = () =>
+        reject(transaction.error || new Error('Image storage was interrupted.'))
     })
   } finally {
     database.close()

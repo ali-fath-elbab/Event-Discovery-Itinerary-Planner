@@ -22,7 +22,9 @@ export default function TicketTierCard({ tier, quantity, onChange }) {
         </p>
       )}
 
-      <div className={`flex flex-col justify-between gap-4 sm:flex-row sm:items-center ${tier.popular ? 'mt-2' : ''}`}>
+      <div
+        className={`flex flex-col justify-between gap-4 sm:flex-row sm:items-center ${tier.popular ? 'mt-2' : ''}`}
+      >
         <div className="flex items-start gap-4">
           <span
             className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${iconTones[tier.tone]}`}
@@ -32,7 +34,12 @@ export default function TicketTierCard({ tier, quantity, onChange }) {
           </span>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 id={`${tier.id}-name`} className="text-lg font-bold text-slate-900">{tier.name}</h3>
+              <h3
+                id={`${tier.id}-name`}
+                className="text-lg font-bold text-slate-900"
+              >
+                {tier.name}
+              </h3>
               <span
                 className={`rounded-full px-2 py-0.5 text-xs ${
                   tier.tag === 'VIP Premium'
@@ -47,12 +54,16 @@ export default function TicketTierCard({ tier, quantity, onChange }) {
             <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
               <span
                 className={`flex items-center gap-1 font-medium ${
-                  tier.statusTone === 'emerald' ? 'text-emerald-700' : 'text-orange-700'
+                  tier.statusTone === 'emerald'
+                    ? 'text-emerald-700'
+                    : 'text-orange-700'
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    tier.statusTone === 'emerald' ? 'bg-emerald-600' : 'bg-orange-600'
+                    tier.statusTone === 'emerald'
+                      ? 'bg-emerald-600'
+                      : 'bg-orange-600'
                   }`}
                   aria-hidden="true"
                 ></span>
@@ -66,7 +77,9 @@ export default function TicketTierCard({ tier, quantity, onChange }) {
 
         <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
           <p className="text-right">
-            <span className="block text-lg font-extrabold text-slate-900">{formatCurrency(tier.price)}</span>
+            <span className="block text-lg font-extrabold text-slate-900">
+              {formatCurrency(tier.price)}
+            </span>
             <span className="block text-xs text-slate-600">incl. VAT</span>
           </p>
           <div

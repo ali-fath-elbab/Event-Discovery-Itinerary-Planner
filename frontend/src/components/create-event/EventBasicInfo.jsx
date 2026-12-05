@@ -1,9 +1,8 @@
-
 export default function EventBasicInfo({
   formData,
   categories,
   onChange,
-  onLanguageChange
+  onLanguageChange,
 }) {
   return (
     <section
@@ -12,9 +11,7 @@ export default function EventBasicInfo({
     >
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">
-            1. Basic Information
-          </h2>
+          <h2 className="text-lg font-bold">1. Basic Information</h2>
 
           <p className="mt-1 text-sm text-slate-500">
             Describe your event so attendees can discover it.
@@ -28,10 +25,7 @@ export default function EventBasicInfo({
 
       <div className="space-y-5">
         <div>
-          <label
-            htmlFor="event-title"
-            className="mb-2 block text-sm font-semibold"
-          >
+          <label htmlFor="event-title" className="mb-2 block text-sm font-semibold">
             Event Title
           </label>
 
@@ -78,10 +72,7 @@ export default function EventBasicInfo({
         </fieldset>
 
         <div>
-          <label
-            htmlFor="tagline"
-            className="mb-2 block text-sm font-semibold"
-          >
+          <label htmlFor="tagline" className="mb-2 block text-sm font-semibold">
             Tagline
           </label>
 
@@ -98,10 +89,7 @@ export default function EventBasicInfo({
         </div>
 
         <div>
-          <label
-            htmlFor="description"
-            className="mb-2 block text-sm font-semibold"
-          >
+          <label htmlFor="description" className="mb-2 block text-sm font-semibold">
             Full Event Description
           </label>
 
@@ -123,16 +111,11 @@ export default function EventBasicInfo({
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold">
-              Event Language
-            </legend>
+            <legend className="mb-2 text-sm font-semibold">Event Language</legend>
 
             <div className="flex flex-wrap gap-4">
               {['arabic', 'english', 'french'].map((language) => (
-                <label
-                  key={language}
-                  className="flex items-center gap-2 text-sm"
-                >
+                <label key={language} className="flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
                     name="languages"

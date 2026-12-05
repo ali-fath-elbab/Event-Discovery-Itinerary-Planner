@@ -71,13 +71,17 @@ function DashboardFooter() {
 }
 
 function isQualifyingBooking(booking) {
-  const status = String(booking.status || booking.paymentStatus || 'confirmed').toLowerCase()
+  const status = String(
+    booking.status || booking.paymentStatus || 'confirmed',
+  ).toLowerCase()
   return !['failed', 'canceled', 'cancelled', 'draft'].includes(status)
 }
 
 function bookingAmount(booking) {
   const paid = Number(booking.totalPaid ?? booking.amountPaid ?? booking.total ?? 0)
-  const refund = Number(booking.refundAmount ?? booking.refundedAmount ?? booking.refund ?? 0)
+  const refund = Number(
+    booking.refundAmount ?? booking.refundedAmount ?? booking.refund ?? 0,
+  )
   return Math.max(0, paid - refund)
 }
 
@@ -111,64 +115,163 @@ function getBookingAnalytics(bookings, events) {
     qualifying,
     total: qualifying.reduce((sum, booking) => sum + bookingAmount(booking), 0),
     dataByYear,
-    categories: [...categoryCounts.entries()].map(([name, count]) => ({ name, count })),
+    categories: [...categoryCounts.entries()].map(([name, count]) => ({
+      name,
+      count,
+    })),
   }
 }
 
 function AdminDashboardContent({ events, bookings, analytics, deleteEvent }) {
   const bookingItems = bookings.items
   const recentEvents = events.slice().reverse()
-  const recentBookings = [...bookingItems].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 5)
+  const recentBookings = [...bookingItems]
+    .sort((a, b) =>
+      String(b.createdAt || '').localeCompare(String(a.createdAt || '')),
+    )
+    .slice(0, 5)
 
   return (
     <>
-      <RoleSummaryStats extraCard={{ icon: 'EGP', label: 'Total Revenue', value: analytics.total, detail: 'Final confirmed amounts paid', detailClass: 'text-emerald-600' }} stats={[
-        { icon: '◈', label: 'Published Events', value: events.length, detail: 'Live in the shared catalog' },
-        { icon: '▣', label: 'Total Bookings', value: bookingItems.length, detail: 'Across all accounts', detailClass: 'text-amber-700' },
-        { icon: '♙', label: 'Registered Users', value: bookings.usersCount, detail: 'Demo and registered accounts', detailClass: 'text-gray-500' },
-      ]} />
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12" aria-label="Admin financial analytics">
-        <AttendanceChart dataByYear={analytics.revenueByYear} title="Revenue Over Time" measure="revenue" />
+      <RoleSummaryStats
+        extraCard={{
+          icon: 'EGP',
+          label: 'Total Revenue',
+          value: analytics.total,
+          detail: 'Final confirmed amounts paid',
+          detailClass: 'text-emerald-600',
+        }}
+        stats={[
+          {
+            icon: '◈',
+            label: 'Published Events',
+            value: events.length,
+            detail: 'Live in the shared catalog',
+          },
+          {
+            icon: '▣',
+            label: 'Total Bookings',
+            value: bookingItems.length,
+            detail: 'Across all accounts',
+            detailClass: 'text-amber-700',
+          },
+          {
+            icon: '♙',
+            label: 'Registered Users',
+            value: bookings.usersCount,
+            detail: 'Demo and registered accounts',
+            detailClass: 'text-gray-500',
+          },
+        ]}
+      />
+      <section
+        className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+        aria-label="Admin financial analytics"
+      >
+        <AttendanceChart
+          dataByYear={analytics.revenueByYear}
+          title="Revenue Over Time"
+          measure="revenue"
+        />
         <CategoryChart data={analytics.categories} title="Bookings by Category" />
       </section>
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2" aria-label="Admin activity">
+      <section
+        className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+        aria-label="Admin activity"
+      >
         <div className="space-y-4">
           <div>
-            <h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">Recently Published Events</h2>
-            <p className="text-xs font-medium text-gray-400">Shared events available to every account</p>
+            <h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">
+              Recently Published Events
+            </h2>
+            <p className="text-xs font-medium text-gray-400">
+              Shared events available to every account
+            </p>
           </div>
           <div className="space-y-3">
             {recentEvents.map((event) => (
-              <div key={event.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:shadow-md">
-                <img src={event.image} alt="" className="h-16 w-20 rounded-xl object-cover" />
+              <div
+                key={event.id}
+                className="flex flex-wrap items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:shadow-md"
+              >
+                <img
+                  src={event.image}
+                  alt=""
+                  className="h-16 w-20 rounded-xl object-cover"
+                />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-slate-950">{event.title}</span>
-                  <span className="mt-1 block truncate text-xs text-gray-500">{event.venue} · {event.date}</span>
+                  <span className="block truncate text-sm font-bold text-slate-950">
+                    {event.title}
+                  </span>
+                  <span className="mt-1 block truncate text-xs text-gray-500">
+                    {event.venue} · {event.date}
+                  </span>
                 </span>
-                <Link to={`/events/${event.id}`} className="text-xs font-bold text-amber-700">View</Link>
-                <Link to={`/events/${event.id}/edit`} className="text-xs font-bold text-slate-700">Edit</Link>
-                <button type="button" className="text-xs font-bold text-red-700" onClick={() => { if (window.confirm(`Delete “${event.title}”?`)) deleteEvent(event.id) }}>Delete</button>
+                <Link
+                  to={`/events/${event.id}`}
+                  className="text-xs font-bold text-amber-700"
+                >
+                  View
+                </Link>
+                <Link
+                  to={`/events/${event.id}/edit`}
+                  className="text-xs font-bold text-slate-700"
+                >
+                  Edit
+                </Link>
+                <button
+                  type="button"
+                  className="text-xs font-bold text-red-700"
+                  onClick={() => {
+                    if (window.confirm(`Delete “${event.title}”?`))
+                      deleteEvent(event.id)
+                  }}
+                >
+                  Delete
+                </button>
               </div>
             ))}
-            {recentEvents.length === 0 && <p className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500">No published events yet.</p>}
+            {recentEvents.length === 0 && (
+              <p className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500">
+                No published events yet.
+              </p>
+            )}
           </div>
         </div>
         <div className="space-y-4">
           <div>
-            <h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">Recent Bookings</h2>
-            <p className="text-xs font-medium text-gray-400">Bookings across all signed-in accounts</p>
+            <h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">
+              Recent Bookings
+            </h2>
+            <p className="text-xs font-medium text-gray-400">
+              Bookings across all signed-in accounts
+            </p>
           </div>
           <div className="space-y-3">
             {recentBookings.map((booking) => (
-              <div key={booking.id} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+              <div
+                key={booking.id}
+                className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
+              >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="truncate text-sm font-bold text-slate-950">{booking.event?.title || booking.title || 'Event booking'}</p>
-                  <span className="shrink-0 text-xs font-extrabold text-amber-700">EGP {Number(booking.total || 0).toLocaleString()}</span>
+                  <p className="truncate text-sm font-bold text-slate-950">
+                    {booking.event?.title || booking.title || 'Event booking'}
+                  </p>
+                  <span className="shrink-0 text-xs font-extrabold text-amber-700">
+                    EGP {Number(booking.total || 0).toLocaleString()}
+                  </span>
                 </div>
-                <p className="mt-1 text-xs text-gray-500">{booking.date || 'Date pending'} · {booking.quantity || 1} ticket(s)</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  {booking.date || 'Date pending'} · {booking.quantity || 1}{' '}
+                  ticket(s)
+                </p>
               </div>
             ))}
-            {recentBookings.length === 0 && <p className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500">No bookings yet.</p>}
+            {recentBookings.length === 0 && (
+              <p className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500">
+                No bookings yet.
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -178,13 +281,26 @@ function AdminDashboardContent({ events, bookings, analytics, deleteEvent }) {
 
 export default function DashboardPage() {
   const navigate = useNavigate()
-  const { activeUser, users, events, deleteEvent, bookings: accountBookings, allBookings, savedEvents: accountSavedEvents } = useAppData()
+  const {
+    activeUser,
+    users,
+    events,
+    deleteEvent,
+    bookings: accountBookings,
+    allBookings,
+    savedEvents: accountSavedEvents,
+  } = useAppData()
   const [selectedBooking, setSelectedBooking] = useState(null)
   const [notice, setNotice] = useState('')
   const isAdmin = activeUser?.role === 'admin'
   const dashboardBookings = useMemo(
-    () => activeUser ? accountBookings.map((booking) => formatBookingForDashboard(booking, events)) : [],
-    [activeUser, accountBookings, events]
+    () =>
+      activeUser
+        ? accountBookings.map((booking) =>
+            formatBookingForDashboard(booking, events),
+          )
+        : [],
+    [activeUser, accountBookings, events],
   )
   const analytics = useMemo(() => {
     const scope = activeUser ? (isAdmin ? allBookings : accountBookings) : []
@@ -220,31 +336,83 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-[#fcfcfc] text-slate-900">
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-        <DashboardHeader name={activeUser?.name} onPlanItinerary={() => navigate('/events')} />
-        {isAdmin ? (
-          <AdminDashboardContent events={events} deleteEvent={deleteEvent} bookings={{ items: allBookings, usersCount: users.length }} analytics={analytics} />
-        ) : <>
-        <RoleSummaryStats extraCard={{ icon: 'EGP', label: 'Total Spent', value: analytics.total, detail: 'Final confirmed amounts paid', detailClass: 'text-emerald-600' }} stats={[
-          { icon: '▣', label: 'My Bookings', value: accountBookings.length, detail: accountBookings.length ? 'Confirmed in your account' : 'No bookings yet' },
-          { icon: '◈', label: 'My Tickets', value: accountBookings.reduce((sum, booking) => sum + Number(booking.quantity || 1), 0), detail: accountBookings.length ? 'Tickets ready in your account' : 'Tickets appear after checkout', detailClass: 'text-amber-700' },
-          { icon: '♡', label: 'Saved Events', value: accountSavedEvents.length, detail: accountSavedEvents.length ? 'Saved to your watchlist' : 'Your watchlist is empty', detailClass: 'text-gray-500' },
-        ]} />
-        <section
-          className="grid grid-cols-1 gap-6 lg:grid-cols-12"
-          aria-label="Event Attendance Analytics"
-        >
-          <AttendanceChart dataByYear={analytics.dataByYear} title="Bookings Over Time" measure="bookings" />
-          <CategoryChart data={analytics.categories} title="Bookings by Category" />
-        </section>
-        <UpcomingBookings
-          bookings={dashboardBookings}
-          onViewTicket={setSelectedBooking}
-          onAddToItinerary={(booking) =>
-            showNotice(`${booking.title} added to your itinerary.`)
-          }
-          onDownloadInvoice={downloadInvoice}
+        <DashboardHeader
+          name={activeUser?.name}
+          onPlanItinerary={() => navigate('/events')}
         />
-        </>}
+        {isAdmin ? (
+          <AdminDashboardContent
+            events={events}
+            deleteEvent={deleteEvent}
+            bookings={{ items: allBookings, usersCount: users.length }}
+            analytics={analytics}
+          />
+        ) : (
+          <>
+            <RoleSummaryStats
+              extraCard={{
+                icon: 'EGP',
+                label: 'Total Spent',
+                value: analytics.total,
+                detail: 'Final confirmed amounts paid',
+                detailClass: 'text-emerald-600',
+              }}
+              stats={[
+                {
+                  icon: '▣',
+                  label: 'My Bookings',
+                  value: accountBookings.length,
+                  detail: accountBookings.length
+                    ? 'Confirmed in your account'
+                    : 'No bookings yet',
+                },
+                {
+                  icon: '◈',
+                  label: 'My Tickets',
+                  value: accountBookings.reduce(
+                    (sum, booking) => sum + Number(booking.quantity || 1),
+                    0,
+                  ),
+                  detail: accountBookings.length
+                    ? 'Tickets ready in your account'
+                    : 'Tickets appear after checkout',
+                  detailClass: 'text-amber-700',
+                },
+                {
+                  icon: '♡',
+                  label: 'Saved Events',
+                  value: accountSavedEvents.length,
+                  detail: accountSavedEvents.length
+                    ? 'Saved to your watchlist'
+                    : 'Your watchlist is empty',
+                  detailClass: 'text-gray-500',
+                },
+              ]}
+            />
+            <section
+              className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+              aria-label="Event Attendance Analytics"
+            >
+              <AttendanceChart
+                dataByYear={analytics.dataByYear}
+                title="Bookings Over Time"
+                measure="bookings"
+              />
+              <CategoryChart
+                data={analytics.categories}
+                title="Bookings by Category"
+              />
+            </section>
+            <UpcomingBookings
+              bookings={dashboardBookings}
+              onViewTicket={setSelectedBooking}
+              onAddToItinerary={(booking) =>
+                showNotice(`${booking.title} added to your itinerary.`)
+              }
+              onDownloadInvoice={downloadInvoice}
+            />
+          </>
+        )}
       </main>
       <DashboardFooter />
       <TicketModal

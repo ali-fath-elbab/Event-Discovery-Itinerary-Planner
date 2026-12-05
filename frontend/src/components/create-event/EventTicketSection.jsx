@@ -1,11 +1,10 @@
-
 import TicketTierCard from './TicketTierCard'
 
 export default function EventTicketSection({
   ticketTiers,
   onTierChange,
   onAddTier,
-  onRemoveTier
+  onRemoveTier,
 }) {
   return (
     <section
@@ -14,9 +13,7 @@ export default function EventTicketSection({
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">
-            3. Ticket Tiers &amp; Pricing
-          </h2>
+          <h2 className="text-lg font-bold">3. Ticket Tiers &amp; Pricing</h2>
 
           <p className="mt-1 text-sm text-slate-500">
             Configure ticket prices and available quantities.

@@ -1,10 +1,4 @@
-
-export default function TicketTierCard({
-  tier,
-  onChange,
-  onRemove,
-  canRemove
-}) {
+export default function TicketTierCard({ tier, onChange, onRemove, canRemove }) {
   const subtotal = Number(tier.price || 0) * Number(tier.quantity || 0)
 
   return (
@@ -13,13 +7,13 @@ export default function TicketTierCard({
         <div>
           <h3 className="font-bold">{tier.name}</h3>
 
-          <p className="mt-1 text-xs text-slate-500">
-            {tier.description}
-          </p>
+          <p className="mt-1 text-xs text-slate-500">{tier.description}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${tier.badgeClass}`}>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${tier.badgeClass}`}
+          >
             {tier.badge}
           </span>
 
@@ -52,9 +46,7 @@ export default function TicketTierCard({
             step="1"
             value={tier.price}
             placeholder={tier.pricePlaceholder || '450'}
-            onChange={(event) =>
-              onChange(tier.id, 'price', event.target.value)
-            }
+            onChange={(event) => onChange(tier.id, 'price', event.target.value)}
             className="w-full rounded-full bg-white px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           />
         </div>
@@ -74,9 +66,7 @@ export default function TicketTierCard({
             step="1"
             value={tier.quantity}
             placeholder={tier.quantityPlaceholder || '800'}
-            onChange={(event) =>
-              onChange(tier.id, 'quantity', event.target.value)
-            }
+            onChange={(event) => onChange(tier.id, 'quantity', event.target.value)}
             className="w-full rounded-full bg-white px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           />
         </div>

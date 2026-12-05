@@ -3,7 +3,9 @@ import { MaterialIcon } from './Icon.jsx'
 export default function SearchInput({ value, onChange, id = 'event-search' }) {
   return (
     <div className="relative">
-      <label htmlFor={id} className="sr-only">Search by event, artist, or venue</label>
+      <label htmlFor={id} className="sr-only">
+        Search by event, artist, or venue
+      </label>
       <MaterialIcon
         name="search"
         className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-xl text-slate-500"

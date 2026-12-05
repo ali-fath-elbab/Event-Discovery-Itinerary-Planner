@@ -1,18 +1,11 @@
-
-export default function EventSchedule({
-  formData,
-  venues,
-  onChange
-}) {
+export default function EventSchedule({ formData, venues, onChange }) {
   return (
     <section
       id="date-venue"
       className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
     >
       <div className="mb-5">
-        <h2 className="text-lg font-bold">
-          2. Date, Schedule &amp; Venue
-        </h2>
+        <h2 className="text-lg font-bold">2. Date, Schedule &amp; Venue</h2>
 
         <p className="mt-1 text-sm text-slate-500">
           Set when and where your event will take place.
@@ -23,44 +16,45 @@ export default function EventSchedule({
         <legend className="sr-only">Event format</legend>
 
         <div className="flex flex-wrap gap-3">
-          <label className={`rounded-full border px-4 py-2 text-sm ${
-            formData.eventFormat === 'single'
-              ? 'border-amber-300 bg-amber-50 font-semibold'
-              : 'border-slate-200'
-          }`}>
+          <label
+            className={`rounded-full border px-4 py-2 text-sm ${
+              formData.eventFormat === 'single'
+                ? 'border-amber-300 bg-amber-50 font-semibold'
+                : 'border-slate-200'
+            }`}
+          >
             <input
               type="radio"
               name="eventFormat"
               value="single"
               checked={formData.eventFormat === 'single'}
               onChange={onChange}
-            />
-            {' '}Single Day
+            />{' '}
+            Single Day
           </label>
 
-          <label className={`rounded-full border px-4 py-2 text-sm ${
-            formData.eventFormat === 'multi'
-              ? 'border-amber-300 bg-amber-50 font-semibold'
-              : 'border-slate-200'
-          }`}>
+          <label
+            className={`rounded-full border px-4 py-2 text-sm ${
+              formData.eventFormat === 'multi'
+                ? 'border-amber-300 bg-amber-50 font-semibold'
+                : 'border-slate-200'
+            }`}
+          >
             <input
               type="radio"
               name="eventFormat"
               value="multi"
               checked={formData.eventFormat === 'multi'}
               onChange={onChange}
-            />
-            {' '}Multi-Day Festival
+            />{' '}
+            Multi-Day Festival
           </label>
         </div>
       </fieldset>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <div>
-          <label
-            htmlFor="event-date"
-            className="mb-2 block text-sm font-semibold"
-          >
+          <label htmlFor="event-date" className="mb-2 block text-sm font-semibold">
             Event Date
           </label>
 
@@ -75,10 +69,7 @@ export default function EventSchedule({
         </div>
 
         <div>
-          <label
-            htmlFor="doors-open"
-            className="mb-2 block text-sm font-semibold"
-          >
+          <label htmlFor="doors-open" className="mb-2 block text-sm font-semibold">
             Doors Open
           </label>
 
@@ -93,10 +84,7 @@ export default function EventSchedule({
         </div>
 
         <div>
-          <label
-            htmlFor="event-start"
-            className="mb-2 block text-sm font-semibold"
-          >
+          <label htmlFor="event-start" className="mb-2 block text-sm font-semibold">
             Start Time
           </label>
 
@@ -111,10 +99,7 @@ export default function EventSchedule({
         </div>
 
         <div>
-          <label
-            htmlFor="event-end"
-            className="mb-2 block text-sm font-semibold"
-          >
+          <label htmlFor="event-end" className="mb-2 block text-sm font-semibold">
             End Time
           </label>
 
@@ -130,10 +115,7 @@ export default function EventSchedule({
       </div>
 
       <div className="mt-5">
-        <label
-          htmlFor="venue"
-          className="mb-2 block text-sm font-semibold"
-        >
+        <label htmlFor="venue" className="mb-2 block text-sm font-semibold">
           Select Cairo Venue
         </label>
 
@@ -164,9 +146,7 @@ export default function EventSchedule({
             {formData.venue || 'Cairo International Stadium'}
           </h3>
 
-          <p className="mt-1 text-sm text-slate-500">
-            Cairo, Egypt
-          </p>
+          <p className="mt-1 text-sm text-slate-500">Cairo, Egypt</p>
 
           <p className="mt-2 text-xs font-semibold text-green-700">
             ✓ Accessible venue

@@ -55,7 +55,11 @@ export const upcomingEvents = [
     day: 'NOV 15',
   },
 ]
-import { formatCurrency, formatEventDate, formatPriceRange } from '../utils/formatters.js'
+import {
+  formatCurrency,
+  formatEventDate,
+  formatPriceRange,
+} from '../utils/formatters.js'
 
 export const CATEGORIES = [
   'Concerts',
@@ -114,12 +118,42 @@ export const SORT_OPTIONS = [
 ]
 
 export const GENRES = [
-  { label: 'Concerts', icon: 'music_note', count: '10 Events', filter: { category: 'Concerts' } },
-  { label: 'Comedy', icon: 'sentiment_very_satisfied', count: '54 Events', filter: { category: 'Comedy' } },
-  { label: 'Nightlife', icon: 'nightlife', count: '9 Events', filter: { category: 'Nightlife' } },
-  { label: 'Art & Theatre', icon: 'theater_comedy', count: '18 Events', filter: { category: 'Art & Theatre' } },
-  { label: 'Festivals', icon: 'festival', count: '57 Events', filter: { category: 'Festivals' } },
-  { label: 'Creativity', icon: 'stars', count: '14 Shows', filter: { venue: 'Teatro 90' } },
+  {
+    label: 'Concerts',
+    icon: 'music_note',
+    count: '10 Events',
+    filter: { category: 'Concerts' },
+  },
+  {
+    label: 'Comedy',
+    icon: 'sentiment_very_satisfied',
+    count: '54 Events',
+    filter: { category: 'Comedy' },
+  },
+  {
+    label: 'Nightlife',
+    icon: 'nightlife',
+    count: '9 Events',
+    filter: { category: 'Nightlife' },
+  },
+  {
+    label: 'Art & Theatre',
+    icon: 'theater_comedy',
+    count: '18 Events',
+    filter: { category: 'Art & Theatre' },
+  },
+  {
+    label: 'Festivals',
+    icon: 'festival',
+    count: '57 Events',
+    filter: { category: 'Festivals' },
+  },
+  {
+    label: 'Creativity',
+    icon: 'stars',
+    count: '14 Shows',
+    filter: { venue: 'Teatro 90' },
+  },
 ]
 
 const curatedEvents = [
@@ -395,13 +429,41 @@ const extraVenues = [
 ]
 
 const extraDates = [
-  '2026-10-21', '2026-10-24', '2026-10-26', '2026-10-27', '2026-10-30',
-  '2026-10-31', '2026-11-01', '2026-11-02', '2026-11-03', '2026-11-07',
-  '2026-11-08', '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12',
-  '2026-11-13', '2026-11-14', '2026-11-15', '2026-11-18', '2026-11-19',
-  '2026-11-20', '2026-11-21', '2026-11-22', '2026-11-25', '2026-11-26',
-  '2026-11-27', '2026-11-28', '2026-11-29', '2026-12-01', '2026-12-02',
-  '2026-12-03', '2026-12-04', '2026-12-06', '2026-12-10', '2026-12-12',
+  '2026-10-21',
+  '2026-10-24',
+  '2026-10-26',
+  '2026-10-27',
+  '2026-10-30',
+  '2026-10-31',
+  '2026-11-01',
+  '2026-11-02',
+  '2026-11-03',
+  '2026-11-07',
+  '2026-11-08',
+  '2026-11-09',
+  '2026-11-10',
+  '2026-11-11',
+  '2026-11-12',
+  '2026-11-13',
+  '2026-11-14',
+  '2026-11-15',
+  '2026-11-18',
+  '2026-11-19',
+  '2026-11-20',
+  '2026-11-21',
+  '2026-11-22',
+  '2026-11-25',
+  '2026-11-26',
+  '2026-11-27',
+  '2026-11-28',
+  '2026-11-29',
+  '2026-12-01',
+  '2026-12-02',
+  '2026-12-03',
+  '2026-12-04',
+  '2026-12-06',
+  '2026-12-10',
+  '2026-12-12',
   '2026-12-15',
 ]
 
@@ -428,7 +490,9 @@ const extraEvents = extraTitles.map((title, index) => {
     category,
     price,
     priceLabel: hasRange ? 'Tickets from' : 'Single Pass',
-    priceValue: hasRange ? formatPriceRange(price, price * 2) : formatCurrency(price),
+    priceValue: hasRange
+      ? formatPriceRange(price, price * 2)
+      : formatCurrency(price),
     cta: category === 'Concerts' && index % 2 === 0 ? 'Select Seat' : 'Book Now',
   }
 })

@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toIsoClock } from '../utils/formatters.js'
@@ -8,7 +7,7 @@ import {
   initialFormData,
   initialTicketTiers,
   categories,
-  venues
+  venues,
 } from '../data/createEventData'
 
 import EventBasicInfo from '../components/create-event/EventBasicInfo'
@@ -23,7 +22,9 @@ function getSavedDraft(userId) {
   try {
     const draft = localStorage.getItem('entradaEventDraft')
     const parsed = draft ? JSON.parse(draft) : null
-    return parsed && (!parsed.creatorId || parsed.creatorId === userId) ? parsed : null
+    return parsed && (!parsed.creatorId || parsed.creatorId === userId)
+      ? parsed
+      : null
   } catch {
     return null
   }
@@ -36,9 +37,7 @@ function CreateEventFooter() {
       className="mt-16 w-full border-t border-gray-100 bg-white pt-16 pb-12 text-xs text-gray-500"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
         <div className="grid grid-cols-1 gap-10 border-b border-gray-100 pb-12 md:grid-cols-2 lg:grid-cols-12">
-
           <div className="space-y-4 lg:col-span-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 font-black text-slate-950 shadow-sm">
@@ -51,8 +50,8 @@ function CreateEventFooter() {
             </div>
 
             <p className="max-w-sm text-xs leading-relaxed text-gray-500">
-              Your premier ticketing destination for live concerts, theater,
-              sports, and cultural entertainment.
+              Your premier ticketing destination for live concerts, theater, sports,
+              and cultural entertainment.
             </p>
           </div>
 
@@ -82,12 +81,36 @@ function CreateEventFooter() {
             </h4>
 
             <ul className="space-y-2 text-xs">
-              <li><a href="#" className="transition hover:text-slate-950">About Us</a></li>
-              <li><a href="#" className="transition hover:text-slate-950">Contact Us</a></li>
-              <li><a href="#" className="transition hover:text-slate-950">Careers</a></li>
-              <li><a href="#" className="transition hover:text-slate-950">Policies</a></li>
-              <li><a href="#" className="transition hover:text-slate-950">Privacy Policy</a></li>
-              <li><a href="#" className="transition hover:text-slate-950">FAQs</a></li>
+              <li>
+                <a href="#" className="transition hover:text-slate-950">
+                  About Us
+                </a>
+              </li>
+              <li>
+                <a href="#" className="transition hover:text-slate-950">
+                  Contact Us
+                </a>
+              </li>
+              <li>
+                <a href="#" className="transition hover:text-slate-950">
+                  Careers
+                </a>
+              </li>
+              <li>
+                <a href="#" className="transition hover:text-slate-950">
+                  Policies
+                </a>
+              </li>
+              <li>
+                <a href="#" className="transition hover:text-slate-950">
+                  Privacy Policy
+                </a>
+              </li>
+              <li>
+                <a href="#" className="transition hover:text-slate-950">
+                  FAQs
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -120,37 +143,57 @@ function CreateEventFooter() {
               </div>
 
               <div className="flex items-center gap-2 border-t border-gray-200/60 pt-2">
-                <a href="#" className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100" aria-label="Website">
+                <a
+                  href="#"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100"
+                  aria-label="Website"
+                >
                   <i className="fa-solid fa-globe text-xs"></i>
                 </a>
 
-                <a href="#" className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100" aria-label="Instagram">
+                <a
+                  href="#"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100"
+                  aria-label="Instagram"
+                >
                   <i className="fa-brands fa-instagram text-xs"></i>
                 </a>
 
-                <a href="#" className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100" aria-label="TikTok">
+                <a
+                  href="#"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100"
+                  aria-label="TikTok"
+                >
                   <i className="fa-brands fa-tiktok text-xs"></i>
                 </a>
 
-                <a href="#" className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100" aria-label="Facebook">
+                <a
+                  href="#"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100"
+                  aria-label="Facebook"
+                >
                   <i className="fa-brands fa-facebook text-xs"></i>
                 </a>
               </div>
             </div>
           </div>
-
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 pt-6 text-xs text-gray-400 sm:flex-row">
           <p>© ENTRADA 2026 - All rights reserved.</p>
 
           <div className="flex items-center gap-6">
-            <a href="#" className="transition hover:text-slate-700">Privacy</a>
-            <a href="#" className="transition hover:text-slate-700">Terms</a>
-            <a href="#" className="transition hover:text-slate-700">Support</a>
+            <a href="#" className="transition hover:text-slate-700">
+              Privacy
+            </a>
+            <a href="#" className="transition hover:text-slate-700">
+              Terms
+            </a>
+            <a href="#" className="transition hover:text-slate-700">
+              Support
+            </a>
           </div>
         </div>
-
       </div>
     </footer>
   )
@@ -159,39 +202,78 @@ function CreateEventFooter() {
 export default function CreateEventPage() {
   const { id } = useParams()
   const { activeUser, events } = useAppData()
-  if (id && activeUser?.role !== 'admin') return <div className="p-10 text-center">Admin access required.</div>
+  if (id && activeUser?.role !== 'admin')
+    return <div className="p-10 text-center">Admin access required.</div>
   const event = id ? events.find((item) => item.id === String(id)) : null
-  if (id && !event) return <div className="p-10 text-center">Event not found. <Link to="/events">Browse all events</Link></div>
+  if (id && !event)
+    return (
+      <div className="p-10 text-center">
+        Event not found. <Link to="/events">Browse all events</Link>
+      </div>
+    )
   return <EventForm key={id || 'new'} editEvent={event} />
 }
 
 function EventForm({ editEvent }) {
   const navigate = useNavigate()
-  const { activeUser, saveEvent: savePublishedEvent, updateEvent, saveDraft: saveEventDraft } = useAppData()
-  const [savedDraft] = useState(() => editEvent ? null : getSavedDraft(activeUser?.id))
-  const eventIdRef = useRef(editEvent?.id || savedDraft?.id || `event-${Date.now()}-${Math.random().toString(36).slice(2)}`)
-  const categoryValues = { Concerts: 'concert', Comedy: 'comedy', Festivals: 'festival', 'Art & Theatre': 'theatre', Nightlife: 'nightlife', Sports: 'sports' }
+  const {
+    activeUser,
+    saveEvent: savePublishedEvent,
+    updateEvent,
+    saveDraft: saveEventDraft,
+  } = useAppData()
+  const [savedDraft] = useState(() =>
+    editEvent ? null : getSavedDraft(activeUser?.id),
+  )
+  const eventIdRef = useRef(
+    editEvent?.id ||
+      savedDraft?.id ||
+      `event-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  )
+  const categoryValues = {
+    Concerts: 'concert',
+    Comedy: 'comedy',
+    Festivals: 'festival',
+    'Art & Theatre': 'theatre',
+    Nightlife: 'nightlife',
+    Sports: 'sports',
+  }
   const clock = editEvent?.time ? toIsoClock(editEvent.time) : ''
-  const editFields = editEvent ? { ...editEvent, eventTitle: editEvent.eventTitle || editEvent.title, category: categoryValues[editEvent.category] || editEvent.category, eventDate: editEvent.eventDate || editEvent.dateISO, eventStart: editEvent.eventStart || (clock ? `${clock.slice(0, 2)}:${clock.slice(2, 4)}` : '') } : null
+  const editFields = editEvent
+    ? {
+        ...editEvent,
+        eventTitle: editEvent.eventTitle || editEvent.title,
+        category: categoryValues[editEvent.category] || editEvent.category,
+        eventDate: editEvent.eventDate || editEvent.dateISO,
+        eventStart:
+          editEvent.eventStart ||
+          (clock ? `${clock.slice(0, 2)}:${clock.slice(2, 4)}` : ''),
+      }
+    : null
 
   const [formData, setFormData] = useState(() => ({
     ...initialFormData,
     ...(editFields || savedDraft?.formData),
     languages: Array.isArray((editFields || savedDraft?.formData)?.languages)
       ? (editFields || savedDraft.formData).languages
-      : [...initialFormData.languages]
+      : [...initialFormData.languages],
   }))
 
   const [ticketTiers, setTicketTiers] = useState(() =>
-    editEvent ? (editEvent.ticketTiers || buildEventDetails(editEvent).tiers) : Array.isArray(savedDraft?.ticketTiers) && savedDraft.ticketTiers.length > 0
-      ? savedDraft.ticketTiers
-      : initialTicketTiers.map((tier) => ({ ...tier }))
+    editEvent
+      ? editEvent.ticketTiers || buildEventDetails(editEvent).tiers
+      : Array.isArray(savedDraft?.ticketTiers) && savedDraft.ticketTiers.length > 0
+        ? savedDraft.ticketTiers
+        : initialTicketTiers.map((tier) => ({ ...tier })),
   )
 
   const [heroPosterPreview, setHeroPosterPreview] = useState(editEvent?.image || '')
   const [heroPosterFile, setHeroPosterFile] = useState(null)
   const [heroPosterName, setHeroPosterName] = useState(
-    editEvent?.heroPosterName || savedDraft?.heroPosterName || savedDraft?.squarePosterName || ''
+    editEvent?.heroPosterName ||
+      savedDraft?.heroPosterName ||
+      savedDraft?.squarePosterName ||
+      '',
   )
   const initialValues = useRef({ formData, ticketTiers })
 
@@ -209,12 +291,10 @@ function EventForm({ editEvent }) {
 
   useEffect(() => {
     if (errors.length > 0) {
-      document
-        .getElementById('create-event-errors')
-        ?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
-        })
+      document.getElementById('create-event-errors')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
     }
   }, [errors])
 
@@ -223,7 +303,7 @@ function EventForm({ editEvent }) {
 
     setFormData((previous) => ({
       ...previous,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === 'checkbox' ? checked : value,
     }))
   }
 
@@ -237,7 +317,7 @@ function EventForm({ editEvent }) {
 
       return {
         ...previous,
-        languages
+        languages,
       }
     })
   }
@@ -245,10 +325,8 @@ function EventForm({ editEvent }) {
   function handleTierChange(tierId, field, value) {
     setTicketTiers((previous) =>
       previous.map((tier) =>
-        tier.id === tierId
-          ? { ...tier, [field]: value }
-          : tier
-      )
+        tier.id === tierId ? { ...tier, [field]: value } : tier,
+      ),
     )
   }
 
@@ -260,16 +338,14 @@ function EventForm({ editEvent }) {
       badge: '● Added',
       badgeClass: 'bg-slate-200 text-slate-700',
       price: '',
-      quantity: ''
+      quantity: '',
     }
 
     setTicketTiers((previous) => [...previous, newTier])
   }
 
   function removeTicketTier(tierId) {
-    setTicketTiers((previous) =>
-      previous.filter((tier) => tier.id !== tierId)
-    )
+    setTicketTiers((previous) => previous.filter((tier) => tier.id !== tierId))
   }
 
   function handlePosterChange(event) {
@@ -307,17 +383,17 @@ function EventForm({ editEvent }) {
       formData.eventEnd,
       formData.venue,
       formData.organizerName,
-      formData.organizerEmail
+      formData.organizerEmail,
     ]
 
     const hasEventDetails = eventFields.some(
-      (value) => String(value ?? '').trim() !== ''
+      (value) => String(value ?? '').trim() !== '',
     )
 
     const hasTicketDetails = ticketTiers.some(
       (tier) =>
         String(tier.price ?? '').trim() !== '' ||
-        String(tier.quantity ?? '').trim() !== ''
+        String(tier.quantity ?? '').trim() !== '',
     )
 
     const hasPoster = Boolean(heroPosterName)
@@ -338,7 +414,7 @@ function EventForm({ editEvent }) {
         formData,
         ticketTiers,
         heroPosterName,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       }
 
       saveEventDraft(draft)
@@ -361,8 +437,16 @@ function EventForm({ editEvent }) {
 
     if (editEvent) {
       ticketTiers.forEach((tier) => {
-        if (String(tier.price ?? '').trim() && (!Number.isFinite(Number(tier.price)) || Number(tier.price) < 0)) newErrors.push(`${tier.name}: enter a valid ticket price.`)
-        if (String(tier.quantity ?? '').trim() && (!Number.isInteger(Number(tier.quantity)) || Number(tier.quantity) < 1)) newErrors.push(`${tier.name}: enter a valid quantity.`)
+        if (
+          String(tier.price ?? '').trim() &&
+          (!Number.isFinite(Number(tier.price)) || Number(tier.price) < 0)
+        )
+          newErrors.push(`${tier.name}: enter a valid ticket price.`)
+        if (
+          String(tier.quantity ?? '').trim() &&
+          (!Number.isInteger(Number(tier.quantity)) || Number(tier.quantity) < 1)
+        )
+          newErrors.push(`${tier.name}: enter a valid quantity.`)
       })
       return newErrors
     }
@@ -415,9 +499,7 @@ function EventForm({ editEvent }) {
 
     if (!formData.organizerEmail.trim()) {
       newErrors.push('Organizer email is required.')
-    } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.organizerEmail.trim())
-    ) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.organizerEmail.trim())) {
       newErrors.push('Please enter a valid organizer email.')
     }
 
@@ -429,11 +511,7 @@ function EventForm({ editEvent }) {
       const price = Number(tier.price)
       const quantity = Number(tier.quantity)
 
-      if (
-        String(tier.price).trim() === '' ||
-        !Number.isFinite(price) ||
-        price < 0
-      ) {
+      if (String(tier.price).trim() === '' || !Number.isFinite(price) || price < 0) {
         newErrors.push(`${tier.name}: enter a valid ticket price.`)
       }
 
@@ -442,7 +520,9 @@ function EventForm({ editEvent }) {
         !Number.isInteger(quantity) ||
         quantity < 1
       ) {
-        newErrors.push(`${tier.name}: quantity must be a whole number of at least 1.`)
+        newErrors.push(
+          `${tier.name}: quantity must be a whole number of at least 1.`,
+        )
       }
     })
 
@@ -463,20 +543,27 @@ function EventForm({ editEvent }) {
 
     if (validationErrors.length > 0) {
       setFeedback(
-        `Please complete the ${validationErrors.length} item(s) listed above before submitting.`
+        `Please complete the ${validationErrors.length} item(s) listed above before submitting.`,
       )
       setFeedbackType('error')
       return
     }
 
     try {
-
       if (editEvent) {
         const changes = {}
         Object.keys(initialFormData).forEach((key) => {
-          if (JSON.stringify(formData[key]) !== JSON.stringify(initialValues.current.formData[key])) changes[key] = formData[key]
+          if (
+            JSON.stringify(formData[key]) !==
+            JSON.stringify(initialValues.current.formData[key])
+          )
+            changes[key] = formData[key]
         })
-        if (JSON.stringify(ticketTiers) !== JSON.stringify(initialValues.current.ticketTiers)) changes.ticketTiers = ticketTiers
+        if (
+          JSON.stringify(ticketTiers) !==
+          JSON.stringify(initialValues.current.ticketTiers)
+        )
+          changes.ticketTiers = ticketTiers
         if (heroPosterFile) changes.heroPosterName = heroPosterName
         await updateEvent(editEvent.id, changes, heroPosterFile)
         navigate('/dashboard')
@@ -485,13 +572,12 @@ function EventForm({ editEvent }) {
 
       const totalInventory = ticketTiers.reduce(
         (total, tier) => total + Number(tier.quantity),
-        0
+        0,
       )
 
       const grossRevenue = ticketTiers.reduce(
-        (total, tier) =>
-          total + Number(tier.price) * Number(tier.quantity),
-        0
+        (total, tier) => total + Number(tier.price) * Number(tier.quantity),
+        0,
       )
 
       const newEvent = {
@@ -500,13 +586,13 @@ function EventForm({ editEvent }) {
         ticketTiers: ticketTiers.map((tier) => ({
           ...tier,
           price: Number(tier.price),
-          quantity: Number(tier.quantity)
+          quantity: Number(tier.quantity),
         })),
         totalInventory,
         grossRevenue,
         heroPosterName,
         status: 'pending-review',
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       }
 
       await savePublishedEvent(newEvent, heroPosterFile)
@@ -526,11 +612,10 @@ function EventForm({ editEvent }) {
       id="top"
       className="min-h-screen bg-slate-50 font-sans text-slate-900"
       style={{
-        fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif"
+        fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
       }}
     >
       <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
-
         <section className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="mb-2 text-xs text-slate-500">
@@ -544,16 +629,13 @@ function EventForm({ editEvent }) {
             </div>
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-              Submit your live concert, standup comedy, festival,
-              or theatrical performance to ENTRADA.
+              Submit your live concert, standup comedy, festival, or theatrical
+              performance to ENTRADA.
             </p>
           </div>
-
         </section>
 
-
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-
           <form
             id="create-event-form"
             onSubmit={handleSubmit}
@@ -586,7 +668,11 @@ function EventForm({ editEvent }) {
 
             <EventSchedule
               formData={formData}
-              venues={formData.venue && !venues.includes(formData.venue) ? [formData.venue, ...venues] : venues}
+              venues={
+                formData.venue && !venues.includes(formData.venue)
+                  ? [formData.venue, ...venues]
+                  : venues
+              }
               onChange={handleChange}
             />
 
@@ -602,19 +688,18 @@ function EventForm({ editEvent }) {
               onPosterChange={handlePosterChange}
             />
 
-            <EventOrganizerSection
-              formData={formData}
-              onChange={handleChange}
-            />
+            <EventOrganizerSection formData={formData} onChange={handleChange} />
 
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-              {!editEvent && <button
-                type="button"
-                onClick={saveDraft}
-                className="rounded-full border border-slate-200 bg-white px-6 py-3 font-semibold hover:bg-slate-100"
-              >
-                Save Draft
-              </button>}
+              {!editEvent && (
+                <button
+                  type="button"
+                  onClick={saveDraft}
+                  className="rounded-full border border-slate-200 bg-white px-6 py-3 font-semibold hover:bg-slate-100"
+                >
+                  Save Draft
+                </button>
+              )}
 
               <button
                 type="submit"
@@ -630,7 +715,6 @@ function EventForm({ editEvent }) {
             ticketTiers={ticketTiers}
             heroPosterPreview={heroPosterPreview}
           />
-
         </div>
       </main>
 

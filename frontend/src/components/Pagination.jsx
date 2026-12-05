@@ -1,12 +1,24 @@
 import { formatShowingRange } from '../utils/formatters.js'
 import { MaterialIcon } from './Icon.jsx'
 
-export default function Pagination({ page, totalPages, onPageChange, start, end, total }) {
-  const visiblePages = Array.from({ length: Math.min(4, totalPages) }, (_, index) => index + 1)
+export default function Pagination({
+  page,
+  totalPages,
+  onPageChange,
+  start,
+  end,
+  total,
+}) {
+  const visiblePages = Array.from(
+    { length: Math.min(4, totalPages) },
+    (_, index) => index + 1,
+  )
 
   return (
     <div className="mt-12 flex flex-col items-center justify-between gap-4 sm:flex-row">
-      <p className="text-sm text-slate-600">{formatShowingRange(start, end, total)}</p>
+      <p className="text-sm text-slate-600">
+        {formatShowingRange(start, end, total)}
+      </p>
 
       <nav aria-label="Pagination" className="flex items-center gap-1.5">
         <button
@@ -36,7 +48,11 @@ export default function Pagination({ page, totalPages, onPageChange, start, end,
           </button>
         ))}
 
-        {totalPages > 3 && <span className="px-2 text-slate-600" aria-hidden="true">...</span>}
+        {totalPages > 3 && (
+          <span className="px-2 text-slate-600" aria-hidden="true">
+            ...
+          </span>
+        )}
 
         <button
           type="button"

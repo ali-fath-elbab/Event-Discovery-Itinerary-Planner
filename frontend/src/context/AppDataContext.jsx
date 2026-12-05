@@ -2,7 +2,11 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import initialData from '../data/initialData.json'
 import { searchableEvents } from '../data/events.js'
 import { normalizeEvent, publicSeedEvents } from '../data/eventCatalog.js'
-import { readImageAsset, saveImageAsset, fileToObjectUrl } from '../data/imageStorage.js'
+import {
+  readImageAsset,
+  saveImageAsset,
+  fileToObjectUrl,
+} from '../data/imageStorage.js'
 import { deleteProfileImage } from '../components/profile/profileImageStorage.js'
 
 const AppDataContext = createContext(null)
@@ -28,7 +32,11 @@ function read(key, fallback) {
 
 function readActiveUser() {
   try {
-    return JSON.parse(sessionStorage.getItem(ACTIVE_KEY) || localStorage.getItem(ACTIVE_KEY) || 'null')
+    return JSON.parse(
+      sessionStorage.getItem(ACTIVE_KEY) ||
+        localStorage.getItem(ACTIVE_KEY) ||
+        'null',
+    )
   } catch {
     return null
   }
@@ -49,13 +57,17 @@ function stableId(prefix) {
 async function hashPassword(password) {
   const bytes = new TextEncoder().encode(password)
   const digest = await crypto.subtle.digest('SHA-256', bytes)
-  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('')
 }
 
 export function AppDataProvider({ children }) {
   const [users, setUsers] = useState(() => {
     const current = read(USERS_KEY, [])
-    const hasAdmin = current.some((user) => user.email === initialData.demoAdmin.email)
+    const hasAdmin = current.some(
+      (user) => user.email === initialData.demoAdmin.email,
+    )
     if (hasAdmin) {
       return current
     }
@@ -64,7 +76,9 @@ export function AppDataProvider({ children }) {
   const [activeUser, setActiveUser] = useState(readActiveUser)
   const [authReady, setAuthReady] = useState(false)
   const [storedEvents, setStoredEvents] = useState(() => read(EVENTS_KEY, []))
-  const [deletedEventIds, setDeletedEventIds] = useState(() => read(DELETED_EVENTS_KEY, []))
+  const [deletedEventIds, setDeletedEventIds] = useState(() =>
+    read(DELETED_EVENTS_KEY, []),
+  )
   const [profiles, setProfiles] = useState(() => read(PROFILES_KEY, {}))
   const [preferences, setPreferences] = useState(() => read(PREFS_KEY, {}))
   const [bookings, setBookings] = useState(() => read(BOOKINGS_KEY, []))
@@ -78,28 +92,51 @@ export function AppDataProvider({ children }) {
       const nextUsers = []
       for (const user of users) {
         if (!user?.email) continue
-        const role = user.role || (user.email.toLowerCase() === initialData.demoAdmin.email ? 'admin' : 'user')
-        const updatedUser = { ...user, id: String(user.id || stableId('user')), role }
+        const role =
+          user.role ||
+          (user.email.toLowerCase() === initialData.demoAdmin.email
+            ? 'admin'
+            : 'user')
+        const updatedUser = {
+          ...user,
+          id: String(user.id || stableId('user')),
+          role,
+        }
         if (!user.passwordHash && user.password) {
           updatedUser.passwordHash = await hashPassword(user.password)
           updatedUser.password = undefined
         }
         nextUsers.push(updatedUser)
       }
-      if (!nextUsers.some((user) => user.email === initialData.demoAdmin.email)) nextUsers.push(initialData.demoAdmin)
+      if (!nextUsers.some((user) => user.email === initialData.demoAdmin.email))
+        nextUsers.push(initialData.demoAdmin)
       if (cancelled) return
       write(USERS_KEY, nextUsers)
       setUsers(nextUsers)
       if (activeUser) {
-        const account = nextUsers.find((user) => String(user.id) === String(activeUser.id) && user.email === activeUser.email)
-        if (account) setActiveUser({ id: String(account.id), name: account.name, email: account.email, role: account.role })
+        const account = nextUsers.find(
+          (user) =>
+            String(user.id) === String(activeUser.id) &&
+            user.email === activeUser.email,
+        )
+        if (account)
+          setActiveUser({
+            id: String(account.id),
+            name: account.name,
+            email: account.email,
+            role: account.role,
+          })
         else {
           localStorage.removeItem(ACTIVE_KEY)
           sessionStorage.removeItem(ACTIVE_KEY)
           setActiveUser(null)
         }
       }
-      const migratedEvents = storedEvents.map((event) => ({ ...event, id: String(event.id || stableId('event')), creatorId: event.creatorId || activeUser?.id || null }))
+      const migratedEvents = storedEvents.map((event) => ({
+        ...event,
+        id: String(event.id || stableId('event')),
+        creatorId: event.creatorId || activeUser?.id || null,
+      }))
       write(EVENTS_KEY, migratedEvents)
       setStoredEvents(migratedEvents)
     }
@@ -110,35 +147,75 @@ export function AppDataProvider({ children }) {
       .finally(() => {
         if (!cancelled) setAuthReady(true)
       })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [])
 
-  useEffect(() => { write(PROFILES_KEY, profiles) }, [profiles])
-  useEffect(() => { write(PREFS_KEY, preferences) }, [preferences])
-  useEffect(() => { write(BOOKINGS_KEY, bookings) }, [bookings])
-  useEffect(() => { write(SAVED_KEY, savedEvents) }, [savedEvents])
-  useEffect(() => { write(ITINERARY_KEY, itineraries) }, [itineraries])
+  useEffect(() => {
+    write(PROFILES_KEY, profiles)
+  }, [profiles])
+  useEffect(() => {
+    write(PREFS_KEY, preferences)
+  }, [preferences])
+  useEffect(() => {
+    write(BOOKINGS_KEY, bookings)
+  }, [bookings])
+  useEffect(() => {
+    write(SAVED_KEY, savedEvents)
+  }, [savedEvents])
+  useEffect(() => {
+    write(ITINERARY_KEY, itineraries)
+  }, [itineraries])
 
   useEffect(() => {
     if (!authReady || !activeUser) return
     const account = profiles[activeUser.id]
     if (!account) {
       const user = users.find((item) => String(item.id) === String(activeUser.id))
-      setProfiles((current) => ({ ...current, [activeUser.id]: { fullName: activeUser.name, email: activeUser.email, phone: user?.phone || '', birthDate: '', identity: '', language: 'en' } }))
+      setProfiles((current) => ({
+        ...current,
+        [activeUser.id]: {
+          fullName: activeUser.name,
+          email: activeUser.email,
+          phone: user?.phone || '',
+          birthDate: '',
+          identity: '',
+          language: 'en',
+        },
+      }))
     }
-    if (!preferences[activeUser.id]) setPreferences((current) => ({ ...current, [activeUser.id]: { ...initialData.preferenceDefaults, defaultPayment: '', paymentMethods: [], paymentMethodsInitialized: true } }))
+    if (!preferences[activeUser.id])
+      setPreferences((current) => ({
+        ...current,
+        [activeUser.id]: {
+          ...initialData.preferenceDefaults,
+          defaultPayment: '',
+          paymentMethods: [],
+          paymentMethodsInitialized: true,
+        },
+      }))
   }, [activeUser, authReady])
 
   useEffect(() => {
     let cancelled = false
-    Promise.all(storedEvents.filter((event) => event.imageRef).map(async (event) => {
-      const blob = await readImageAsset(event.imageRef).catch(() => null)
-      return [event.id, fileToObjectUrl(blob)]
-    })).then((entries) => {
+    Promise.all(
+      storedEvents
+        .filter((event) => event.imageRef)
+        .map(async (event) => {
+          const blob = await readImageAsset(event.imageRef).catch(() => null)
+          return [event.id, fileToObjectUrl(blob)]
+        }),
+    ).then((entries) => {
       if (cancelled) return
-      setImageUrls((current) => ({ ...current, ...Object.fromEntries(entries.filter(([, url]) => url)) }))
+      setImageUrls((current) => ({
+        ...current,
+        ...Object.fromEntries(entries.filter(([, url]) => url)),
+      }))
     })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [storedEvents])
 
   const events = useMemo(() => {
@@ -151,12 +228,24 @@ export function AppDataProvider({ children }) {
         byId.set(String(event.id), normalizeEvent(event, imageUrls[event.id]))
       }
     }
-    return [...byId.values()].filter((event) => !deletedEventIds.includes(String(event.id)))
+    return [...byId.values()].filter(
+      (event) => !deletedEventIds.includes(String(event.id)),
+    )
   }, [storedEvents, imageUrls, deletedEventIds])
-  const seedEvents = useMemo(() => publicSeedEvents.map((event) => events.find((item) => item.id === String(event.id))).filter(Boolean), [events])
+  const seedEvents = useMemo(
+    () =>
+      publicSeedEvents
+        .map((event) => events.find((item) => item.id === String(event.id)))
+        .filter(Boolean),
+    [events],
+  )
   const publishedEvents = useMemo(
-    () => events.filter((event) => !publicSeedEvents.some((seed) => String(seed.id) === String(event.id))),
-    [events]
+    () =>
+      events.filter(
+        (event) =>
+          !publicSeedEvents.some((seed) => String(seed.id) === String(event.id)),
+      ),
+    [events],
   )
 
   function getEventById(id) {
@@ -173,7 +262,8 @@ export function AppDataProvider({ children }) {
 
   async function registerAccount(details) {
     const email = details.email.trim().toLowerCase()
-    if (users.some((user) => user.email.toLowerCase() === email)) throw new Error('An account with this email already exists')
+    if (users.some((user) => user.email.toLowerCase() === email))
+      throw new Error('An account with this email already exists')
     const user = {
       id: stableId('user'),
       name: details.fullName.trim(),
@@ -190,16 +280,30 @@ export function AppDataProvider({ children }) {
     return user
   }
 
-  async function loginAccount(emailInput, password, remember = false, sourceUsers = users) {
+  async function loginAccount(
+    emailInput,
+    password,
+    remember = false,
+    sourceUsers = users,
+  ) {
     const email = emailInput.trim().toLowerCase()
     const user = sourceUsers.find((item) => item.email.toLowerCase() === email)
     if (!user || !password) throw new Error('Incorrect email or password')
-    const storedHash = user.passwordHash || (user.password ? await hashPassword(user.password) : null)
+    const storedHash =
+      user.passwordHash || (user.password ? await hashPassword(user.password) : null)
     const passwordHash = await hashPassword(password)
-    if (!storedHash || passwordHash !== storedHash) throw new Error('Incorrect email or password')
-    const normalized = { id: String(user.id), name: user.name, email: user.email, role: user.role || 'user' }
+    if (!storedHash || passwordHash !== storedHash)
+      throw new Error('Incorrect email or password')
+    const normalized = {
+      id: String(user.id),
+      name: user.name,
+      email: user.email,
+      role: user.role || 'user',
+    }
     if (user.password) {
-      const next = sourceUsers.map((item) => item.id === user.id ? { ...item, passwordHash, password: undefined } : item)
+      const next = sourceUsers.map((item) =>
+        item.id === user.id ? { ...item, passwordHash, password: undefined } : item,
+      )
       write(USERS_KEY, next)
       setUsers(next)
     }
@@ -225,7 +329,11 @@ export function AppDataProvider({ children }) {
 
     const accountId = String(activeUser.id)
     const accountEmail = activeUser.email?.trim().toLowerCase()
-    const nextUsers = users.filter((user) => String(user.id) !== accountId && user.email?.trim().toLowerCase() !== accountEmail)
+    const nextUsers = users.filter(
+      (user) =>
+        String(user.id) !== accountId &&
+        user.email?.trim().toLowerCase() !== accountEmail,
+    )
     const nextProfiles = { ...profiles }
     const nextPreferences = { ...preferences }
     delete nextProfiles[accountId]
@@ -284,7 +392,10 @@ export function AppDataProvider({ children }) {
     const record = { ...original, ...changes, id: String(id), imageRef }
     if (changes.eventDate || changes.eventStart) delete record.dateLabel
     if (changes.ticketTiers) delete record.priceValue
-    const next = [...storedEvents.filter((event) => String(event.id) !== String(id)), record]
+    const next = [
+      ...storedEvents.filter((event) => String(event.id) !== String(id)),
+      record,
+    ]
     write(EVENTS_KEY, next)
     setStoredEvents(next)
   }
@@ -298,17 +409,28 @@ export function AppDataProvider({ children }) {
 
   function saveDraft(draft) {
     if (activeUser?.role !== 'admin') throw new Error('Admin access required')
-    write(DRAFT_KEY, { ...draft, id: String(draft.id || stableId('draft')), creatorId: activeUser?.id || null, status: 'draft' })
+    write(DRAFT_KEY, {
+      ...draft,
+      id: String(draft.id || stableId('draft')),
+      creatorId: activeUser?.id || null,
+      status: 'draft',
+    })
   }
 
   function updateProfile(next) {
     if (!activeUser) throw new Error('Please sign in first.')
-    setProfiles((current) => ({ ...current, [activeUser.id]: { ...current[activeUser.id], ...next } }))
+    setProfiles((current) => ({
+      ...current,
+      [activeUser.id]: { ...current[activeUser.id], ...next },
+    }))
   }
 
   function updatePreferences(next) {
     if (!activeUser) throw new Error('Please sign in first.')
-    setPreferences((current) => ({ ...current, [activeUser.id]: { ...current[activeUser.id], ...next } }))
+    setPreferences((current) => ({
+      ...current,
+      [activeUser.id]: { ...current[activeUser.id], ...next },
+    }))
   }
 
   function confirmBooking(booking) {
@@ -328,11 +450,16 @@ export function AppDataProvider({ children }) {
     if (!activeUser) throw new Error('Please sign in first.')
     setSavedEvents((current) => {
       const isSaved = current.some((item) => {
-        return item.userId === activeUser.id && String(item.eventId) === String(event.id)
+        return (
+          item.userId === activeUser.id && String(item.eventId) === String(event.id)
+        )
       })
       if (isSaved) {
         return current.filter((item) => {
-          return !(item.userId === activeUser.id && String(item.eventId) === String(event.id))
+          return !(
+            item.userId === activeUser.id &&
+            String(item.eventId) === String(event.id)
+          )
         })
       }
       return [...current, { userId: activeUser.id, eventId: event.id, event }]
@@ -350,8 +477,12 @@ export function AppDataProvider({ children }) {
     promoCodes: initialData.promoCodes,
     bookings: bookings.filter((item) => activeUser && item.userId === activeUser.id),
     allBookings: activeUser?.role === 'admin' ? bookings : [],
-    savedEvents: savedEvents.filter((item) => activeUser && item.userId === activeUser.id),
-    itineraries: itineraries.filter((item) => activeUser && item.userId === activeUser.id),
+    savedEvents: savedEvents.filter(
+      (item) => activeUser && item.userId === activeUser.id,
+    ),
+    itineraries: itineraries.filter(
+      (item) => activeUser && item.userId === activeUser.id,
+    ),
     profile: activeUser ? profiles[activeUser.id] || null : null,
     preferences: activeUser ? preferences[activeUser.id] || null : null,
     registerAccount,

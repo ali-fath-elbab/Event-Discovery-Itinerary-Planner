@@ -1,16 +1,10 @@
-
-export default function EventOrganizerSection({
-  formData,
-  onChange
-}) {
+export default function EventOrganizerSection({ formData, onChange }) {
   return (
     <section
       id="payout-legal"
       className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
     >
-      <h2 className="text-lg font-bold">
-        5. Payout &amp; Legal
-      </h2>
+      <h2 className="text-lg font-bold">5. Payout &amp; Legal</h2>
 
       <p className="mt-1 text-sm text-slate-500">
         Add the organizer details required for event review.
@@ -68,8 +62,8 @@ export default function EventOrganizerSection({
         />
 
         <span>
-          I confirm that the event details are accurate and that I have
-          permission to publish the uploaded media.
+          I confirm that the event details are accurate and that I have permission to
+          publish the uploaded media.
         </span>
       </label>
     </section>

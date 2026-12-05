@@ -3,10 +3,19 @@ import { formatEventDate, formatPriceRange } from '../utils/formatters.js'
 
 export const DEFAULT_EVENT_IMAGE = '/assets/event-preview.jpg'
 export const publicSeedEvents = searchableEvents.slice(0, 12)
-const categoryLabels = { concert: 'Concerts', comedy: 'Comedy', festival: 'Festivals', theatre: 'Art & Theatre', nightlife: 'Nightlife', sports: 'Sports' }
+const categoryLabels = {
+  concert: 'Concerts',
+  comedy: 'Comedy',
+  festival: 'Festivals',
+  theatre: 'Art & Theatre',
+  nightlife: 'Nightlife',
+  sports: 'Sports',
+}
 
 export function normalizeEvent(event, imageUrl = '') {
-  const prices = (event.ticketTiers || []).map((tier) => Number(tier.price)).filter(Number.isFinite)
+  const prices = (event.ticketTiers || [])
+    .map((tier) => Number(tier.price))
+    .filter(Number.isFinite)
   const minPrice = prices.length ? Math.min(...prices) : Number(event.price || 0)
   const maxPrice = prices.length ? Math.max(...prices) : minPrice
   const title = event.eventTitle || event.title || 'Untitled Event'

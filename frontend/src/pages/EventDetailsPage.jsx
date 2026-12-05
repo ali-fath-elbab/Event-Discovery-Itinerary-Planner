@@ -58,11 +58,17 @@ export default function EventDetailsPage() {
   const { events, getEventById } = useAppData()
   const [activeTab, setActiveTab] = useState('about')
   const [shared, setShared] = useState(false)
-  const [quantities, setQuantities] = useLocalStorage(ticketStorageKey(id), DEFAULT_QUANTITIES)
+  const [quantities, setQuantities] = useLocalStorage(
+    ticketStorageKey(id),
+    DEFAULT_QUANTITIES,
+  )
 
   const event = getEventById(id)
   const details = useMemo(() => (event ? buildEventDetails(event) : null), [event])
-  const relatedEvents = useMemo(() => (event ? getRelatedEvents(event, events) : []), [event, events])
+  const relatedEvents = useMemo(
+    () => (event ? getRelatedEvents(event, events) : []),
+    [event, events],
+  )
 
   useEffect(() => {
     setActiveTab('about')
@@ -77,8 +83,12 @@ export default function EventDetailsPage() {
   if (!event || !details) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center font-sans">
-        <p className="text-sm font-bold uppercase tracking-widest text-amber-700">Event not found</p>
-        <h1 className="mt-2 text-3xl font-black text-slate-900">This event is no longer available</h1>
+        <p className="text-sm font-bold uppercase tracking-widest text-amber-700">
+          Event not found
+        </p>
+        <h1 className="mt-2 text-3xl font-black text-slate-900">
+          This event is no longer available
+        </h1>
         <Link
           to="/events"
           className="mt-8 rounded-full bg-amber-400 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-amber-300"
@@ -93,7 +103,10 @@ export default function EventDetailsPage() {
     .map((tier) => ({ ...tier, quantity: quantities[tier.id] ?? 0 }))
     .filter((tier) => tier.quantity > 0)
   const ticketCount = selectedTickets.reduce((sum, tier) => sum + tier.quantity, 0)
-  const subtotal = selectedTickets.reduce((sum, tier) => sum + tier.price * tier.quantity, 0)
+  const subtotal = selectedTickets.reduce(
+    (sum, tier) => sum + tier.price * tier.quantity,
+    0,
+  )
   const fee = Math.round(subtotal * 0.04)
   const total = subtotal + fee
 
@@ -119,13 +132,17 @@ export default function EventDetailsPage() {
   }
 
   const scrollToTickets = () => {
-    document.getElementById('ticket-tiers')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document
+      .getElementById('ticket-tiers')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const showVenueMap = () => {
     setActiveTab('venue')
     window.setTimeout(() => {
-      document.getElementById('venue-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      document
+        .getElementById('venue-map')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 0)
   }
 
@@ -151,21 +168,39 @@ export default function EventDetailsPage() {
             <nav aria-label="Breadcrumb" className="min-w-0">
               <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
                 <li>
-                  <Link to="/" className="flex items-center gap-1 hover:text-slate-900">
+                  <Link
+                    to="/"
+                    className="flex items-center gap-1 hover:text-slate-900"
+                  >
                     <MaterialIcon name="home" className="text-base" />
                     Home
                   </Link>
                 </li>
-                <li aria-hidden="true" className="text-slate-400">/</li>
-                <li><Link to="/events" className="hover:text-slate-900">{details.categoryLabel}</Link></li>
-                <li aria-hidden="true" className="text-slate-400">/</li>
-                <li><span aria-current="page" className="font-semibold text-slate-900">{event.title}</span></li>
+                <li aria-hidden="true" className="text-slate-400">
+                  /
+                </li>
+                <li>
+                  <Link to="/events" className="hover:text-slate-900">
+                    {details.categoryLabel}
+                  </Link>
+                </li>
+                <li aria-hidden="true" className="text-slate-400">
+                  /
+                </li>
+                <li>
+                  <span aria-current="page" className="font-semibold text-slate-900">
+                    {event.title}
+                  </span>
+                </li>
               </ol>
             </nav>
 
             <div className="flex items-center gap-3">
               <p className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-                <span className="h-2 w-2 rounded-full bg-emerald-600 motion-reduce:animate-none" aria-hidden="true"></span>
+                <span
+                  className="h-2 w-2 rounded-full bg-emerald-600 motion-reduce:animate-none"
+                  aria-hidden="true"
+                ></span>
                 Online Ticketing Active
               </p>
               <button
@@ -175,19 +210,30 @@ export default function EventDetailsPage() {
                 className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               >
                 <MaterialIcon name="share" className="text-lg" />
-                <span className="hidden sm:inline">{shared ? 'Copied!' : 'Share'}</span>
+                <span className="hidden sm:inline">
+                  {shared ? 'Copied!' : 'Share'}
+                </span>
               </button>
             </div>
           </div>
         </div>
 
-        <section aria-labelledby="event-title" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        <section
+          aria-labelledby="event-title"
+          className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12"
+        >
           <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:grid-cols-12">
             <div className="relative min-h-[360px] overflow-hidden bg-slate-900 lg:col-span-5 lg:min-h-[520px]">
-              <img src={event.image} alt={event.alt} className="absolute inset-0 h-full w-full object-cover" />
+              <img
+                src={event.image}
+                alt={event.alt}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-slate-950/10"></div>
               <div className="absolute inset-x-5 bottom-6 text-white sm:inset-x-6">
-                <p className="mt-1 text-xl font-extrabold leading-tight">{details.heroSubtitle}</p>
+                <p className="mt-1 text-xl font-extrabold leading-tight">
+                  {details.heroSubtitle}
+                </p>
                 <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-100">
                   <MaterialIcon name="timer" className="text-base text-amber-300" />
                   <span>{details.showNote}</span>
@@ -200,18 +246,28 @@ export default function EventDetailsPage() {
             <div className="flex flex-col justify-between bg-white p-6 sm:p-8 lg:col-span-7 lg:p-10">
               <div>
                 <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <p className="rounded-full bg-slate-100 px-3.5 py-1 text-sm font-medium text-slate-800">{event.badge}</p>
+                  <p className="rounded-full bg-slate-100 px-3.5 py-1 text-sm font-medium text-slate-800">
+                    {event.badge}
+                  </p>
                   <p className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-                    <MaterialIcon name="verified" className="text-base text-emerald-600" />
+                    <MaterialIcon
+                      name="verified"
+                      className="text-base text-emerald-600"
+                    />
                     Organized by {details.organizer}
                   </p>
                 </div>
 
-                <h1 id="event-title" className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                <h1
+                  id="event-title"
+                  className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl"
+                >
                   {event.title}
                 </h1>
 
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">{details.description}</p>
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
+                  {details.description}
+                </p>
 
                 <div className="mt-6 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
                   <div className="flex items-start gap-3">
@@ -222,9 +278,15 @@ export default function EventDetailsPage() {
                       <MaterialIcon name="calendar_today" className="text-xl" />
                     </span>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Date &amp; Schedule</p>
-                      <p className="text-sm font-bold text-slate-900">{details.eventDateLabel}</p>
-                      <p className="text-sm text-slate-600">{details.eventTimeLabel}</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                        Date &amp; Schedule
+                      </p>
+                      <p className="text-sm font-bold text-slate-900">
+                        {details.eventDateLabel}
+                      </p>
+                      <p className="text-sm text-slate-600">
+                        {details.eventTimeLabel}
+                      </p>
                     </div>
                   </div>
 
@@ -236,8 +298,12 @@ export default function EventDetailsPage() {
                       <MaterialIcon name="location_on" className="text-xl" />
                     </span>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Venue Location</p>
-                      <p className="text-sm font-bold text-slate-900">{details.venueHeading}</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                        Venue Location
+                      </p>
+                      <p className="text-sm font-bold text-slate-900">
+                        {details.venueHeading}
+                      </p>
                       <button
                         type="button"
                         onClick={showVenueMap}
@@ -252,9 +318,13 @@ export default function EventDetailsPage() {
 
               <div className="mt-6 flex flex-col justify-between gap-5 rounded-2xl bg-slate-50 p-5 sm:flex-row sm:items-center">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Official Ticket Pricing</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Official Ticket Pricing
+                  </p>
                   <p className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-2xl font-black text-slate-900">{details.priceRangeLabel}</span>
+                    <span className="text-2xl font-black text-slate-900">
+                      {details.priceRangeLabel}
+                    </span>
                     <span className="text-sm text-slate-600">/ person</span>
                   </p>
                   <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
@@ -294,13 +364,21 @@ export default function EventDetailsPage() {
         >
           <div className="mb-8 flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-700">Reservation Step 1 of 2</p>
-              <h2 id="ticket-heading" className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                Reservation Step 1 of 2
+              </p>
+              <h2
+                id="ticket-heading"
+                className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl"
+              >
                 Select Ticket Tiers
               </h2>
             </div>
             <p className="hidden items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600 shadow-sm sm:flex">
-              <MaterialIcon name="verified_user" className="text-lg text-emerald-600" />
+              <MaterialIcon
+                name="verified_user"
+                className="text-lg text-emerald-600"
+              />
               SSL Encrypted Checkout
             </p>
           </div>
@@ -317,10 +395,18 @@ export default function EventDetailsPage() {
               ))}
             </div>
 
-            <aside aria-labelledby="summary-heading" className="lg:col-span-5 lg:sticky lg:top-28">
+            <aside
+              aria-labelledby="summary-heading"
+              className="lg:col-span-5 lg:sticky lg:top-28"
+            >
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-md sm:p-7">
                 <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
-                  <h2 id="summary-heading" className="text-lg font-extrabold text-slate-900">Order Summary</h2>
+                  <h2
+                    id="summary-heading"
+                    className="text-lg font-extrabold text-slate-900"
+                  >
+                    Order Summary
+                  </h2>
                   <p className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
                     {ticketCount} {ticketCount === 1 ? 'Ticket' : 'Tickets'}
                   </p>
@@ -330,16 +416,30 @@ export default function EventDetailsPage() {
                   hidden={ticketCount > 0}
                   className="flex flex-col items-center justify-center py-8 text-center text-slate-600"
                 >
-                  <MaterialIcon name="shopping_bag" className="mb-2 text-4xl text-slate-400" />
-                  <p className="font-medium text-slate-900">No tickets selected yet</p>
-                  <p className="mt-1 max-w-xs text-sm">Use the ticket counters on the left to begin your checkout.</p>
+                  <MaterialIcon
+                    name="shopping_bag"
+                    className="mb-2 text-4xl text-slate-400"
+                  />
+                  <p className="font-medium text-slate-900">
+                    No tickets selected yet
+                  </p>
+                  <p className="mt-1 max-w-xs text-sm">
+                    Use the ticket counters on the left to begin your checkout.
+                  </p>
                 </div>
 
                 <div className="flex flex-col gap-3 border-b border-slate-200 py-4">
                   {selectedTickets.map((tier) => (
-                    <div key={tier.id} className="flex items-center justify-between gap-4 text-sm">
-                      <span className="font-semibold text-slate-900">{tier.quantity} &times; {tier.name}</span>
-                      <span className="font-bold text-slate-900">{formatCurrency(tier.price * tier.quantity)}</span>
+                    <div
+                      key={tier.id}
+                      className="flex items-center justify-between gap-4 text-sm"
+                    >
+                      <span className="font-semibold text-slate-900">
+                        {tier.quantity} &times; {tier.name}
+                      </span>
+                      <span className="font-bold text-slate-900">
+                        {formatCurrency(tier.price * tier.quantity)}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -347,22 +447,34 @@ export default function EventDetailsPage() {
                 <div className="flex flex-col gap-2.5 py-4">
                   <div className="flex items-center justify-between text-sm text-slate-600">
                     <span>Tickets Subtotal</span>
-                    <span className="font-semibold text-slate-900">{formatCurrency(subtotal)}</span>
+                    <span className="font-semibold text-slate-900">
+                      {formatCurrency(subtotal)}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between text-sm text-slate-600">
                     <span className="flex items-center gap-1">
                       Processing &amp; Service Fee
                       <MaterialIcon name="info" className="text-sm text-slate-600" />
-                      <span className="sr-only">Fixed ticketing platform transaction fee</span>
+                      <span className="sr-only">
+                        Fixed ticketing platform transaction fee
+                      </span>
                     </span>
-                    <span className="font-semibold text-slate-900">{formatCurrency(fee)}</span>
+                    <span className="font-semibold text-slate-900">
+                      {formatCurrency(fee)}
+                    </span>
                   </div>
                   <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-slate-200 pt-3">
                     <div>
-                      <p className="text-lg font-black text-slate-900">Total Amount</p>
-                      <p className="text-xs text-slate-600">Guaranteed price inclusive of all taxes</p>
+                      <p className="text-lg font-black text-slate-900">
+                        Total Amount
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        Guaranteed price inclusive of all taxes
+                      </p>
                     </div>
-                    <p className="text-2xl font-black text-slate-900">{formatCurrency(total)}</p>
+                    <p className="text-2xl font-black text-slate-900">
+                      {formatCurrency(total)}
+                    </p>
                   </div>
                 </div>
 
@@ -399,9 +511,14 @@ export default function EventDetailsPage() {
                 )}
 
                 <p className="mt-3 flex items-start gap-3 rounded-xl bg-slate-50 p-3.5">
-                  <MaterialIcon name="verified" className="text-2xl text-emerald-700" />
+                  <MaterialIcon
+                    name="verified"
+                    className="text-2xl text-emerald-700"
+                  />
                   <span>
-                    <span className="block text-xs font-bold text-slate-900">100% Guaranteed Official Tickets</span>
+                    <span className="block text-xs font-bold text-slate-900">
+                      100% Guaranteed Official Tickets
+                    </span>
                     <span className="block text-xs text-slate-600">
                       Authentic barcode delivered directly from the organizer.
                     </span>
@@ -428,11 +545,20 @@ export default function EventDetailsPage() {
           </div>
         </section>
 
-        <section aria-labelledby="info-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <section
+          aria-labelledby="info-heading"
+          className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"
+        >
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
-            <h2 id="info-heading" className="sr-only">Event information</h2>
+            <h2 id="info-heading" className="sr-only">
+              Event information
+            </h2>
 
-            <div role="tablist" aria-label="Event information" className="mb-8 flex items-center gap-3 overflow-x-auto pb-2">
+            <div
+              role="tablist"
+              aria-label="Event information"
+              className="mb-8 flex items-center gap-3 overflow-x-auto pb-2"
+            >
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -444,7 +570,9 @@ export default function EventDetailsPage() {
                   tabIndex={activeTab === tab.id ? 0 : -1}
                   onClick={() => setActiveTab(tab.id)}
                   className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-bold ${
-                    activeTab === tab.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
+                    activeTab === tab.id
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-slate-100 text-slate-700'
                   }`}
                 >
                   {tab.label}
@@ -452,23 +580,40 @@ export default function EventDetailsPage() {
               ))}
             </div>
 
-            <div role="tabpanel" id="panel-about" aria-labelledby="tab-about" tabIndex={0} hidden={activeTab !== 'about'}>
+            <div
+              role="tabpanel"
+              id="panel-about"
+              aria-labelledby="tab-about"
+              tabIndex={0}
+              hidden={activeTab !== 'about'}
+            >
               <div className="grid items-start gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-8">
-                  <h3 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">{details.aboutHeading}</h3>
-                  <p className="mt-4 text-base leading-relaxed text-slate-600">{details.longDescription}</p>
+                  <h3 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+                    {details.aboutHeading}
+                  </h3>
+                  <p className="mt-4 text-base leading-relaxed text-slate-600">
+                    {details.longDescription}
+                  </p>
                   {details.extraParagraph && (
-                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{details.extraParagraph}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                      {details.extraParagraph}
+                    </p>
                   )}
 
                   <div className="mt-6 grid gap-4 sm:grid-cols-3">
                     {details.performers.map((performer) => (
-                      <div key={performer.name} className="rounded-xl bg-slate-50 p-4">
+                      <div
+                        key={performer.name}
+                        className="rounded-xl bg-slate-50 p-4"
+                      >
                         <MaterialIcon
                           name={performer.icon}
                           className={`text-3xl ${performerTones[performer.tone] ?? 'text-slate-700'}`}
                         />
-                        <h4 className="mt-2 text-base font-bold text-slate-900">{performer.name}</h4>
+                        <h4 className="mt-2 text-base font-bold text-slate-900">
+                          {performer.name}
+                        </h4>
                         <p className="text-sm text-slate-600">{performer.role}</p>
                       </div>
                     ))}
@@ -482,9 +627,14 @@ export default function EventDetailsPage() {
                   </h4>
                   <dl className="mt-4 divide-y divide-slate-200 text-sm">
                     {details.facts.map((fact) => (
-                      <div key={fact.label} className="flex justify-between gap-3 py-2">
+                      <div
+                        key={fact.label}
+                        className="flex justify-between gap-3 py-2"
+                      >
                         <dt className="text-slate-600">{fact.label}</dt>
-                        <dd className={`font-semibold ${fact.emphasis ? 'text-orange-700' : 'text-slate-900'}`}>
+                        <dd
+                          className={`font-semibold ${fact.emphasis ? 'text-orange-700' : 'text-slate-900'}`}
+                        >
                           {fact.value}
                         </dd>
                       </div>
@@ -494,9 +644,19 @@ export default function EventDetailsPage() {
               </div>
             </div>
 
-            <div role="tabpanel" id="panel-venue" aria-labelledby="tab-venue" tabIndex={0} hidden={activeTab !== 'venue'}>
-              <h3 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">{details.venueTitle}</h3>
-              <p className="mt-1 text-sm text-slate-600">{details.venueDescription}</p>
+            <div
+              role="tabpanel"
+              id="panel-venue"
+              aria-labelledby="tab-venue"
+              tabIndex={0}
+              hidden={activeTab !== 'venue'}
+            >
+              <h3 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+                {details.venueTitle}
+              </h3>
+              <p className="mt-1 text-sm text-slate-600">
+                {details.venueDescription}
+              </p>
 
               <div className="mt-6 overflow-hidden rounded-2xl bg-slate-900 p-6 text-white sm:p-10">
                 <div className="mx-auto flex max-w-xl flex-col items-center">
@@ -506,31 +666,45 @@ export default function EventDetailsPage() {
 
                   <div className="mt-8 w-full rounded-xl bg-amber-400/20 p-4 text-center">
                     <p className="text-xs font-bold uppercase tracking-wide text-amber-200">
-                      {details.tiers[2].name} (Tier 3)
+                      {details.tiers[2]?.name} (Tier 3)
                     </p>
-                    <div className="mt-2 flex justify-center gap-2" aria-hidden="true">
+                    <div
+                      className="mt-2 flex justify-center gap-2"
+                      aria-hidden="true"
+                    >
                       {Array.from({ length: 7 }, (_, index) => (
-                        <span key={index} className="h-3 w-3 rounded-full bg-amber-300"></span>
+                        <span
+                          key={index}
+                          className="h-3 w-3 rounded-full bg-amber-300"
+                        ></span>
                       ))}
                     </div>
                   </div>
 
                   <div className="mt-4 w-full rounded-xl bg-slate-700/60 p-4 text-center">
                     <p className="text-xs font-bold uppercase tracking-wide text-slate-100">
-                      {details.tiers[1].name} (Tier 2)
+                      {details.tiers[1]?.name} (Tier 2)
                     </p>
-                    <div className="mx-auto mt-2 grid max-w-xs grid-cols-8 gap-1.5" aria-hidden="true">
+                    <div
+                      className="mx-auto mt-2 grid max-w-xs grid-cols-8 gap-1.5"
+                      aria-hidden="true"
+                    >
                       {Array.from({ length: 16 }, (_, index) => (
-                        <span key={index} className="h-2 rounded bg-slate-300"></span>
+                        <span
+                          key={index}
+                          className="h-2 rounded bg-slate-300"
+                        ></span>
                       ))}
                     </div>
                   </div>
 
                   <div className="mt-4 w-full rounded-xl bg-slate-700/40 p-4 text-center">
                     <p className="text-xs font-bold uppercase tracking-wide text-slate-100">
-                      {details.tiers[0].name} (Tier 1)
+                      {details.tiers[0]?.name} (Tier 1)
                     </p>
-                    <p className="mt-1 text-sm text-slate-300">Elevated rear standing platform &bull; Unrestricted sightline</p>
+                    <p className="mt-1 text-sm text-slate-300">
+                      Elevated rear standing platform &bull; Unrestricted sightline
+                    </p>
                   </div>
 
                   <div className="mt-6 flex w-full flex-wrap justify-between gap-3 border-t border-slate-700 pt-4 text-sm text-slate-300">
@@ -548,7 +722,9 @@ export default function EventDetailsPage() {
 
               <div id="venue-map" className="mt-6 scroll-mt-24">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-lg font-bold text-slate-900">{details.venueHeading} Location</h4>
+                  <h4 className="text-lg font-bold text-slate-900">
+                    {details.venueHeading} Location
+                  </h4>
                   <p className="text-sm text-slate-600">{details.venueAreaLabel}</p>
                 </div>
 
@@ -556,15 +732,26 @@ export default function EventDetailsPage() {
               </div>
             </div>
 
-            <div role="tabpanel" id="panel-rules" aria-labelledby="tab-rules" tabIndex={0} hidden={activeTab !== 'rules'}>
+            <div
+              role="tabpanel"
+              id="panel-rules"
+              aria-labelledby="tab-rules"
+              tabIndex={0}
+              hidden={activeTab !== 'rules'}
+            >
               <h3 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
                 Venue Policies &amp; Admission Guidelines
               </h3>
-              <p className="mt-1 text-sm text-slate-600">{details.rulesDescription}</p>
+              <p className="mt-1 text-sm text-slate-600">
+                {details.rulesDescription}
+              </p>
 
               <div className="mt-6 grid gap-4 md:grid-cols-2">
                 {RULES.map((rule) => (
-                  <div key={rule.title} className="flex items-start gap-4 rounded-2xl bg-slate-50 p-5">
+                  <div
+                    key={rule.title}
+                    className="flex items-start gap-4 rounded-2xl bg-slate-50 p-5"
+                  >
                     <span
                       className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${rule.tone}`}
                       aria-hidden="true"
@@ -573,7 +760,9 @@ export default function EventDetailsPage() {
                     </span>
                     <div>
                       <h4 className="font-bold text-slate-900">{rule.title}</h4>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-600">{rule.text}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                        {rule.text}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -582,15 +771,26 @@ export default function EventDetailsPage() {
           </div>
         </section>
 
-        <section aria-labelledby="related-heading" className="mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+        <section
+          aria-labelledby="related-heading"
+          className="mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 lg:px-8"
+        >
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-700">Curated Entertainment</p>
-              <h2 id="related-heading" className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                Curated Entertainment
+              </p>
+              <h2
+                id="related-heading"
+                className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl"
+              >
                 You May Also Like
               </h2>
             </div>
-            <Link to="/events" className="flex items-center gap-1 text-sm font-semibold text-slate-900 hover:text-amber-700">
+            <Link
+              to="/events"
+              className="flex items-center gap-1 text-sm font-semibold text-slate-900 hover:text-amber-700"
+            >
               View all live events
               <MaterialIcon name="chevron_right" className="text-lg" />
             </Link>
@@ -607,5 +807,4 @@ export default function EventDetailsPage() {
       <Footer />
     </div>
   )
-  
 }

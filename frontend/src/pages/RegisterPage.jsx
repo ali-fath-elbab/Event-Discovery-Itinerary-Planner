@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/auth/AuthLayout'
@@ -77,8 +76,18 @@ export default function RegisterPage() {
       await registerAccount({ fullName, countryCode, phone, email, password })
       setMessage('Account created successfully. You are now signed in.')
       const from = location.state?.from
-      const target = typeof from?.pathname === 'string' && from.pathname.startsWith('/') && !from.pathname.startsWith('//') ? from : null
-      navigate(target ? target.pathname + (target.search || '') + (target.hash || '') : '/profile', { replace: true, state: target?.state })
+      const target =
+        typeof from?.pathname === 'string' &&
+        from.pathname.startsWith('/') &&
+        !from.pathname.startsWith('//')
+          ? from
+          : null
+      navigate(
+        target
+          ? target.pathname + (target.search || '') + (target.hash || '')
+          : '/profile',
+        { replace: true, state: target?.state },
+      )
     } catch (error) {
       setErrors({ email: error.message || 'Could not create this account' })
     }
@@ -89,7 +98,6 @@ export default function RegisterPage() {
       <div className="relative z-10 flex items-center justify-between gap-3"></div>
 
       <div className="relative z-10 my-12">
-
         <p className="mb-4 text-xs font-bold uppercase tracking-widest text-amber-300">
           Premium Cairo Access
         </p>
@@ -99,14 +107,12 @@ export default function RegisterPage() {
         </h1>
 
         <p className="mt-5 max-w-md text-sm leading-6 text-slate-300 sm:text-base">
-          Reserve events and discover live entertainment,
-          concerts, theater, and festivals across Cairo.
+          Reserve events and discover live entertainment, concerts, theater, and
+          festivals across Cairo.
         </p>
-
       </div>
 
       <ul className="relative z-10 space-y-5">
-
         <li className="flex items-start gap-3">
           <span
             aria-hidden="true"
@@ -145,25 +151,20 @@ export default function RegisterPage() {
             Organize your own event itinerary.
           </span>
         </li>
-
       </ul>
     </>
   )
 
   return (
     <AuthLayout
-        heroContent={heroContent}
-        overlayClass="bg-slate-950/80"
-        heroMinHeight="min-h-[420px]"
-        contentClassName="bg-white px-5 py-6 sm:px-10 sm:py-8 lg:min-h-0 lg:overflow-y-auto lg:px-10 lg:py-7"
+      heroContent={heroContent}
+      overlayClass="bg-slate-950/80"
+      heroMinHeight="min-h-[420px]"
+      contentClassName="bg-white px-5 py-6 sm:px-10 sm:py-8 lg:min-h-0 lg:overflow-y-auto lg:px-10 lg:py-7"
     >
-
       <header className="mb-8 lg:mb-5">
-
         <div className="mb-7 flex items-center justify-between gap-3 lg:mb-5">
-
           <Link to="/" className="flex items-center gap-2.5 group">
-
             <div className="w-10 h-10 rounded-xl bg-amber-400 flex items-center justify-center text-slate-950 font-black shadow-sm group-hover:bg-amber-500 transition">
               <i className="fa-solid fa-ticket text-lg"></i>
             </div>
@@ -171,9 +172,7 @@ export default function RegisterPage() {
             <span className="text-xl font-extrabold tracking-tight text-slate-950">
               ENTRADA
             </span>
-
           </Link>
-
         </div>
 
         <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-3xl">
@@ -181,19 +180,19 @@ export default function RegisterPage() {
         </h2>
 
         <p className="mt-3 text-sm leading-6 text-slate-500 sm:text-base lg:mt-2 lg:leading-6">
-          Join ENTRADA to discover events, save favorites,
-          and plan your weekends.
+          Join ENTRADA to discover events, save favorites, and plan your weekends.
         </p>
-
       </header>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-3">
-
         <button
           type="button"
           className="flex items-center justify-center gap-3 rounded-full bg-slate-100 px-4 py-3 font-semibold transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
         >
-          <i className="fa-brands fa-google text-lg text-blue-600" aria-hidden="true"></i>
+          <i
+            className="fa-brands fa-google text-lg text-blue-600"
+            aria-hidden="true"
+          ></i>
           Sign up with Google
         </button>
 
@@ -201,14 +200,15 @@ export default function RegisterPage() {
           type="button"
           className="flex items-center justify-center gap-3 rounded-full bg-slate-100 px-4 py-3 font-semibold transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
         >
-          <i className="fa-brands fa-apple text-xl text-slate-900" aria-hidden="true"></i>
+          <i
+            className="fa-brands fa-apple text-xl text-slate-900"
+            aria-hidden="true"
+          ></i>
           Sign up with Apple
         </button>
-
       </div>
 
       <div className="my-7 flex items-center gap-4 lg:my-5">
-
         <div className="h-px flex-1 bg-slate-200"></div>
 
         <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
@@ -216,11 +216,9 @@ export default function RegisterPage() {
         </span>
 
         <div className="h-px flex-1 bg-slate-200"></div>
-
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5 lg:space-y-4">
-
         <RegisterInput
           label="Full Legal Name"
           id="full-name"
@@ -238,17 +236,17 @@ export default function RegisterPage() {
         />
 
         <div>
-
           <label htmlFor="phone" className="mb-2 block text-sm font-semibold">
             Egyptian Mobile Number
           </label>
 
-          <div className={`flex gap-2 rounded-full bg-slate-100 p-2 lg:p-1 ${
-            errors.phone
-              ? 'ring-2 ring-red-400'
-              : 'focus-within:ring-2 focus-within:ring-amber-400'
-          }`}>
-
+          <div
+            className={`flex gap-2 rounded-full bg-slate-100 p-2 lg:p-1 ${
+              errors.phone
+                ? 'ring-2 ring-red-400'
+                : 'focus-within:ring-2 focus-within:ring-amber-400'
+            }`}
+          >
             <label htmlFor="country-code" className="sr-only">
               Country code
             </label>
@@ -280,7 +278,6 @@ export default function RegisterPage() {
               required
               className="w-full min-w-0 bg-transparent px-2 text-sm outline-none placeholder:text-slate-400"
             />
-
           </div>
 
           <p className="mt-2 text-xs leading-5 text-slate-500">
@@ -288,11 +285,8 @@ export default function RegisterPage() {
           </p>
 
           {errors.phone && (
-            <p className="mt-2 text-xs leading-5 text-red-600">
-              {errors.phone}
-            </p>
+            <p className="mt-2 text-xs leading-5 text-red-600">{errors.phone}</p>
           )}
-
         </div>
 
         <RegisterInput
@@ -353,12 +347,10 @@ export default function RegisterPage() {
         />
 
         <div>
-
           <label
             htmlFor="terms"
             className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-600"
           >
-
             <input
               type="checkbox"
               id="terms"
@@ -374,22 +366,20 @@ export default function RegisterPage() {
             <span>
               I agree to ENTRADA's
               <a href="#terms" className="font-semibold text-slate-900 underline">
-                {' '}Terms of Service
-              </a>
-              {' '}and{' '}
+                {' '}
+                Terms of Service
+              </a>{' '}
+              and{' '}
               <a href="#privacy" className="font-semibold text-slate-900 underline">
                 Privacy Policy
-              </a>.
+              </a>
+              .
             </span>
-
           </label>
 
           {errors.terms && (
-            <p className="mt-2 text-xs text-red-600">
-              {errors.terms}
-            </p>
+            <p className="mt-2 text-xs text-red-600">{errors.terms}</p>
           )}
-
         </div>
 
         <button
@@ -399,7 +389,6 @@ export default function RegisterPage() {
           Create Account
           <span aria-hidden="true">→</span>
         </button>
-
       </form>
 
       {message && (
@@ -410,7 +399,6 @@ export default function RegisterPage() {
 
       <p className="mt-8 text-center text-sm text-slate-500 lg:mt-5 lg:text-base">
         Already have an account?
-
         <Link
           to="/login"
           state={location.state}
@@ -421,7 +409,6 @@ export default function RegisterPage() {
       </p>
 
       <footer className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-500 lg:mt-4 lg:text-sm">
-
         <a href="#privacy" className="hover:underline">
           Privacy Policy
         </a>
@@ -437,9 +424,7 @@ export default function RegisterPage() {
         <a href="#help" className="hover:underline">
           Help Center
         </a>
-
       </footer>
-
     </AuthLayout>
   )
 }

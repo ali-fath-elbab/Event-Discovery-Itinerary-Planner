@@ -1,17 +1,11 @@
-
-export default function EventMediaSection({
-  heroPosterName,
-  onPosterChange
-}) {
+export default function EventMediaSection({ heroPosterName, onPosterChange }) {
   return (
     <section
       id="artwork-media"
       className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
     >
       <div className="mb-5">
-        <h2 className="text-lg font-bold">
-          4. Artwork &amp; Media Assets
-        </h2>
+        <h2 className="text-lg font-bold">4. Artwork &amp; Media Assets</h2>
 
         <p className="mt-1 text-sm text-slate-500">
           Add images to help attendees discover your event.
@@ -19,10 +13,7 @@ export default function EventMediaSection({
       </div>
 
       <div>
-        <label
-          htmlFor="hero-poster"
-          className="mb-2 block text-sm font-semibold"
-        >
+        <label htmlFor="hero-poster" className="mb-2 block text-sm font-semibold">
           Add Image
         </label>
 
@@ -33,9 +24,7 @@ export default function EventMediaSection({
           <span className="mb-3 text-3xl text-slate-400">↑</span>
           <span className="font-semibold">Upload Image</span>
 
-          <span className="mt-2 text-xs text-slate-500">
-            PNG, JPG or WEBP
-          </span>
+          <span className="mt-2 text-xs text-slate-500">PNG, JPG or WEBP</span>
 
           <input
             type="file"
@@ -47,9 +36,7 @@ export default function EventMediaSection({
         </label>
 
         {heroPosterName && (
-          <p className="mt-2 text-xs text-green-700">
-            Selected: {heroPosterName}
-          </p>
+          <p className="mt-2 text-xs text-green-700">Selected: {heroPosterName}</p>
         )}
       </div>
 

@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/auth/AuthLayout'
@@ -48,10 +47,17 @@ export default function LoginPage() {
     setMessage('Signed in successfully!')
 
     const from = location.state?.from
-    const target = typeof from?.pathname === 'string' && from.pathname.startsWith('/') && !from.pathname.startsWith('//') ? from : null
-    navigate(target ? target.pathname + (target.search || '') + (target.hash || '') : '/', { replace: true, state: target?.state })
+    const target =
+      typeof from?.pathname === 'string' &&
+      from.pathname.startsWith('/') &&
+      !from.pathname.startsWith('//')
+        ? from
+        : null
+    navigate(
+      target ? target.pathname + (target.search || '') + (target.hash || '') : '/',
+      { replace: true, state: target?.state },
+    )
   }
-
 
   const heroContent = (
     <>
@@ -67,24 +73,20 @@ export default function LoginPage() {
         </h2>
 
         <p className="mt-5 max-w-md text-sm leading-6 text-slate-300 sm:text-base">
-          Curated theater, historic opera galas, and mega-festivals
-          across Zamalek, New Cairo, and the Citadel.
+          Curated theater, historic opera galas, and mega-festivals across Zamalek,
+          New Cairo, and the Citadel.
         </p>
 
         <div className="mt-10 grid max-w-md grid-cols-2 gap-3">
           <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
-            <p className="text-2xl font-extrabold text-amber-300">
-              99.8%
-            </p>
+            <p className="text-2xl font-extrabold text-amber-300">99.8%</p>
             <p className="mt-1 text-xs font-semibold text-slate-300">
               Verified Gate Entry
             </p>
           </div>
 
           <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
-            <p className="text-2xl font-extrabold text-amber-300">
-              Instant
-            </p>
+            <p className="text-2xl font-extrabold text-amber-300">Instant</p>
             <p className="mt-1 text-xs font-semibold text-slate-300">
               Ticket Access
             </p>
@@ -99,18 +101,12 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <p className="text-sm font-bold">
-              Cairo Culture & Stage Collective
-            </p>
-            <p className="mt-1 text-xs text-slate-300">
-              Entertainment for everyone
-            </p>
+            <p className="text-sm font-bold">Cairo Culture & Stage Collective</p>
+            <p className="mt-1 text-xs text-slate-300">Entertainment for everyone</p>
           </div>
         </div>
 
-        <p className="text-sm font-bold text-green-400">
-          ✓ Official Hub
-        </p>
+        <p className="text-sm font-bold text-green-400">✓ Official Hub</p>
       </div>
     </>
   )
@@ -138,8 +134,8 @@ export default function LoginPage() {
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-slate-500 sm:text-base">
-          Sign in to manage your bookings, download e-tickets,
-          and discover curated Cairo events.
+          Sign in to manage your bookings, download e-tickets, and discover curated
+          Cairo events.
         </p>
       </div>
 
@@ -154,7 +150,13 @@ export default function LoginPage() {
           autoComplete="email"
           error={errors.email}
           icon={
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 shrink-0 text-slate-500">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              className="h-5 w-5 shrink-0 text-slate-500"
+            >
               <rect x="3" y="5" width="18" height="14" rx="2" />
               <path d="m3 7 9 6 9-6" />
             </svg>
@@ -171,7 +173,13 @@ export default function LoginPage() {
           autoComplete="current-password"
           error={errors.password}
           icon={
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 shrink-0 text-slate-500">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              className="h-5 w-5 shrink-0 text-slate-500"
+            >
               <circle cx="8" cy="15" r="4" />
               <path d="m11 12 9-9 2 2-3 3 2 2-3 3-2-2-2 2" />
             </svg>
@@ -189,7 +197,10 @@ export default function LoginPage() {
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <label htmlFor="remember" className="flex cursor-pointer items-center gap-2 text-slate-700">
+          <label
+            htmlFor="remember"
+            className="flex cursor-pointer items-center gap-2 text-slate-700"
+          >
             <input
               type="checkbox"
               id="remember"
@@ -200,7 +211,10 @@ export default function LoginPage() {
             Remember me
           </label>
 
-          <a href="#forgot-password" className="font-semibold text-amber-700 underline-offset-4 transition-colors hover:text-amber-900 hover:underline">
+          <a
+            href="#forgot-password"
+            className="font-semibold text-amber-700 underline-offset-4 transition-colors hover:text-amber-900 hover:underline"
+          >
             Forgot Password?
           </a>
         </div>
@@ -215,11 +229,13 @@ export default function LoginPage() {
       </form>
 
       {message && (
-        <p className={`mt-4 rounded-xl p-3 text-sm ${
-          message === 'Signed in successfully!'
-            ? 'bg-green-50 text-green-700'
-            : 'bg-red-50 text-red-700'
-        }`}>
+        <p
+          className={`mt-4 rounded-xl p-3 text-sm ${
+            message === 'Signed in successfully!'
+              ? 'bg-green-50 text-green-700'
+              : 'bg-red-50 text-red-700'
+          }`}
+        >
           {message}
         </p>
       )}
@@ -240,7 +256,7 @@ export default function LoginPage() {
           <i
             className="fa-brands fa-google text-lg text-blue-600"
             aria-hidden="true"
-            ></i>
+          ></i>
           Google
         </button>
 
@@ -265,20 +281,28 @@ export default function LoginPage() {
       </a>
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-full bg-slate-100 px-4 py-4 text-sm lg:mt-3 lg:py-2">
-        <span className="text-slate-500">
-          Don't have an ENTRADA account?
-        </span>
+        <span className="text-slate-500">Don't have an ENTRADA account?</span>
 
-        <Link to="/register" state={location.state} className="font-bold text-amber-800 transition-colors hover:text-amber-950 hover:underline">
+        <Link
+          to="/register"
+          state={location.state}
+          className="font-bold text-amber-800 transition-colors hover:text-amber-950 hover:underline"
+        >
           Create account ↗
         </Link>
       </div>
 
       <p className="mt-5 text-center text-xs leading-5 text-slate-500 lg:mt-2">
         By signing in, you agree to ENTRADA's
-        <a href="#terms" className="font-medium underline underline-offset-2"> Terms of Use</a>
-        {' '}and{' '}
-        <a href="#privacy" className="font-medium underline underline-offset-2">Privacy Policy</a>.
+        <a href="#terms" className="font-medium underline underline-offset-2">
+          {' '}
+          Terms of Use
+        </a>{' '}
+        and{' '}
+        <a href="#privacy" className="font-medium underline underline-offset-2">
+          Privacy Policy
+        </a>
+        .
       </p>
     </AuthLayout>
   )

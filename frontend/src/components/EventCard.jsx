@@ -60,10 +60,17 @@ export default function EventCard({ event, viewMode = 'grid' }) {
           <p className="min-w-0">
             <span className="block text-xs text-slate-600">{event.priceLabel}</span>
             <span className="mt-0.5 flex items-start gap-1.5 font-bold text-slate-900">
-              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-600" aria-hidden="true"></span>
-              <span className={hasSeparateUnit ? 'text-sm leading-tight' : 'text-sm'}>
+              <span
+                className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-600"
+                aria-hidden="true"
+              ></span>
+              <span
+                className={hasSeparateUnit ? 'text-sm leading-tight' : 'text-sm'}
+              >
                 {event.priceValue}
-                {hasSeparateUnit && <span className="text-xs font-normal text-slate-600"> EGP</span>}
+                {hasSeparateUnit && (
+                  <span className="text-xs font-normal text-slate-600"> EGP</span>
+                )}
               </span>
             </span>
           </p>

@@ -15,14 +15,21 @@ function openDatabase() {
 }
 
 function runTransaction(mode, operation) {
-  return openDatabase().then((database) => new Promise((resolve, reject) => {
-    const transaction = database.transaction(storeName, mode)
-    const request = operation(transaction.objectStore(storeName))
-    transaction.oncomplete = () => resolve(request?.result)
-    transaction.onerror = () => reject(transaction.error || request.error)
-    transaction.onabort = () => reject(transaction.error || new Error('Image storage was interrupted.'))
-    database.addEventListener('close', () => reject(new Error('Image database closed.')), { once: true })
-  }).finally(() => database.close()))
+  return openDatabase().then((database) =>
+    new Promise((resolve, reject) => {
+      const transaction = database.transaction(storeName, mode)
+      const request = operation(transaction.objectStore(storeName))
+      transaction.oncomplete = () => resolve(request?.result)
+      transaction.onerror = () => reject(transaction.error || request.error)
+      transaction.onabort = () =>
+        reject(transaction.error || new Error('Image storage was interrupted.'))
+      database.addEventListener(
+        'close',
+        () => reject(new Error('Image database closed.')),
+        { once: true },
+      )
+    }).finally(() => database.close()),
+  )
 }
 
 export function saveImageAsset(reference, blob) {

@@ -1,4 +1,9 @@
-import { formatCurrency, formatLongDate, parsePriceBounds, shiftClockTime } from '../utils/formatters.js'
+import {
+  formatCurrency,
+  formatLongDate,
+  parsePriceBounds,
+  shiftClockTime,
+} from '../utils/formatters.js'
 
 const CATEGORY_PROFILE = {
   Concerts: {
@@ -94,8 +99,18 @@ const OVERRIDES = {
     organizer: 'Creativity',
     runtime: '120 min (approx.)',
     performers: [
-      { name: 'Ramy Sabry', role: 'Celebrated Egyptian Singer', icon: 'mic', tone: 'amber' },
-      { name: 'Special Guest', role: 'To Be Announced', icon: 'music_note', tone: 'emerald' },
+      {
+        name: 'Ramy Sabry',
+        role: 'Celebrated Egyptian Singer',
+        icon: 'mic',
+        tone: 'amber',
+      },
+      {
+        name: 'Special Guest',
+        role: 'To Be Announced',
+        icon: 'music_note',
+        tone: 'emerald',
+      },
       {
         name: 'Live Music Band',
         role: 'An Electrifying Live Musical Experience',
@@ -129,11 +144,16 @@ export function buildEventDetails(event) {
   const override = OVERRIDES[event.id] ?? {}
   const [minPrice, maxPrice] = parsePriceBounds(event.priceValue)
   const midpoint = Math.round((minPrice + maxPrice) / 2 / 50) * 50
-  const midPrice = maxPrice > minPrice ? Math.min(maxPrice, Math.max(minPrice + 50, midpoint)) : minPrice
+  const midPrice =
+    maxPrice > minPrice
+      ? Math.min(maxPrice, Math.max(minPrice + 50, midpoint))
+      : minPrice
   const time = event.time ?? '08:00 PM'
   const doors = shiftClockTime(time, -1)
   const venueFilter = event.venueFilter ?? event.venue
-  const area = event.venue.includes(',') ? event.venue.split(',').slice(1).join(',').trim() : 'Cairo, Egypt'
+  const area = event.venue.includes(',')
+    ? event.venue.split(',').slice(1).join(',').trim()
+    : 'Cairo, Egypt'
   const headline = event.title.split(':')[0].trim()
 
   const tiers = [
@@ -187,18 +207,31 @@ export function buildEventDetails(event) {
 
   const performers = override.performers ?? [
     { name: headline, role: 'Headlining Artist', icon: 'mic', tone: 'amber' },
-    { name: profile.guest, role: profile.guestRole, icon: 'music_note', tone: 'emerald' },
-    { name: profile.band, role: profile.bandRole, icon: profile.icon, tone: 'slate' },
+    {
+      name: profile.guest,
+      role: profile.guestRole,
+      icon: 'music_note',
+      tone: 'emerald',
+    },
+    {
+      name: profile.band,
+      role: profile.bandRole,
+      icon: profile.icon,
+      tone: 'slate',
+    },
   ]
 
   return {
-    categoryLabel: event.category === 'Concerts' ? 'Concerts & Comedy' : event.category,
-    heroSubtitle: event.tagline || override.heroSubtitle || `${event.title} & Special Guests`,
+    categoryLabel:
+      event.category === 'Concerts' ? 'Concerts & Comedy' : event.category,
+    heroSubtitle:
+      event.tagline || override.heroSubtitle || `${event.title} & Special Guests`,
     showNote: override.showNote ?? profile.note,
     secondaryNote: override.secondaryNote ?? 'Live in Cairo',
     organizer: override.organizer ?? `${venueFilter} Official`,
     description:
-      event.description || override.description ||
+      event.description ||
+      override.description ||
       `${event.title} is coming to ${venueFilter} for an unforgettable night of ${profile.note.toLowerCase()}. Join us for world-class entertainment, a vibrant atmosphere, and memories that will last long after the final encore.`,
     longDescription:
       override.longDescription ??
@@ -210,7 +243,13 @@ export function buildEventDetails(event) {
     venueHeading: venueFilter,
     venueAreaLabel: `${area} • View Map`,
     priceRangeLabel: `${formatCurrency(minPrice)} - ${formatCurrency(maxPrice)}`,
-    tiers: event.ticketTiers?.length ? event.ticketTiers.map((tier) => ({ ...tiers[0], ...tier, tag: tier.badge || 'Available' })) : tiers,
+    tiers: event.ticketTiers?.length
+      ? event.ticketTiers.map((tier) => ({
+          ...tiers[0],
+          ...tier,
+          tag: tier.badge || 'Available',
+        }))
+      : tiers,
     facts,
     performers,
     venueTitle: `${venueFilter} Auditorium & Tier Layout`,
@@ -220,7 +259,11 @@ export function buildEventDetails(event) {
 }
 
 export function getRelatedEvents(event, allEvents, limit = 3) {
-  const sameCategory = allEvents.filter((item) => item.id !== event.id && item.category === event.category)
-  const others = allEvents.filter((item) => item.id !== event.id && item.category !== event.category)
+  const sameCategory = allEvents.filter(
+    (item) => item.id !== event.id && item.category === event.category,
+  )
+  const others = allEvents.filter(
+    (item) => item.id !== event.id && item.category !== event.category,
+  )
   return [...sameCategory, ...others].slice(0, limit)
 }

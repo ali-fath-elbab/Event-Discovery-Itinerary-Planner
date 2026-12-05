@@ -1,8 +1,7 @@
-
 export default function AuthInput({
   label,
   id,
-  type = "text",
+  type = 'text',
   value,
   onChange,
   placeholder,
@@ -10,11 +9,10 @@ export default function AuthInput({
   icon,
   trailing,
   error,
-  name
+  name,
 }) {
   return (
     <div>
-
       <label
         htmlFor={id}
         className="mb-2 block text-sm font-semibold text-slate-800"
@@ -22,12 +20,13 @@ export default function AuthInput({
         {label}
       </label>
 
-      <div className={`flex items-center gap-3 rounded-full bg-slate-100 px-4 py-3 lg:py-2 transition-colors ${
-        error
-          ? "ring-2 ring-red-400"
-          : "focus-within:ring-2 focus-within:ring-amber-400"
-      }`}>
-
+      <div
+        className={`flex items-center gap-3 rounded-full bg-slate-100 px-4 py-3 lg:py-2 transition-colors ${
+          error
+            ? 'ring-2 ring-red-400'
+            : 'focus-within:ring-2 focus-within:ring-amber-400'
+        }`}
+      >
         {icon}
 
         <input
@@ -44,15 +43,9 @@ export default function AuthInput({
         />
 
         {trailing}
-
       </div>
 
-      {error && (
-        <p className="mt-2 text-xs text-red-600">
-          {error}
-        </p>
-      )}
-
+      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
     </div>
   )
 }

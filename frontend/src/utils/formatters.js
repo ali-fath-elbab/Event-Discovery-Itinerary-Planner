@@ -1,7 +1,30 @@
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+]
 const MONTHS_LONG = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ]
 
 export function formatCurrency(value) {
@@ -49,7 +72,9 @@ export function toIsoClock(time) {
 }
 
 export function parsePriceBounds(priceValue) {
-  const numbers = (priceValue?.match(/\d[\d,]*/g) ?? []).map((value) => Number(value.replace(/,/g, '')))
+  const numbers = (priceValue?.match(/\d[\d,]*/g) ?? []).map((value) =>
+    Number(value.replace(/,/g, '')),
+  )
   const min = numbers[0] ?? 0
   return [min, numbers[1] ?? min]
 }

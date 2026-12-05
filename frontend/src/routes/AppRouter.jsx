@@ -1,5 +1,13 @@
 import { useEffect } from 'react'
-import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import {
+  Link,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+} from 'react-router-dom'
 import { useAppData } from '../context/AppDataContext.jsx'
 
 import HomePage from '../pages/HomePage.jsx'
@@ -31,8 +39,31 @@ function EventDetailsRoute() {
 function RequireAccess({ admin = false }) {
   const { activeUser } = useAppData()
   const location = useLocation()
-  if (!activeUser) return <Navigate to="/login" replace state={{ from: { pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }} />
-  if (admin && activeUser.role !== 'admin') return <div className="min-h-[50vh] p-10 text-center"><h1 className="text-2xl font-bold">Access denied</h1><p className="mt-3 text-slate-600">Only admins can manage events.</p><Link className="mt-5 inline-block font-semibold text-amber-700" to="/">Return home</Link></div>
+  if (!activeUser)
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          from: {
+            pathname: location.pathname,
+            search: location.search,
+            hash: location.hash,
+            state: location.state,
+          },
+        }}
+      />
+    )
+  if (admin && activeUser.role !== 'admin')
+    return (
+      <div className="min-h-[50vh] p-10 text-center">
+        <h1 className="text-2xl font-bold">Access denied</h1>
+        <p className="mt-3 text-slate-600">Only admins can manage events.</p>
+        <Link className="mt-5 inline-block font-semibold text-amber-700" to="/">
+          Return home
+        </Link>
+      </div>
+    )
   return <Outlet />
 }
 
@@ -43,9 +74,7 @@ function NotFoundPage() {
         404
       </p>
 
-      <h1 className="mt-2 text-4xl font-black text-slate-900">
-        Page not found
-      </h1>
+      <h1 className="mt-2 text-4xl font-black text-slate-900">Page not found</h1>
 
       <p className="mt-3 text-sm text-slate-600">
         The page you are looking for does not exist.
@@ -63,7 +92,12 @@ function NotFoundPage() {
 
 export default function AppRouter() {
   const { authReady } = useAppData()
-  if (!authReady) return <div className="p-10 text-center text-slate-600" role="status">Loading your session…</div>
+  if (!authReady)
+    return (
+      <div className="p-10 text-center text-slate-600" role="status">
+        Loading your session…
+      </div>
+    )
   return (
     <>
       <ScrollToTop />
