@@ -428,30 +428,15 @@ function EventForm({ editEvent }) {
     }
   }
 
+  
   function validateForm() {
     const newErrors = []
 
-    if (!formData.eventTitle.trim()) {
+    if (!String(formData.eventTitle ?? '').trim()) {
       newErrors.push('Event title is required.')
     }
 
-    if (editEvent) {
-      ticketTiers.forEach((tier) => {
-        if (
-          String(tier.price ?? '').trim() &&
-          (!Number.isFinite(Number(tier.price)) || Number(tier.price) < 0)
-        )
-          newErrors.push(`${tier.name}: enter a valid ticket price.`)
-        if (
-          String(tier.quantity ?? '').trim() &&
-          (!Number.isInteger(Number(tier.quantity)) || Number(tier.quantity) < 1)
-        )
-          newErrors.push(`${tier.name}: enter a valid quantity.`)
-      })
-      return newErrors
-    }
-
-    if (!formData.description.trim()) {
+    if (!String(formData.description ?? '').trim()) {
       newErrors.push('Full event description is required.')
     }
 
@@ -493,13 +478,15 @@ function EventForm({ editEvent }) {
       newErrors.push('Please select a Cairo venue.')
     }
 
-    if (!formData.organizerName.trim()) {
+    if (!String(formData.organizerName ?? '').trim()) {
       newErrors.push('Organizer name is required.')
     }
 
-    if (!formData.organizerEmail.trim()) {
+    const organizerEmail = String(formData.organizerEmail ?? '').trim()
+
+    if (!organizerEmail) {
       newErrors.push('Organizer email is required.')
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.organizerEmail.trim())) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(organizerEmail)) {
       newErrors.push('Please enter a valid organizer email.')
     }
 
@@ -507,31 +494,60 @@ function EventForm({ editEvent }) {
       newErrors.push('Add at least one ticket tier.')
     }
 
+  
+
     ticketTiers.forEach((tier) => {
-      const price = Number(tier.price)
-      const quantity = Number(tier.quantity)
+      const priceText = String(tier.price ?? '').trim()
+      const quantityText = String(tier.quantity ?? '').trim()
 
-      if (String(tier.price).trim() === '' || !Number.isFinite(price) || price < 0) {
-        newErrors.push(`${tier.name}: enter a valid ticket price.`)
-      }
+      const price = Number(priceText)
+      const quantity = Number(quantityText)
 
-      if (
-        String(tier.quantity).trim() === '' ||
-        !Number.isInteger(quantity) ||
-        quantity < 1
-      ) {
-        newErrors.push(
-          `${tier.name}: quantity must be a whole number of at least 1.`,
-        )
+      if (editEvent) {
+        // In Edit mode, validate values when they are entered.
+        if (
+          priceText !== '' &&
+          (!Number.isFinite(price) || price < 0)
+        ) {
+          newErrors.push(`${tier.name}: enter a valid ticket price.`)
+        }
+
+        if (
+          quantityText !== '' &&
+          (!Number.isInteger(quantity) || quantity < 1)
+        ) {
+          newErrors.push(`${tier.name}: enter a valid quantity.`)
+        }
+      } else {
+        // In Create mode, price and quantity are required.
+        if (
+          priceText === '' ||
+          !Number.isFinite(price) ||
+          price < 0
+        ) {
+          newErrors.push(`${tier.name}: enter a valid ticket price.`)
+        }
+
+        if (
+          quantityText === '' ||
+          !Number.isInteger(quantity) ||
+          quantity < 1
+        ) {
+          newErrors.push(
+            `${tier.name}: quantity must be a whole number of at least 1.`,
+          )
+        }
       }
     })
 
-    if (!formData.legalConfirmation) {
+    // Legal confirmation is required when publishing a new event.
+    if (!editEvent && !formData.legalConfirmation) {
       newErrors.push('Please confirm the event details and media permissions.')
     }
 
     return newErrors
   }
+
 
   async function handleSubmit(event) {
     event.preventDefault()
