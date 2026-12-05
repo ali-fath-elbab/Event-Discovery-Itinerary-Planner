@@ -1,6 +1,8 @@
 
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { toIsoClock } from '../utils/formatters.js'
+import { buildEventDetails } from '../data/eventDetails.js'
 
 import {
   initialFormData,
@@ -155,30 +157,43 @@ function CreateEventFooter() {
 }
 
 export default function CreateEventPage() {
+  const { id } = useParams()
+  const { activeUser, events } = useAppData()
+  if (id && activeUser?.role !== 'admin') return <div className="p-10 text-center">Admin access required.</div>
+  const event = id ? events.find((item) => item.id === String(id)) : null
+  if (id && !event) return <div className="p-10 text-center">Event not found. <Link to="/events">Browse all events</Link></div>
+  return <EventForm key={id || 'new'} editEvent={event} />
+}
+
+function EventForm({ editEvent }) {
   const navigate = useNavigate()
-  const { activeUser, saveEvent: savePublishedEvent, saveDraft: saveEventDraft } = useAppData()
-  const [savedDraft] = useState(() => getSavedDraft(activeUser?.id))
-  const eventIdRef = useRef(savedDraft?.id || `event-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  const { activeUser, saveEvent: savePublishedEvent, updateEvent, saveDraft: saveEventDraft } = useAppData()
+  const [savedDraft] = useState(() => editEvent ? null : getSavedDraft(activeUser?.id))
+  const eventIdRef = useRef(editEvent?.id || savedDraft?.id || `event-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  const categoryValues = { Concerts: 'concert', Comedy: 'comedy', Festivals: 'festival', 'Art & Theatre': 'theatre', Nightlife: 'nightlife', Sports: 'sports' }
+  const clock = editEvent?.time ? toIsoClock(editEvent.time) : ''
+  const editFields = editEvent ? { ...editEvent, eventTitle: editEvent.eventTitle || editEvent.title, category: categoryValues[editEvent.category] || editEvent.category, eventDate: editEvent.eventDate || editEvent.dateISO, eventStart: editEvent.eventStart || (clock ? `${clock.slice(0, 2)}:${clock.slice(2, 4)}` : '') } : null
 
   const [formData, setFormData] = useState(() => ({
     ...initialFormData,
-    ...savedDraft?.formData,
-    languages: Array.isArray(savedDraft?.formData?.languages)
-      ? savedDraft.formData.languages
+    ...(editFields || savedDraft?.formData),
+    languages: Array.isArray((editFields || savedDraft?.formData)?.languages)
+      ? (editFields || savedDraft.formData).languages
       : [...initialFormData.languages]
   }))
 
   const [ticketTiers, setTicketTiers] = useState(() =>
-    Array.isArray(savedDraft?.ticketTiers) && savedDraft.ticketTiers.length > 0
+    editEvent ? (editEvent.ticketTiers || buildEventDetails(editEvent).tiers) : Array.isArray(savedDraft?.ticketTiers) && savedDraft.ticketTiers.length > 0
       ? savedDraft.ticketTiers
       : initialTicketTiers.map((tier) => ({ ...tier }))
   )
 
-  const [heroPosterPreview, setHeroPosterPreview] = useState('')
+  const [heroPosterPreview, setHeroPosterPreview] = useState(editEvent?.image || '')
   const [heroPosterFile, setHeroPosterFile] = useState(null)
   const [heroPosterName, setHeroPosterName] = useState(
-    savedDraft?.heroPosterName || savedDraft?.squarePosterName || ''
+    editEvent?.heroPosterName || savedDraft?.heroPosterName || savedDraft?.squarePosterName || ''
   )
+  const initialValues = useRef({ formData, ticketTiers })
 
   const [errors, setErrors] = useState([])
   const [feedback, setFeedback] = useState('')
@@ -186,11 +201,11 @@ export default function CreateEventPage() {
 
   useEffect(() => {
     return () => {
-      if (heroPosterPreview) {
+      if (heroPosterPreview?.startsWith('blob:') && heroPosterFile) {
         URL.revokeObjectURL(heroPosterPreview)
       }
     }
-  }, [heroPosterPreview])
+  }, [heroPosterPreview, heroPosterFile])
 
   useEffect(() => {
     if (errors.length > 0) {
@@ -344,6 +359,14 @@ export default function CreateEventPage() {
       newErrors.push('Event title is required.')
     }
 
+    if (editEvent) {
+      ticketTiers.forEach((tier) => {
+        if (String(tier.price ?? '').trim() && (!Number.isFinite(Number(tier.price)) || Number(tier.price) < 0)) newErrors.push(`${tier.name}: enter a valid ticket price.`)
+        if (String(tier.quantity ?? '').trim() && (!Number.isInteger(Number(tier.quantity)) || Number(tier.quantity) < 1)) newErrors.push(`${tier.name}: enter a valid quantity.`)
+      })
+      return newErrors
+    }
+
     if (!formData.description.trim()) {
       newErrors.push('Full event description is required.')
     }
@@ -448,6 +471,18 @@ export default function CreateEventPage() {
 
     try {
 
+      if (editEvent) {
+        const changes = {}
+        Object.keys(initialFormData).forEach((key) => {
+          if (JSON.stringify(formData[key]) !== JSON.stringify(initialValues.current.formData[key])) changes[key] = formData[key]
+        })
+        if (JSON.stringify(ticketTiers) !== JSON.stringify(initialValues.current.ticketTiers)) changes.ticketTiers = ticketTiers
+        if (heroPosterFile) changes.heroPosterName = heroPosterName
+        await updateEvent(editEvent.id, changes, heroPosterFile)
+        navigate('/dashboard')
+        return
+      }
+
       const totalInventory = ticketTiers.reduce(
         (total, tier) => total + Number(tier.quantity),
         0
@@ -504,7 +539,7 @@ export default function CreateEventPage() {
 
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-extrabold sm:text-3xl">
-                Create & Publish New Event
+                {editEvent ? 'Edit Event' : 'Create & Publish New Event'}
               </h1>
             </div>
 
@@ -551,7 +586,7 @@ export default function CreateEventPage() {
 
             <EventSchedule
               formData={formData}
-              venues={venues}
+              venues={formData.venue && !venues.includes(formData.venue) ? [formData.venue, ...venues] : venues}
               onChange={handleChange}
             />
 
@@ -573,19 +608,19 @@ export default function CreateEventPage() {
             />
 
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-              <button
+              {!editEvent && <button
                 type="button"
                 onClick={saveDraft}
                 className="rounded-full border border-slate-200 bg-white px-6 py-3 font-semibold hover:bg-slate-100"
               >
                 Save Draft
-              </button>
+              </button>}
 
               <button
                 type="submit"
                 className="rounded-full bg-amber-400 px-6 py-3 font-bold text-slate-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
               >
-                Publish Now →
+                {editEvent ? 'Save Changes' : 'Publish Now →'}
               </button>
             </div>
           </form>

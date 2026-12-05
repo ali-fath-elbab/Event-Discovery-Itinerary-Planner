@@ -118,9 +118,9 @@ function getBookingAnalytics(bookings, events) {
   }
 }
 
-function AdminDashboardContent({ events, publishedEvents, bookings, analytics }) {
+function AdminDashboardContent({ events, bookings, analytics, deleteEvent }) {
   const bookingItems = bookings.items
-  const recentEvents = (publishedEvents.length ? publishedEvents : events).slice().reverse().slice(0, 5)
+  const recentEvents = events.slice().reverse()
   const recentBookings = [...bookingItems].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 5)
 
   return (
@@ -142,14 +142,16 @@ function AdminDashboardContent({ events, publishedEvents, bookings, analytics })
           </div>
           <div className="space-y-3">
             {recentEvents.map((event) => (
-              <Link key={event.id} to={`/events/${event.id}`} className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:shadow-md">
+              <div key={event.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:shadow-md">
                 <img src={event.image} alt="" className="h-16 w-20 rounded-xl object-cover" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold text-slate-950">{event.title}</span>
                   <span className="mt-1 block truncate text-xs text-gray-500">{event.venue} · {event.date}</span>
                 </span>
-                <span className="text-xs font-bold text-amber-700">View</span>
-              </Link>
+                <Link to={`/events/${event.id}`} className="text-xs font-bold text-amber-700">View</Link>
+                <Link to={`/events/${event.id}/edit`} className="text-xs font-bold text-slate-700">Edit</Link>
+                <button type="button" className="text-xs font-bold text-red-700" onClick={() => { if (window.confirm(`Delete “${event.title}”?`)) deleteEvent(event.id) }}>Delete</button>
+              </div>
             ))}
             {recentEvents.length === 0 && <p className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500">No published events yet.</p>}
           </div>
@@ -179,7 +181,7 @@ function AdminDashboardContent({ events, publishedEvents, bookings, analytics })
 
 export default function DashboardPage() {
   const navigate = useNavigate()
-  const { activeUser, users, events, publishedEvents, bookings: accountBookings, allBookings, savedEvents: accountSavedEvents } = useAppData()
+  const { activeUser, users, events, deleteEvent, bookings: accountBookings, allBookings, savedEvents: accountSavedEvents } = useAppData()
   const [selectedBooking, setSelectedBooking] = useState(null)
   const [notice, setNotice] = useState('')
   const isAdmin = activeUser?.role === 'admin'
@@ -223,7 +225,7 @@ export default function DashboardPage() {
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
         <DashboardHeader name={activeUser?.name} onPlanItinerary={() => navigate('/events')} />
         {isAdmin ? (
-          <AdminDashboardContent events={events} publishedEvents={publishedEvents} bookings={{ items: allBookings, usersCount: users.length }} analytics={analytics} />
+          <AdminDashboardContent events={events} deleteEvent={deleteEvent} bookings={{ items: allBookings, usersCount: users.length }} analytics={analytics} />
         ) : <>
         <RoleSummaryStats extraCard={{ icon: 'EGP', label: 'Total Spent', value: analytics.total, detail: 'Final confirmed amounts paid', detailClass: 'text-emerald-600' }} stats={[
           { icon: '▣', label: 'My Bookings', value: accountBookings.length, detail: accountBookings.length ? 'Confirmed in your account' : 'No bookings yet' },

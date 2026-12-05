@@ -232,7 +232,7 @@ function HomePage() {
       .filter(Boolean),
     [events],
   )
-  const featured = featuredEvents[featuredIndex] || featuredEvents[0]
+  const featured = featuredEvents[featuredIndex] || featuredEvents[0] || events[0]
   const moveFeatured = (step) => {
     setFeaturedIndex((current) => (current + step + featuredEvents.length) % featuredEvents.length)
   }

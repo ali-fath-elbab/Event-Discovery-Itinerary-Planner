@@ -15,6 +15,7 @@ const PREFS_KEY = 'entradaPreferences'
 const BOOKINGS_KEY = 'entradaBookings'
 const SAVED_KEY = 'entradaSavedEvents'
 const ITINERARY_KEY = 'entradaItineraries'
+const DELETED_EVENTS_KEY = 'entradaDeletedEventIds'
 
 const read = (key, fallback) => {
   try {
@@ -52,6 +53,7 @@ export function AppDataProvider({ children }) {
   })
   const [activeUser, setActiveUser] = useState(readActiveUser)
   const [storedEvents, setStoredEvents] = useState(() => read(EVENTS_KEY, []))
+  const [deletedEventIds, setDeletedEventIds] = useState(() => read(DELETED_EVENTS_KEY, []))
   const [profiles, setProfiles] = useState(() => read(PROFILES_KEY, {}))
   const [preferences, setPreferences] = useState(() => read(PREFS_KEY, {}))
   const [bookings, setBookings] = useState(() => read(BOOKINGS_KEY, []))
@@ -112,12 +114,12 @@ export function AppDataProvider({ children }) {
   const events = useMemo(() => {
     const byId = new Map(searchableEvents.map((event) => [String(event.id), normalizeEvent(event)]))
     storedEvents.filter((event) => event.status !== 'draft').forEach((event) => byId.set(String(event.id), normalizeEvent(event, imageUrls[event.id])))
-    return [...byId.values()]
-  }, [storedEvents, imageUrls])
-  const seedEvents = useMemo(() => searchableEvents.slice(0, 12).map((event) => normalizeEvent(event)), [])
+    return [...byId.values()].filter((event) => !deletedEventIds.includes(String(event.id)))
+  }, [storedEvents, imageUrls, deletedEventIds])
+  const seedEvents = useMemo(() => searchableEvents.map((event) => events.find((item) => item.id === String(event.id))).filter(Boolean), [events])
   const publishedEvents = useMemo(
-    () => storedEvents.filter((event) => event.status !== 'draft').map((event) => normalizeEvent(event, imageUrls[event.id])),
-    [storedEvents, imageUrls]
+    () => storedEvents.filter((event) => event.status !== 'draft' && !deletedEventIds.includes(String(event.id)) && !searchableEvents.some((seed) => String(seed.id) === String(event.id))).map((event) => normalizeEvent(event, imageUrls[event.id])),
+    [storedEvents, imageUrls, deletedEventIds]
   )
 
   async function registerAccount(details) {
@@ -208,6 +210,27 @@ export function AppDataProvider({ children }) {
     return record
   }
 
+  async function updateEvent(id, changes, imageBlob) {
+    if (activeUser?.role !== 'admin') throw new Error('Admin access required')
+    const original = events.find((event) => event.id === String(id))
+    if (!original) throw new Error('Event not found')
+    const imageRef = imageBlob ? `event:${id}:cover` : original.imageRef
+    if (imageBlob) await saveImageAsset(imageRef, imageBlob)
+    const record = { ...original, ...changes, id: String(id), imageRef }
+    if (changes.eventDate || changes.eventStart) delete record.dateLabel
+    if (changes.ticketTiers) delete record.priceValue
+    const next = [...storedEvents.filter((event) => String(event.id) !== String(id)), record]
+    write(EVENTS_KEY, next)
+    setStoredEvents(next)
+  }
+
+  function deleteEvent(id) {
+    if (activeUser?.role !== 'admin') throw new Error('Admin access required')
+    const next = [...new Set([...deletedEventIds, String(id)])]
+    write(DELETED_EVENTS_KEY, next)
+    setDeletedEventIds(next)
+  }
+
   function saveDraft(draft) {
     write(DRAFT_KEY, { ...draft, id: String(draft.id || stableId('draft')), creatorId: activeUser?.id || null, status: 'draft' })
   }
@@ -242,7 +265,7 @@ export function AppDataProvider({ children }) {
       : [...current, { userId: activeUser.id, eventId: event.id, event }])
   }
 
-  const value = { activeUser, users, events, seedEvents, publishedEvents, promoCodes: initialData.promoCodes, bookings: bookings.filter((item) => item.userId === activeUser?.id), allBookings: bookings, savedEvents: savedEvents.filter((item) => item.userId === activeUser?.id), itineraries: itineraries.filter((item) => item.userId === activeUser?.id), profile: profiles[activeUser?.id] || null, preferences: preferences[activeUser?.id] || null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
+  const value = { activeUser, users, events, seedEvents, publishedEvents, promoCodes: initialData.promoCodes, bookings: bookings.filter((item) => item.userId === activeUser?.id), allBookings: bookings, savedEvents: savedEvents.filter((item) => item.userId === activeUser?.id), itineraries: itineraries.filter((item) => item.userId === activeUser?.id), profile: profiles[activeUser?.id] || null, preferences: preferences[activeUser?.id] || null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, updateEvent, deleteEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
 }
 

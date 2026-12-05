@@ -62,6 +62,7 @@ export default function AppRouter() {
           <Route path="/" element={<HomePage />} />
           <Route path="/events" element={<AllEventsPage />} />
           <Route path="/events/:id" element={<EventDetailsRoute />} />
+          <Route path="/events/:id/edit" element={<CreateEventPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/create-event" element={<CreateEventPage />} />
