@@ -17,7 +17,7 @@ const SAVED_KEY = 'entradaSavedEvents'
 const ITINERARY_KEY = 'entradaItineraries'
 const DELETED_EVENTS_KEY = 'entradaDeletedEventIds'
 
-const read = (key, fallback) => {
+function read(key, fallback) {
   try {
     const value = JSON.parse(localStorage.getItem(key))
     return value ?? fallback
@@ -26,7 +26,7 @@ const read = (key, fallback) => {
   }
 }
 
-const readActiveUser = () => {
+function readActiveUser() {
   try {
     return JSON.parse(sessionStorage.getItem(ACTIVE_KEY) || localStorage.getItem(ACTIVE_KEY) || 'null')
   } catch {
@@ -34,10 +34,16 @@ const readActiveUser = () => {
   }
 }
 
-const write = (key, value) => localStorage.setItem(key, JSON.stringify(value))
+function write(key, value) {
+  localStorage.setItem(key, JSON.stringify(value))
+}
 
 function stableId(prefix) {
-  return `${prefix}-${crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`
+  let id = crypto.randomUUID?.()
+  if (!id) {
+    id = `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  }
+  return `${prefix}-${id}`
 }
 
 async function hashPassword(password) {
@@ -49,7 +55,11 @@ async function hashPassword(password) {
 export function AppDataProvider({ children }) {
   const [users, setUsers] = useState(() => {
     const current = read(USERS_KEY, [])
-    return current.some((user) => user.email === initialData.demoAdmin.email) ? current : [...current, initialData.demoAdmin]
+    const hasAdmin = current.some((user) => user.email === initialData.demoAdmin.email)
+    if (hasAdmin) {
+      return current
+    }
+    return [...current, initialData.demoAdmin]
   })
   const [activeUser, setActiveUser] = useState(readActiveUser)
   const [authReady, setAuthReady] = useState(false)
@@ -69,9 +79,12 @@ export function AppDataProvider({ children }) {
       for (const user of users) {
         if (!user?.email) continue
         const role = user.role || (user.email.toLowerCase() === initialData.demoAdmin.email ? 'admin' : 'user')
-        if (user.passwordHash) nextUsers.push({ ...user, id: String(user.id || stableId('user')), role })
-        else if (user.password) nextUsers.push({ ...user, id: String(user.id || stableId('user')), passwordHash: await hashPassword(user.password), password: undefined, role })
-        else nextUsers.push({ ...user, id: String(user.id || stableId('user')), role })
+        const updatedUser = { ...user, id: String(user.id || stableId('user')), role }
+        if (!user.passwordHash && user.password) {
+          updatedUser.passwordHash = await hashPassword(user.password)
+          updatedUser.password = undefined
+        }
+        nextUsers.push(updatedUser)
       }
       if (!nextUsers.some((user) => user.email === initialData.demoAdmin.email)) nextUsers.push(initialData.demoAdmin)
       if (cancelled) return
@@ -90,7 +103,13 @@ export function AppDataProvider({ children }) {
       write(EVENTS_KEY, migratedEvents)
       setStoredEvents(migratedEvents)
     }
-    migrate().catch(() => { if (!cancelled) setActiveUser(null) }).finally(() => { if (!cancelled) setAuthReady(true) })
+    migrate()
+      .catch(() => {
+        if (!cancelled) setActiveUser(null)
+      })
+      .finally(() => {
+        if (!cancelled) setAuthReady(true)
+      })
     return () => { cancelled = true }
   }, [])
 
@@ -123,8 +142,15 @@ export function AppDataProvider({ children }) {
   }, [storedEvents])
 
   const events = useMemo(() => {
-    const byId = new Map(publicSeedEvents.map((event) => [String(event.id), normalizeEvent(event)]))
-    storedEvents.filter((event) => event.status !== 'draft').forEach((event) => byId.set(String(event.id), normalizeEvent(event, imageUrls[event.id])))
+    const byId = new Map()
+    for (const event of publicSeedEvents) {
+      byId.set(String(event.id), normalizeEvent(event))
+    }
+    for (const event of storedEvents) {
+      if (event.status !== 'draft') {
+        byId.set(String(event.id), normalizeEvent(event, imageUrls[event.id]))
+      }
+    }
     return [...byId.values()].filter((event) => !deletedEventIds.includes(String(event.id)))
   }, [storedEvents, imageUrls, deletedEventIds])
   const seedEvents = useMemo(() => publicSeedEvents.map((event) => events.find((item) => item.id === String(event.id))).filter(Boolean), [events])
@@ -139,13 +165,24 @@ export function AppDataProvider({ children }) {
     const event = events.find((item) => item.id === eventId)
     if (event) return event
     const legacy = searchableEvents.find((item) => String(item.id) === eventId)
-    return legacy ? normalizeEvent(legacy) : null
+    if (legacy) {
+      return normalizeEvent(legacy)
+    }
+    return null
   }
 
   async function registerAccount(details) {
     const email = details.email.trim().toLowerCase()
     if (users.some((user) => user.email.toLowerCase() === email)) throw new Error('An account with this email already exists')
-    const user = { id: stableId('user'), name: details.fullName.trim(), email, countryCode: details.countryCode, phone: details.phone.trim(), passwordHash: await hashPassword(details.password), role: 'user' }
+    const user = {
+      id: stableId('user'),
+      name: details.fullName.trim(),
+      email,
+      countryCode: details.countryCode,
+      phone: details.phone.trim(),
+      passwordHash: await hashPassword(details.password),
+      role: 'user',
+    }
     const next = [...users, user]
     write(USERS_KEY, next)
     setUsers(next)
@@ -196,8 +233,7 @@ export function AppDataProvider({ children }) {
     const nextSavedEvents = savedEvents.filter((item) => item.userId !== accountId)
     const nextItineraries = itineraries.filter((item) => item.userId !== accountId)
 
-    let draft = null
-    try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null') } catch { draft = null }
+    const draft = read(DRAFT_KEY, null)
     if (draft?.creatorId === accountId) localStorage.removeItem(DRAFT_KEY)
 
     await Promise.all([
@@ -225,7 +261,13 @@ export function AppDataProvider({ children }) {
     const id = String(event.id || stableId('event'))
     const imageRef = imageBlob ? `event:${id}:cover` : event.imageRef
     if (imageBlob) await saveImageAsset(imageRef, imageBlob)
-    const record = { ...event, id, imageRef, creatorId: event.creatorId || activeUser?.id || null, status: 'published' }
+    const record = {
+      ...event,
+      id,
+      imageRef,
+      creatorId: event.creatorId || activeUser?.id || null,
+      status: 'published',
+    }
     const next = [...storedEvents.filter((item) => String(item.id) !== id), record]
     write(EVENTS_KEY, next)
     setStoredEvents(next)
@@ -284,12 +326,47 @@ export function AppDataProvider({ children }) {
 
   function toggleSavedEvent(event) {
     if (!activeUser) throw new Error('Please sign in first.')
-    setSavedEvents((current) => current.some((item) => item.userId === activeUser.id && String(item.eventId) === String(event.id))
-      ? current.filter((item) => !(item.userId === activeUser.id && String(item.eventId) === String(event.id)))
-      : [...current, { userId: activeUser.id, eventId: event.id, event }])
+    setSavedEvents((current) => {
+      const isSaved = current.some((item) => {
+        return item.userId === activeUser.id && String(item.eventId) === String(event.id)
+      })
+      if (isSaved) {
+        return current.filter((item) => {
+          return !(item.userId === activeUser.id && String(item.eventId) === String(event.id))
+        })
+      }
+      return [...current, { userId: activeUser.id, eventId: event.id, event }]
+    })
   }
 
-  const value = { activeUser, authReady, users: activeUser?.role === 'admin' ? users : [], events, seedEvents, publishedEvents, getEventById, promoCodes: initialData.promoCodes, bookings: bookings.filter((item) => activeUser && item.userId === activeUser.id), allBookings: activeUser?.role === 'admin' ? bookings : [], savedEvents: savedEvents.filter((item) => activeUser && item.userId === activeUser.id), itineraries: itineraries.filter((item) => activeUser && item.userId === activeUser.id), profile: activeUser ? profiles[activeUser.id] || null : null, preferences: activeUser ? preferences[activeUser.id] || null : null, registerAccount, loginAccount, logout, deleteAccount, saveEvent, updateEvent, deleteEvent, saveDraft, updateProfile, updatePreferences, confirmBooking, toggleSavedEvent }
+  const value = {
+    activeUser,
+    authReady,
+    users: activeUser?.role === 'admin' ? users : [],
+    events,
+    seedEvents,
+    publishedEvents,
+    getEventById,
+    promoCodes: initialData.promoCodes,
+    bookings: bookings.filter((item) => activeUser && item.userId === activeUser.id),
+    allBookings: activeUser?.role === 'admin' ? bookings : [],
+    savedEvents: savedEvents.filter((item) => activeUser && item.userId === activeUser.id),
+    itineraries: itineraries.filter((item) => activeUser && item.userId === activeUser.id),
+    profile: activeUser ? profiles[activeUser.id] || null : null,
+    preferences: activeUser ? preferences[activeUser.id] || null : null,
+    registerAccount,
+    loginAccount,
+    logout,
+    deleteAccount,
+    saveEvent,
+    updateEvent,
+    deleteEvent,
+    saveDraft,
+    updateProfile,
+    updatePreferences,
+    confirmBooking,
+    toggleSavedEvent,
+  }
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
 }
 
