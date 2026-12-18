@@ -1,7 +1,9 @@
 import TicketTierCard from './TicketTierCard'
+import FieldError from './FieldError'
 
 export default function EventTicketSection({
   ticketTiers,
+  fieldErrors = {},
   onTierChange,
   onAddTier,
   onRemoveTier,
@@ -36,6 +38,10 @@ export default function EventTicketSection({
           />
         ))}
       </div>
+      <FieldError
+        id="ticket-tiers-error"
+        message={fieldErrors.ticketTiers?.join(' ')}
+      />
 
       <button
         type="button"

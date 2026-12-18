@@ -1,8 +1,9 @@
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import { formatEventDate } from '../utils/formatters.js'
 import { MaterialIcon } from './Icon.jsx'
 
-export default function EventCard({ event, viewMode = 'grid' }) {
+function EventCard({ event, viewMode = 'grid', isSaved = false, onToggleSave }) {
   const isList = viewMode === 'list'
   const hasSeparateUnit = !event.priceValue.startsWith('EGP')
   const dateLabel = event.dateLabel ?? formatEventDate(event.dateISO, event.time)
@@ -39,6 +40,28 @@ export default function EventCard({ event, viewMode = 'grid' }) {
         >
           {event.badge}
         </p>
+        {onToggleSave && (
+          <button
+            type="button"
+            onClick={() => onToggleSave(event)}
+            aria-label={
+              isSaved
+                ? `Remove ${event.title} from itinerary`
+                : `Save ${event.title} to itinerary`
+            }
+            aria-pressed={isSaved}
+            className={`absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full shadow-sm transition ${
+              isSaved
+                ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                : 'bg-white/95 text-slate-800 hover:bg-white'
+            }`}
+          >
+            <MaterialIcon
+              name={isSaved ? 'bookmark' : 'bookmark_border'}
+              className="text-lg"
+            />
+          </button>
+        )}
         <p className="absolute bottom-3 left-3 rounded-full bg-slate-900/90 px-3 py-1 text-[11px] font-medium text-white">
           {dateLabel}
         </p>
@@ -86,3 +109,5 @@ export default function EventCard({ event, viewMode = 'grid' }) {
     </article>
   )
 }
+
+export default memo(EventCard)

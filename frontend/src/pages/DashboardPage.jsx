@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import AttendanceChart from '../components/dashboard/AttendanceChart.jsx'
 import CategoryChart from '../components/dashboard/CategoryChart.jsx'
 import RoleSummaryStats from '../components/dashboard/RoleSummaryStats.jsx'
+import ConfirmModal from '../components/ConfirmModal.jsx'
 import TicketModal from '../components/dashboard/TicketModal.jsx'
 import UpcomingBookings from '../components/dashboard/UpcomingBookings.jsx'
 import { formatBookingForDashboard } from '../data/bookingCatalog.js'
@@ -122,7 +123,7 @@ function getBookingAnalytics(bookings, events) {
   }
 }
 
-function AdminDashboardContent({ events, bookings, analytics, deleteEvent }) {
+function AdminDashboardContent({ events, bookings, analytics, onRequestDelete }) {
   const bookingItems = bookings.items
   const recentEvents = events.slice().reverse()
   const recentBookings = [...bookingItems]
@@ -222,10 +223,7 @@ function AdminDashboardContent({ events, bookings, analytics, deleteEvent }) {
                 <button
                   type="button"
                   className="text-xs font-bold text-red-700"
-                  onClick={() => {
-                    if (window.confirm(`Delete “${event.title}”?`))
-                      deleteEvent(event.id)
-                  }}
+                  onClick={() => onRequestDelete(event)}
                 >
                   Delete
                 </button>
@@ -291,6 +289,7 @@ export default function DashboardPage() {
     savedEvents: accountSavedEvents,
   } = useAppData()
   const [selectedBooking, setSelectedBooking] = useState(null)
+  const [pendingDelete, setPendingDelete] = useState(null)
   const [notice, setNotice] = useState('')
   const isAdmin = activeUser?.role === 'admin'
   const dashboardBookings = useMemo(
@@ -343,7 +342,7 @@ export default function DashboardPage() {
         {isAdmin ? (
           <AdminDashboardContent
             events={events}
-            deleteEvent={deleteEvent}
+            onRequestDelete={setPendingDelete}
             bookings={{ items: allBookings, usersCount: users.length }}
             analytics={analytics}
           />
@@ -418,6 +417,17 @@ export default function DashboardPage() {
       <TicketModal
         booking={selectedBooking}
         onClose={() => setSelectedBooking(null)}
+      />
+      <ConfirmModal
+        open={Boolean(pendingDelete)}
+        title="Delete event"
+        message={`Delete “${pendingDelete?.title ?? ''}”? This removes it from the shared catalog.`}
+        confirmLabel="Delete"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={async () => {
+          await deleteEvent(pendingDelete.id)
+          setPendingDelete(null)
+        }}
       />
       {notice && (
         <div

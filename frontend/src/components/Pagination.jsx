@@ -9,9 +9,11 @@ export default function Pagination({
   end,
   total,
 }) {
+  const windowSize = Math.min(4, totalPages)
+  const startPage = Math.max(1, Math.min(page - 1, totalPages - windowSize + 1))
   const visiblePages = Array.from(
-    { length: Math.min(4, totalPages) },
-    (_, index) => index + 1,
+    { length: windowSize },
+    (_, index) => startPage + index,
   )
 
   return (

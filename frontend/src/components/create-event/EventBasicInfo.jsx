@@ -1,6 +1,9 @@
+import FieldError from './FieldError'
+
 export default function EventBasicInfo({
   formData,
   categories,
+  fieldErrors = {},
   onChange,
   onLanguageChange,
 }) {
@@ -37,8 +40,11 @@ export default function EventBasicInfo({
             onChange={onChange}
             placeholder="Enter your event title"
             maxLength={100}
+            aria-invalid={Boolean(fieldErrors.eventTitle)}
+            aria-describedby={fieldErrors.eventTitle ? 'event-title-error' : undefined}
             className="w-full rounded-full bg-slate-100 px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           />
+          <FieldError id="event-title-error" message={fieldErrors.eventTitle} />
         </div>
 
         <fieldset>
@@ -101,8 +107,11 @@ export default function EventBasicInfo({
             value={formData.description}
             onChange={onChange}
             placeholder="Describe your event, performers, activities, and what attendees can expect."
+            aria-invalid={Boolean(fieldErrors.description)}
+            aria-describedby={fieldErrors.description ? 'description-error' : undefined}
             className="w-full resize-y rounded-xl bg-slate-100 px-4 py-3 text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           />
+          <FieldError id="description-error" message={fieldErrors.description} />
 
           <p className="mt-2 text-xs text-slate-500">
             Describe the event clearly so attendees know what to expect.

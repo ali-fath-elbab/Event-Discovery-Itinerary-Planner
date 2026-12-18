@@ -1,6 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import initialData from '../data/initialData.json'
-import { searchableEvents } from '../data/events.js'
 import { normalizeEvent, publicSeedEvents } from '../data/eventCatalog.js'
 import {
   readImageAsset,
@@ -8,6 +15,14 @@ import {
   fileToObjectUrl,
 } from '../data/imageStorage.js'
 import { deleteProfileImage } from '../components/profile/profileImageStorage.js'
+import {
+  createEventApi,
+  deleteEventApi,
+  fetchEvents,
+  toggleAttendingEventApi,
+  toggleSavedEventApi,
+  updateEventApi,
+} from '../services/eventsApi.js'
 
 const AppDataContext = createContext(null)
 const USERS_KEY = 'entradaUsers'
@@ -18,6 +33,7 @@ const PROFILES_KEY = 'entradaProfiles'
 const PREFS_KEY = 'entradaPreferences'
 const BOOKINGS_KEY = 'entradaBookings'
 const SAVED_KEY = 'entradaSavedEvents'
+const ATTENDING_KEY = 'entradaAttendingEvents'
 const ITINERARY_KEY = 'entradaItineraries'
 const DELETED_EVENTS_KEY = 'entradaDeletedEventIds'
 
@@ -75,16 +91,73 @@ export function AppDataProvider({ children }) {
   })
   const [activeUser, setActiveUser] = useState(readActiveUser)
   const [authReady, setAuthReady] = useState(false)
+  const [remoteSeedEvents, setRemoteSeedEvents] = useState(publicSeedEvents)
+  const [eventsLoading, setEventsLoading] = useState(true)
+  const [eventsError, setEventsError] = useState(null)
   const [storedEvents, setStoredEvents] = useState(() => read(EVENTS_KEY, []))
   const [deletedEventIds, setDeletedEventIds] = useState(() =>
-    read(DELETED_EVENTS_KEY, []),
+    read(DELETED_EVENTS_KEY, []).map(String),
   )
   const [profiles, setProfiles] = useState(() => read(PROFILES_KEY, {}))
   const [preferences, setPreferences] = useState(() => read(PREFS_KEY, {}))
   const [bookings, setBookings] = useState(() => read(BOOKINGS_KEY, []))
   const [savedEvents, setSavedEvents] = useState(() => read(SAVED_KEY, []))
+  const [attendingEvents, setAttendingEvents] = useState(() =>
+    read(ATTENDING_KEY, []),
+  )
   const [itineraries, setItineraries] = useState(() => read(ITINERARY_KEY, []))
   const [imageUrls, setImageUrls] = useState({})
+  const [toast, setToast] = useState(null)
+  const toastTimerRef = useRef(null)
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current)
+      toastTimerRef.current = null
+    }
+    setToast(null)
+  }, [])
+
+  const showToast = useCallback((message, type = 'info') => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current)
+    }
+    setToast({ message, type })
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null)
+      toastTimerRef.current = null
+    }, 3500)
+  }, [])
+
+  const reloadEvents = useCallback(async (signal) => {
+    setEventsLoading(true)
+    setEventsError(null)
+    try {
+      const data = await fetchEvents({ signal })
+      if (!signal?.aborted) {
+        setRemoteSeedEvents(data)
+      }
+    } catch (error) {
+      if (error.name === 'AbortError' || signal?.aborted) return
+      setEventsError(error.message || 'Unable to load events.')
+    } finally {
+      if (!signal?.aborted) {
+        setEventsLoading(false)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    reloadEvents(controller.signal)
+    return () => controller.abort()
+  }, [reloadEvents])
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -165,6 +238,9 @@ export function AppDataProvider({ children }) {
     write(SAVED_KEY, savedEvents)
   }, [savedEvents])
   useEffect(() => {
+    write(ATTENDING_KEY, attendingEvents)
+  }, [attendingEvents])
+  useEffect(() => {
     write(ITINERARY_KEY, itineraries)
   }, [itineraries])
 
@@ -197,15 +273,21 @@ export function AppDataProvider({ children }) {
       }))
   }, [activeUser, authReady])
 
+  const imageSources = useMemo(() => {
+    const byId = new Map()
+    for (const event of [...remoteSeedEvents, ...storedEvents]) {
+      if (event.imageRef) byId.set(String(event.id), event)
+    }
+    return [...byId.values()]
+  }, [remoteSeedEvents, storedEvents])
+
   useEffect(() => {
     let cancelled = false
     Promise.all(
-      storedEvents
-        .filter((event) => event.imageRef)
-        .map(async (event) => {
-          const blob = await readImageAsset(event.imageRef).catch(() => null)
-          return [event.id, fileToObjectUrl(blob)]
-        }),
+      imageSources.map(async (event) => {
+        const blob = await readImageAsset(event.imageRef).catch(() => null)
+        return [event.id, fileToObjectUrl(blob)]
+      }),
     ).then((entries) => {
       if (cancelled) return
       setImageUrls((current) => ({
@@ -216,12 +298,12 @@ export function AppDataProvider({ children }) {
     return () => {
       cancelled = true
     }
-  }, [storedEvents])
+  }, [imageSources])
 
   const events = useMemo(() => {
     const byId = new Map()
-    for (const event of publicSeedEvents) {
-      byId.set(String(event.id), normalizeEvent(event))
+    for (const event of remoteSeedEvents) {
+      byId.set(String(event.id), normalizeEvent(event, imageUrls[event.id]))
     }
     for (const event of storedEvents) {
       if (event.status !== 'draft') {
@@ -231,21 +313,21 @@ export function AppDataProvider({ children }) {
     return [...byId.values()].filter(
       (event) => !deletedEventIds.includes(String(event.id)),
     )
-  }, [storedEvents, imageUrls, deletedEventIds])
+  }, [remoteSeedEvents, storedEvents, imageUrls, deletedEventIds])
+  const seedIds = useMemo(
+    () => new Set(publicSeedEvents.map((event) => String(event.id))),
+    [],
+  )
   const seedEvents = useMemo(
     () =>
       publicSeedEvents
-        .map((event) => events.find((item) => item.id === String(event.id)))
+        .map((seed) => events.find((item) => item.id === String(seed.id)))
         .filter(Boolean),
     [events],
   )
   const publishedEvents = useMemo(
-    () =>
-      events.filter(
-        (event) =>
-          !publicSeedEvents.some((seed) => String(seed.id) === String(event.id)),
-      ),
-    [events],
+    () => events.filter((event) => !seedIds.has(String(event.id))),
+    [events, seedIds],
   )
 
   function getEventById(id) {
@@ -253,7 +335,7 @@ export function AppDataProvider({ children }) {
     if (deletedEventIds.includes(eventId)) return null
     const event = events.find((item) => item.id === eventId)
     if (event) return event
-    const legacy = searchableEvents.find((item) => String(item.id) === eventId)
+    const legacy = publicSeedEvents.find((item) => String(item.id) === eventId)
     if (legacy) {
       return normalizeEvent(legacy)
     }
@@ -339,6 +421,9 @@ export function AppDataProvider({ children }) {
     delete nextProfiles[accountId]
     delete nextPreferences[accountId]
     const nextSavedEvents = savedEvents.filter((item) => item.userId !== accountId)
+    const nextAttendingEvents = attendingEvents.filter(
+      (item) => item.userId !== accountId,
+    )
     const nextItineraries = itineraries.filter((item) => item.userId !== accountId)
 
     const draft = read(DRAFT_KEY, null)
@@ -353,6 +438,7 @@ export function AppDataProvider({ children }) {
     write(PROFILES_KEY, nextProfiles)
     write(PREFS_KEY, nextPreferences)
     write(SAVED_KEY, nextSavedEvents)
+    write(ATTENDING_KEY, nextAttendingEvents)
     write(ITINERARY_KEY, nextItineraries)
     localStorage.removeItem(ACTIVE_KEY)
     sessionStorage.removeItem(ACTIVE_KEY)
@@ -360,6 +446,7 @@ export function AppDataProvider({ children }) {
     setProfiles(nextProfiles)
     setPreferences(nextPreferences)
     setSavedEvents(nextSavedEvents)
+    setAttendingEvents(nextAttendingEvents)
     setItineraries(nextItineraries)
     setActiveUser(null)
   }
@@ -376,11 +463,17 @@ export function AppDataProvider({ children }) {
       creatorId: event.creatorId || activeUser?.id || null,
       status: 'published',
     }
-    const next = [...storedEvents.filter((item) => String(item.id) !== id), record]
-    write(EVENTS_KEY, next)
+    const created = await createEventApi(record)
+    const next = [
+      ...storedEvents.filter((item) => String(item.id) !== id),
+      { ...created, imageRef: record.imageRef },
+    ]
     setStoredEvents(next)
+    write(EVENTS_KEY, next)
+    await reloadEvents()
     window.dispatchEvent(new Event('entrada-events-updated'))
-    return record
+    showToast('Event published successfully.', 'success')
+    return created
   }
 
   async function updateEvent(id, changes, imageBlob) {
@@ -392,19 +485,30 @@ export function AppDataProvider({ children }) {
     const record = { ...original, ...changes, id: String(id), imageRef }
     if (changes.eventDate || changes.eventStart) delete record.dateLabel
     if (changes.ticketTiers) delete record.priceValue
+    const updated = await updateEventApi(id, record)
     const next = [
       ...storedEvents.filter((event) => String(event.id) !== String(id)),
-      record,
+      { ...updated, imageRef: record.imageRef },
     ]
-    write(EVENTS_KEY, next)
     setStoredEvents(next)
+    write(EVENTS_KEY, next)
+    await reloadEvents()
+    showToast('Event updated successfully.', 'success')
   }
 
-  function deleteEvent(id) {
+  async function deleteEvent(id) {
     if (activeUser?.role !== 'admin') throw new Error('Admin access required')
-    const next = [...new Set([...deletedEventIds, String(id)])]
-    write(DELETED_EVENTS_KEY, next)
-    setDeletedEventIds(next)
+    try {
+      const deletedIds = await deleteEventApi(id)
+      setDeletedEventIds(deletedIds)
+      write(DELETED_EVENTS_KEY, deletedIds)
+      await reloadEvents()
+      showToast('Event deleted from catalog.', 'success')
+      return true
+    } catch (error) {
+      showToast(error.message || 'Could not delete event.', 'error')
+      return false
+    }
   }
 
   function saveDraft(draft) {
@@ -446,24 +550,26 @@ export function AppDataProvider({ children }) {
     return record
   }
 
-  function toggleSavedEvent(event) {
+  async function toggleSavedEvent(event) {
     if (!activeUser) throw new Error('Please sign in first.')
-    setSavedEvents((current) => {
-      const isSaved = current.some((item) => {
-        return (
-          item.userId === activeUser.id && String(item.eventId) === String(event.id)
-        )
-      })
-      if (isSaved) {
-        return current.filter((item) => {
-          return !(
-            item.userId === activeUser.id &&
-            String(item.eventId) === String(event.id)
-          )
-        })
-      }
-      return [...current, { userId: activeUser.id, eventId: event.id, event }]
-    })
+    const { saved, items } = await toggleSavedEventApi(
+      activeUser.id,
+      event,
+      savedEvents,
+    )
+    setSavedEvents(items)
+    return saved
+  }
+
+  async function toggleAttendingEvent(event) {
+    if (!activeUser) throw new Error('Please sign in first.')
+    const { attending, items } = await toggleAttendingEventApi(
+      activeUser.id,
+      event,
+      attendingEvents,
+    )
+    setAttendingEvents(items)
+    return attending
   }
 
   const value = {
@@ -471,6 +577,10 @@ export function AppDataProvider({ children }) {
     authReady,
     users: activeUser?.role === 'admin' ? users : [],
     events,
+    eventsLoading,
+    eventsError,
+    deletedEventIds,
+    reloadEvents,
     seedEvents,
     publishedEvents,
     getEventById,
@@ -480,11 +590,17 @@ export function AppDataProvider({ children }) {
     savedEvents: savedEvents.filter(
       (item) => activeUser && item.userId === activeUser.id,
     ),
+    attendingEvents: attendingEvents.filter(
+      (item) => activeUser && item.userId === activeUser.id,
+    ),
     itineraries: itineraries.filter(
       (item) => activeUser && item.userId === activeUser.id,
     ),
     profile: activeUser ? profiles[activeUser.id] || null : null,
     preferences: activeUser ? preferences[activeUser.id] || null : null,
+    toast,
+    showToast,
+    dismissToast,
     registerAccount,
     loginAccount,
     logout,
@@ -497,6 +613,7 @@ export function AppDataProvider({ children }) {
     updatePreferences,
     confirmBooking,
     toggleSavedEvent,
+    toggleAttendingEvent,
   }
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
 }

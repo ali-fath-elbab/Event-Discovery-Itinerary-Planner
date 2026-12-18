@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toIsoClock } from '../utils/formatters.js'
 import { buildEventDetails } from '../data/eventDetails.js'
@@ -218,6 +218,8 @@ function EventForm({ editEvent }) {
   const navigate = useNavigate()
   const {
     activeUser,
+    events,
+    deletedEventIds,
     saveEvent: savePublishedEvent,
     updateEvent,
     saveDraft: saveEventDraft,
@@ -225,11 +227,16 @@ function EventForm({ editEvent }) {
   const [savedDraft] = useState(() =>
     editEvent ? null : getSavedDraft(activeUser?.id),
   )
-  const eventIdRef = useRef(
-    editEvent?.id ||
-      savedDraft?.id ||
-      `event-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  const nextEventId = String(
+    [...events.map((event) => event.id), ...deletedEventIds].reduce(
+      (max, id) => {
+        const numericId = Number(id)
+        return Number.isFinite(numericId) ? Math.max(max, numericId) : max
+      },
+      0,
+    ) + 1,
   )
+  const eventIdRef = useRef(editEvent?.id || savedDraft?.id || nextEventId)
   const categoryValues = {
     Concerts: 'concert',
     Comedy: 'comedy',
@@ -269,6 +276,7 @@ function EventForm({ editEvent }) {
 
   const [heroPosterPreview, setHeroPosterPreview] = useState(editEvent?.image || '')
   const [heroPosterFile, setHeroPosterFile] = useState(null)
+  const [heroPosterDataUrl, setHeroPosterDataUrl] = useState('')
   const [heroPosterName, setHeroPosterName] = useState(
     editEvent?.heroPosterName ||
       savedDraft?.heroPosterName ||
@@ -278,6 +286,26 @@ function EventForm({ editEvent }) {
   const initialValues = useRef({ formData, ticketTiers })
 
   const [errors, setErrors] = useState([])
+  const fieldErrors = useMemo(
+    () => ({
+      eventTitle: errors.find((error) => error.includes('Event title')),
+      description: errors.find((error) => error.includes('description')),
+      eventDate: errors.find((error) => error.includes('Event date')),
+      doorsOpen: errors.find((error) => error.includes('Doors open')),
+      eventEnd: errors.find((error) => error.includes('end time')),
+      eventStart: errors.find(
+        (error) => error.includes('start time') && !error.includes('end time'),
+      ),
+      venue: errors.find((error) => error.includes('Cairo venue')),
+      organizerName: errors.find((error) => error.includes('Organizer name')),
+      organizerEmail: errors.find((error) => error.includes('organizer email')),
+      legalConfirmation: errors.find((error) => error.includes('legal')),
+      ticketTiers: errors.filter((error) =>
+        /tier|price|quantity/i.test(error),
+      ),
+    }),
+    [errors],
+  )
   const [feedback, setFeedback] = useState('')
   const [feedbackType, setFeedbackType] = useState('success')
 
@@ -348,7 +376,7 @@ function EventForm({ editEvent }) {
     setTicketTiers((previous) => previous.filter((tier) => tier.id !== tierId))
   }
 
-  function handlePosterChange(event) {
+  async function handlePosterChange(event) {
     const file = event.target.files?.[0]
 
     if (!file) {
@@ -364,10 +392,24 @@ function EventForm({ editEvent }) {
       return
     }
 
+    if (file.size > 1500000) {
+      setFeedback('Please choose an image smaller than 1.5 MB.')
+      setFeedbackType('error')
+      event.target.value = ''
+      return
+    }
+
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result))
+      reader.onerror = () => reject(new Error('Could not read image'))
+      reader.readAsDataURL(file)
+    })
+
+    setHeroPosterDataUrl(dataUrl)
     setHeroPosterName(file.name)
     setHeroPosterFile(file)
     setHeroPosterPreview(URL.createObjectURL(file))
-
     setFeedback('Image selected successfully.')
     setFeedbackType('success')
   }
@@ -575,7 +617,10 @@ function validateForm() {
           JSON.stringify(initialValues.current.ticketTiers)
         )
           changes.ticketTiers = ticketTiers
-        if (heroPosterFile) changes.heroPosterName = heroPosterName
+        if (heroPosterFile) {
+          changes.heroPosterName = heroPosterName
+          if (heroPosterDataUrl) changes.image = heroPosterDataUrl
+        }
         await updateEvent(editEvent.id, changes, heroPosterFile)
         navigate('/dashboard')
         return
@@ -602,6 +647,7 @@ function validateForm() {
         totalInventory,
         grossRevenue,
         heroPosterName,
+        image: heroPosterDataUrl,
         status: 'pending-review',
         createdAt: new Date().toISOString(),
       }
@@ -673,6 +719,7 @@ function validateForm() {
             <EventBasicInfo
               formData={formData}
               categories={categories}
+              fieldErrors={fieldErrors}
               onChange={handleChange}
               onLanguageChange={handleLanguageChange}
             />
@@ -685,10 +732,12 @@ function validateForm() {
                   : venues
               }
               onChange={handleChange}
+              fieldErrors={fieldErrors}
             />
 
             <EventTicketSection
               ticketTiers={ticketTiers}
+              fieldErrors={fieldErrors}
               onTierChange={handleTierChange}
               onAddTier={addTicketTier}
               onRemoveTier={removeTicketTier}
@@ -699,7 +748,11 @@ function validateForm() {
               onPosterChange={handlePosterChange}
             />
 
-            <EventOrganizerSection formData={formData} onChange={handleChange} />
+            <EventOrganizerSection
+              formData={formData}
+              fieldErrors={fieldErrors}
+              onChange={handleChange}
+            />
 
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
               {!editEvent && (

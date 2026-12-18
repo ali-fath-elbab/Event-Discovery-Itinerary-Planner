@@ -1,4 +1,10 @@
-export default function EventOrganizerSection({ formData, onChange }) {
+import FieldError from './FieldError'
+
+export default function EventOrganizerSection({
+  formData,
+  fieldErrors = {},
+  onChange,
+}) {
   return (
     <section
       id="payout-legal"
@@ -25,7 +31,15 @@ export default function EventOrganizerSection({ formData, onChange }) {
             name="organizerName"
             value={formData.organizerName}
             onChange={onChange}
+            aria-invalid={Boolean(fieldErrors.organizerName)}
+            aria-describedby={
+              fieldErrors.organizerName ? 'organizer-name-error' : undefined
+            }
             className="w-full rounded-full bg-slate-100 px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          />
+          <FieldError
+            id="organizer-name-error"
+            message={fieldErrors.organizerName}
           />
         </div>
 
@@ -43,7 +57,15 @@ export default function EventOrganizerSection({ formData, onChange }) {
             name="organizerEmail"
             value={formData.organizerEmail}
             onChange={onChange}
+            aria-invalid={Boolean(fieldErrors.organizerEmail)}
+            aria-describedby={
+              fieldErrors.organizerEmail ? 'organizer-email-error' : undefined
+            }
             className="w-full rounded-full bg-slate-100 px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          />
+          <FieldError
+            id="organizer-email-error"
+            message={fieldErrors.organizerEmail}
           />
         </div>
       </div>
@@ -58,6 +80,10 @@ export default function EventOrganizerSection({ formData, onChange }) {
           name="legalConfirmation"
           checked={formData.legalConfirmation}
           onChange={onChange}
+          aria-invalid={Boolean(fieldErrors.legalConfirmation)}
+          aria-describedby={
+            fieldErrors.legalConfirmation ? 'legal-confirmation-error' : undefined
+          }
           className="mt-1 h-4 w-4 shrink-0 accent-amber-500"
         />
 
@@ -66,6 +92,10 @@ export default function EventOrganizerSection({ formData, onChange }) {
           publish the uploaded media.
         </span>
       </label>
+      <FieldError
+        id="legal-confirmation-error"
+        message={fieldErrors.legalConfirmation}
+      />
     </section>
   )
 }

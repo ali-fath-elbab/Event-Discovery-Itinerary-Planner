@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { buildEventDetails, getRelatedEvents } from '../data/eventDetails.js'
 import { useAppData } from '../context/AppDataContext.jsx'
+import { fetchEventById } from '../services/eventsApi.js'
 import { formatCurrency, shiftClockTime, toIsoClock } from '../utils/formatters.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import Footer from '../components/Footer.jsx'
 import TicketTierCard from '../components/TicketTierCard.jsx'
 import RelatedEventCard from '../components/RelatedEventCard.jsx'
 import VenueMap from '../components/VenueMap.jsx'
+import EventDetailsSkeleton from '../components/EventDetailsSkeleton.jsx'
+import ErrorAlert from '../components/ErrorAlert.jsx'
+import ConfirmModal from '../components/ConfirmModal.jsx'
 import { MaterialIcon } from '../components/Icon.jsx'
 
 const DEFAULT_QUANTITIES = { tier1: 0, tier2: 0, tier3: 0 }
@@ -55,20 +59,60 @@ const performerTones = {
 
 export default function EventDetailsPage() {
   const { id } = useParams()
-  const { events, getEventById } = useAppData()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const {
+    activeUser,
+    events,
+    deletedEventIds,
+    getEventById,
+    savedEvents,
+    attendingEvents,
+    toggleSavedEvent,
+    toggleAttendingEvent,
+    deleteEvent,
+    showToast,
+  } = useAppData()
+
+  const [fetchedEvent, setFetchedEvent] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [activeTab, setActiveTab] = useState('about')
   const [shared, setShared] = useState(false)
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [quantities, setQuantities] = useLocalStorage(
     ticketStorageKey(id),
     DEFAULT_QUANTITIES,
   )
+  const tabRefs = useRef({})
 
-  const event = getEventById(id)
-  const details = useMemo(() => (event ? buildEventDetails(event) : null), [event])
-  const relatedEvents = useMemo(
-    () => (event ? getRelatedEvents(event, events) : []),
-    [event, events],
+  const loadEvent = useCallback(
+    async (signal) => {
+      setLoading(true)
+      setError(null)
+      try {
+        const data = await fetchEventById(id, { signal })
+        if (!signal?.aborted) {
+          setFetchedEvent(data)
+        }
+      } catch (err) {
+        if (err.name === 'AbortError' || signal?.aborted) return
+        setError(err.message || 'Could not load event details.')
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false)
+        }
+      }
+    },
+    [id],
   )
+
+  useEffect(() => {
+    const controller = new AbortController()
+    loadEvent(controller.signal)
+    return () => controller.abort()
+  }, [loadEvent])
 
   useEffect(() => {
     setActiveTab('about')
@@ -79,6 +123,154 @@ export default function EventDetailsPage() {
       setQuantities(DEFAULT_QUANTITIES)
     }
   }, [id, setQuantities])
+
+  const isDeleted = deletedEventIds.includes(String(id))
+  const cachedEvent = isDeleted ? null : getEventById(id)
+  const event = useMemo(() => {
+    if (isDeleted) return null
+    if (!fetchedEvent) return cachedEvent || null
+    return { ...fetchedEvent, image: cachedEvent?.image || fetchedEvent.image }
+  }, [cachedEvent, fetchedEvent, isDeleted])
+  const details = useMemo(() => (event ? buildEventDetails(event) : null), [event])
+  const relatedEvents = useMemo(
+    () => (event ? getRelatedEvents(event, events) : []),
+    [event, events],
+  )
+
+  const isSaved = useMemo(
+    () => savedEvents.some((item) => String(item.eventId) === String(id)),
+    [savedEvents, id],
+  )
+  const isAttending = useMemo(
+    () => attendingEvents.some((item) => String(item.eventId) === String(id)),
+    [attendingEvents, id],
+  )
+
+  const handleQuantityChange = useCallback(
+    (tierId, step) => {
+      setQuantities((current) => ({
+        ...current,
+        [tierId]: Math.max(0, Math.min(10, (current[tierId] ?? 0) + step)),
+      }))
+    },
+    [setQuantities],
+  )
+
+  const handleShare = useCallback(async () => {
+    if (!event) return
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: event.title, url: window.location.href })
+      } else {
+        await navigator.clipboard.writeText(window.location.href)
+      }
+      setShared(true)
+      showToast('Event link copied to clipboard.', 'success')
+      window.setTimeout(() => setShared(false), 2000)
+    } catch {
+      return
+    }
+  }, [event, showToast])
+
+  const handleToggleSaved = async () => {
+    if (!event) return
+    if (!activeUser) {
+      showToast('Please sign in to save events to your itinerary.', 'info')
+      navigate('/login', { state: { from: location } })
+      return
+    }
+    try {
+      const saved = await toggleSavedEvent(event)
+      showToast(
+        saved
+          ? `Saved "${event.title}" to your itinerary.`
+          : `Removed "${event.title}" from your itinerary.`,
+        'success',
+      )
+    } catch (err) {
+      showToast(err.message || 'Could not update saved itinerary.', 'error')
+    }
+  }
+
+  const handleToggleAttending = async () => {
+    if (!event) return
+    if (!activeUser) {
+      showToast('Please sign in to mark yourself as attending.', 'info')
+      navigate('/login', { state: { from: location } })
+      return
+    }
+    try {
+      const attending = await toggleAttendingEvent(event)
+      showToast(
+        attending
+          ? `Marked as attending "${event.title}".`
+          : `Removed attending status for "${event.title}".`,
+        'success',
+      )
+    } catch (err) {
+      showToast(err.message || 'Could not update attending status.', 'error')
+    }
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!event) return
+    setDeleting(true)
+    const ok = await deleteEvent(event.id)
+    setDeleting(false)
+    if (ok) {
+      setDeleteModalOpen(false)
+      navigate('/events')
+    }
+  }
+
+  const handleTabKeyDown = (eventKey, currentIndex) => {
+    let nextIndex = null
+    if (eventKey.key === 'ArrowRight') nextIndex = (currentIndex + 1) % TABS.length
+    else if (eventKey.key === 'ArrowLeft')
+      nextIndex = (currentIndex - 1 + TABS.length) % TABS.length
+    else if (eventKey.key === 'Home') nextIndex = 0
+    else if (eventKey.key === 'End') nextIndex = TABS.length - 1
+
+    if (nextIndex !== null) {
+      eventKey.preventDefault()
+      const nextTab = TABS[nextIndex]
+      setActiveTab(nextTab.id)
+      tabRefs.current[nextTab.id]?.focus()
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+        <main id="main-content">
+          <EventDetailsSkeleton />
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+        <main id="main-content" className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+          <ErrorAlert
+            title="Could not load event details"
+            message={error}
+            onRetry={() => loadEvent()}
+          />
+          <Link
+            to="/events"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700 hover:text-slate-900"
+          >
+            <MaterialIcon name="arrow_back" className="text-lg" />
+            Back to all events
+          </Link>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
 
   if (!event || !details) {
     return (
@@ -109,27 +301,6 @@ export default function EventDetailsPage() {
   )
   const fee = Math.round(subtotal * 0.04)
   const total = subtotal + fee
-
-  const handleQuantityChange = (tierId, step) => {
-    setQuantities((current) => ({
-      ...current,
-      [tierId]: Math.max(0, Math.min(10, (current[tierId] ?? 0) + step)),
-    }))
-  }
-
-  const handleShare = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: event.title, url: window.location.href })
-      } else {
-        await navigator.clipboard.writeText(window.location.href)
-      }
-      setShared(true)
-      window.setTimeout(() => setShared(false), 2000)
-    } catch {
-      return
-    }
-  }
 
   const scrollToTickets = () => {
     document
@@ -195,7 +366,7 @@ export default function EventDetailsPage() {
               </ol>
             </nav>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <p className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
                 <span
                   className="h-2 w-2 rounded-full bg-emerald-600 motion-reduce:animate-none"
@@ -214,6 +385,27 @@ export default function EventDetailsPage() {
                   {shared ? 'Copied!' : 'Share'}
                 </span>
               </button>
+              {activeUser?.role === 'admin' && (
+                <>
+                  <Link
+                    to={`/events/${event.id}/edit`}
+                    aria-label={`Edit ${event.title}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                  >
+                    <MaterialIcon name="edit" className="text-sm" />
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteModalOpen(true)}
+                    aria-label={`Delete ${event.title}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-100"
+                  >
+                    <MaterialIcon name="delete" className="text-sm" />
+                    Delete
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -316,41 +508,79 @@ export default function EventDetailsPage() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-col justify-between gap-5 rounded-2xl bg-slate-50 p-5 sm:flex-row sm:items-center">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                    Official Ticket Pricing
-                  </p>
-                  <p className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-2xl font-black text-slate-900">
-                      {details.priceRangeLabel}
-                    </span>
-                    <span className="text-sm text-slate-600">/ person</span>
-                  </p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-                    <MaterialIcon name="check_circle" className="text-base" />
-                    Instant Digital E-Ticket delivery via SMS &amp; Email
-                  </p>
+              <div className="mt-6 space-y-3 rounded-2xl bg-slate-50 p-5">
+                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                      Official Ticket Pricing
+                    </p>
+                    <p className="mt-1 flex items-baseline gap-1.5">
+                      <span className="text-2xl font-black text-slate-900">
+                        {details.priceRangeLabel}
+                      </span>
+                      <span className="text-sm text-slate-600">/ person</span>
+                    </p>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                      <MaterialIcon name="check_circle" className="text-base" />
+                      Instant Digital E-Ticket delivery via SMS &amp; Email
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={scrollToTickets}
+                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-amber-400 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-sm hover:bg-amber-300"
+                    >
+                      <MaterialIcon name="confirmation_number" className="text-xl" />
+                      Select Tickets
+                    </button>
+                    <a
+                      href={calendarUrl}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label="Add this event to Google Calendar (opens in a new tab)"
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-slate-900 shadow-sm hover:bg-slate-100"
+                    >
+                      <MaterialIcon name="event_available" className="text-xl" />
+                    </a>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-200/80 pt-3">
                   <button
                     type="button"
-                    onClick={scrollToTickets}
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-amber-400 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-sm hover:bg-amber-300"
+                    onClick={handleToggleSaved}
+                    aria-pressed={isSaved}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
+                      isSaved
+                        ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400'
+                        : 'bg-white text-slate-700 shadow-sm hover:bg-slate-100'
+                    }`}
                   >
-                    <MaterialIcon name="confirmation_number" className="text-xl" />
-                    Select Tickets
+                    <MaterialIcon
+                      name={isSaved ? 'bookmark' : 'bookmark_border'}
+                      className="text-base"
+                    />
+                    {isSaved ? 'Saved to Itinerary' : 'Save to Itinerary'}
                   </button>
-                  <a
-                    href={calendarUrl}
-                    target="_blank"
-                    rel="noopener"
-                    aria-label="Add this event to Google Calendar (opens in a new tab)"
-                    className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-slate-900 shadow-sm hover:bg-slate-100"
+
+                  <button
+                    type="button"
+                    onClick={handleToggleAttending}
+                    aria-pressed={isAttending}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
+                      isAttending
+                        ? 'bg-emerald-100 text-emerald-900 ring-1 ring-emerald-500'
+                        : 'bg-white text-slate-700 shadow-sm hover:bg-slate-100'
+                    }`}
                   >
-                    <MaterialIcon name="event_available" className="text-xl" />
-                  </a>
+                    <MaterialIcon
+                      name={isAttending ? 'check_circle' : 'how_to_reg'}
+                      className="text-base"
+                    />
+                    {isAttending ? 'Attending' : 'Mark as Attending'}
+                  </button>
                 </div>
               </div>
             </div>
@@ -559,9 +789,12 @@ export default function EventDetailsPage() {
               aria-label="Event information"
               className="mb-8 flex items-center gap-3 overflow-x-auto pb-2"
             >
-              {TABS.map((tab) => (
+              {TABS.map((tab, index) => (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[tab.id] = el
+                  }}
                   type="button"
                   role="tab"
                   id={`tab-${tab.id}`}
@@ -569,6 +802,7 @@ export default function EventDetailsPage() {
                   aria-controls={`panel-${tab.id}`}
                   tabIndex={activeTab === tab.id ? 0 : -1}
                   onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(eventKey) => handleTabKeyDown(eventKey, index)}
                   className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-bold ${
                     activeTab === tab.id
                       ? 'bg-slate-900 text-white'
@@ -664,48 +898,54 @@ export default function EventDetailsPage() {
                     Main Stage
                   </p>
 
-                  <div className="mt-8 w-full rounded-xl bg-amber-400/20 p-4 text-center">
-                    <p className="text-xs font-bold uppercase tracking-wide text-amber-200">
-                      {details.tiers[2]?.name} (Tier 3)
-                    </p>
-                    <div
-                      className="mt-2 flex justify-center gap-2"
-                      aria-hidden="true"
-                    >
-                      {Array.from({ length: 7 }, (_, index) => (
-                        <span
-                          key={index}
-                          className="h-3 w-3 rounded-full bg-amber-300"
-                        ></span>
-                      ))}
+                  {details.tiers[2] && (
+                    <div className="mt-8 w-full rounded-xl bg-amber-400/20 p-4 text-center">
+                      <p className="text-xs font-bold uppercase tracking-wide text-amber-200">
+                        {details.tiers[2].name} (Tier 3)
+                      </p>
+                      <div
+                        className="mt-2 flex justify-center gap-2"
+                        aria-hidden="true"
+                      >
+                        {Array.from({ length: 7 }, (_, index) => (
+                          <span
+                            key={index}
+                            className="h-3 w-3 rounded-full bg-amber-300"
+                          ></span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
-                  <div className="mt-4 w-full rounded-xl bg-slate-700/60 p-4 text-center">
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-100">
-                      {details.tiers[1]?.name} (Tier 2)
-                    </p>
-                    <div
-                      className="mx-auto mt-2 grid max-w-xs grid-cols-8 gap-1.5"
-                      aria-hidden="true"
-                    >
-                      {Array.from({ length: 16 }, (_, index) => (
-                        <span
-                          key={index}
-                          className="h-2 rounded bg-slate-300"
-                        ></span>
-                      ))}
+                  {details.tiers[1] && (
+                    <div className="mt-4 w-full rounded-xl bg-slate-700/60 p-4 text-center">
+                      <p className="text-xs font-bold uppercase tracking-wide text-slate-100">
+                        {details.tiers[1].name} (Tier 2)
+                      </p>
+                      <div
+                        className="mx-auto mt-2 grid max-w-xs grid-cols-8 gap-1.5"
+                        aria-hidden="true"
+                      >
+                        {Array.from({ length: 16 }, (_, index) => (
+                          <span
+                            key={index}
+                            className="h-2 rounded bg-slate-300"
+                          ></span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
-                  <div className="mt-4 w-full rounded-xl bg-slate-700/40 p-4 text-center">
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-100">
-                      {details.tiers[0]?.name} (Tier 1)
-                    </p>
-                    <p className="mt-1 text-sm text-slate-300">
-                      Elevated rear standing platform &bull; Unrestricted sightline
-                    </p>
-                  </div>
+                  {details.tiers[0] && (
+                    <div className="mt-4 w-full rounded-xl bg-slate-700/40 p-4 text-center">
+                      <p className="text-xs font-bold uppercase tracking-wide text-slate-100">
+                        {details.tiers[0].name} (Tier 1)
+                      </p>
+                      <p className="mt-1 text-sm text-slate-300">
+                        Elevated rear standing platform &bull; Unrestricted sightline
+                      </p>
+                    </div>
+                  )}
 
                   <div className="mt-6 flex w-full flex-wrap justify-between gap-3 border-t border-slate-700 pt-4 text-sm text-slate-300">
                     <p className="flex items-center gap-1">
@@ -805,6 +1045,16 @@ export default function EventDetailsPage() {
       </main>
 
       <Footer />
+
+      <ConfirmModal
+        open={deleteModalOpen}
+        title="Delete Event?"
+        message={`Are you sure you want to remove "${event.title}" from the live catalog? This action cannot be undone.`}
+        confirmLabel="Delete Event"
+        busy={deleting}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setDeleteModalOpen(false)}
+      />
     </div>
   )
 }

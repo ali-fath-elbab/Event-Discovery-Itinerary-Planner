@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   CATEGORY_OPTIONS,
   DATE_OPTIONS,
@@ -9,17 +9,21 @@ import {
   VENUE_OPTIONS,
 } from '../data/events.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
+import { useDebounce } from '../hooks/useDebounce.js'
 import Footer from '../components/Footer.jsx'
 import EventCard from '../components/EventCard.jsx'
+import EventCardSkeleton from '../components/EventCardSkeleton.jsx'
 import FilterSelect from '../components/FilterSelect.jsx'
 import SearchInput from '../components/SearchInput.jsx'
 import EmptyState from '../components/EmptyState.jsx'
+import ErrorAlert from '../components/ErrorAlert.jsx'
 import Pagination from '../components/Pagination.jsx'
 import GenreCard from '../components/GenreCard.jsx'
 import { MaterialIcon } from '../components/Icon.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
 
 const PAGE_SIZE = 12
+const SKELETON_COUNT = 8
 
 function matchesPrice(event, filter) {
   if (filter === 'any') return true
@@ -29,16 +33,82 @@ function matchesPrice(event, filter) {
 }
 
 export default function AllEventsPage() {
-  const { seedEvents, publishedEvents } = useAppData()
-  const [searchParams] = useSearchParams()
-  const [search, setSearch] = useState(searchParams.get('q') ?? '')
-  const [dateFilter, setDateFilter] = useState('all')
-  const [categoryFilter, setCategoryFilter] = useState('all')
-  const [venueFilter, setVenueFilter] = useState('all')
-  const [priceFilter, setPriceFilter] = useState('any')
-  const [sortBy, setSortBy] = useLocalStorage('entrada-event-sort-v2', 'default')
+  const {
+    seedEvents,
+    publishedEvents,
+    eventsLoading,
+    eventsError,
+    reloadEvents,
+    activeUser,
+    savedEvents,
+    toggleSavedEvent,
+    showToast,
+  } = useAppData()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const queryParam = searchParams.get('q') ?? ''
+  const dateFilter = searchParams.get('date') ?? 'all'
+  const categoryFilter = searchParams.get('category') ?? 'all'
+  const venueFilter = searchParams.get('venue') ?? 'all'
+  const priceFilter = searchParams.get('price') ?? 'any'
+  const [savedSort, setSavedSort] = useLocalStorage(
+    'entrada-event-sort-v2',
+    'default',
+  )
+  const sortBy = searchParams.get('sort') ?? savedSort
   const [viewMode, setViewMode] = useLocalStorage('entrada-event-view', 'grid')
-  const [page, setPage] = useState(1)
+  const parsedPage = Number(searchParams.get('page'))
+  const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1
+
+  const [searchInput, setSearchInput] = useState(queryParam)
+  const debouncedSearch = useDebounce(searchInput, 250)
+  const prevDebouncedRef = useRef(debouncedSearch)
+
+  useEffect(() => {
+    setSearchInput(queryParam)
+  }, [queryParam])
+
+  const updateParams = useCallback(
+    (updates, resetPage = true) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          for (const [key, value] of Object.entries(updates)) {
+            const isDefault =
+              value === '' ||
+              value === 'all' ||
+              value === 'any' ||
+              value === 'default' ||
+              (key === 'page' && Number(value) <= 1)
+            if (isDefault || value == null) next.delete(key)
+            else next.set(key, String(value))
+          }
+          if (resetPage && !('page' in updates)) {
+            next.delete('page')
+          }
+          return next
+        },
+        { replace: true },
+      )
+    },
+    [setSearchParams],
+  )
+
+  useEffect(() => {
+    if (prevDebouncedRef.current !== debouncedSearch) {
+      prevDebouncedRef.current = debouncedSearch
+      if (debouncedSearch !== queryParam) {
+        updateParams({ q: debouncedSearch })
+      }
+    }
+  }, [debouncedSearch, queryParam, updateParams])
+
+  const savedEventIds = useMemo(
+    () => new Set(savedEvents.map((item) => String(item.eventId))),
+    [savedEvents],
+  )
 
   const catalogEvents = useMemo(() => {
     const publishedById = new Map(
@@ -54,8 +124,10 @@ export default function AllEventsPage() {
     return [...firstPage, ...appended]
   }, [publishedEvents, seedEvents])
 
+  const effectiveSearch = searchInput === '' ? '' : debouncedSearch
+
   const filteredEvents = useMemo(() => {
-    const term = search.trim().toLowerCase()
+    const term = effectiveSearch.trim().toLowerCase()
     const result = catalogEvents.filter((event) => {
       if (term && !event.searchText.includes(term)) return false
       if (dateFilter !== 'all' && !event.dateISO.startsWith(dateFilter)) return false
@@ -70,17 +142,13 @@ export default function AllEventsPage() {
     return [...result].sort((a, b) => a.dateISO.localeCompare(b.dateISO))
   }, [
     catalogEvents,
-    search,
+    effectiveSearch,
     dateFilter,
     categoryFilter,
     venueFilter,
     priceFilter,
     sortBy,
   ])
-
-  useEffect(() => {
-    setPage(1)
-  }, [search, dateFilter, categoryFilter, venueFilter, priceFilter, sortBy])
 
   const totalPages = Math.max(1, Math.ceil(filteredEvents.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
@@ -92,22 +160,57 @@ export default function AllEventsPage() {
     filteredEvents.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const showingEnd = Math.min(currentPage * PAGE_SIZE, filteredEvents.length)
 
-  const resetFilters = () => {
-    setSearch('')
-    setDateFilter('all')
-    setCategoryFilter('all')
-    setVenueFilter('all')
-    setPriceFilter('any')
-  }
+  const resetFilters = useCallback(() => {
+    setSearchInput('')
+    updateParams({
+      q: '',
+      date: 'all',
+      category: 'all',
+      venue: 'all',
+      price: 'any',
+      page: 1,
+    })
+  }, [updateParams])
 
-  const handleGenreSelect = (filter) => {
-    resetFilters()
-    if (filter.category) setCategoryFilter(filter.category)
-    if (filter.venue) setVenueFilter(filter.venue)
-    document
-      .getElementById('events-section')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+  const handleGenreSelect = useCallback(
+    (filter) => {
+      setSearchInput('')
+      updateParams({
+        q: '',
+        date: 'all',
+        category: filter.category ?? 'all',
+        venue: filter.venue ?? 'all',
+        price: 'any',
+        page: 1,
+      })
+      document
+        .getElementById('events-section')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    },
+    [updateParams],
+  )
+
+  const handleToggleSave = useCallback(
+    async (event) => {
+      if (!activeUser) {
+        showToast('Please sign in to save events to your itinerary.', 'info')
+        navigate('/login', { state: { from: location } })
+        return
+      }
+      try {
+        const saved = await toggleSavedEvent(event)
+        showToast(
+          saved
+            ? `Saved "${event.title}" to your itinerary.`
+            : `Removed "${event.title}" from your itinerary.`,
+          'success',
+        )
+      } catch (error) {
+        showToast(error.message || 'Could not update saved events.', 'error')
+      }
+    },
+    [activeUser, location, navigate, showToast, toggleSavedEvent],
+  )
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
@@ -153,7 +256,7 @@ export default function AllEventsPage() {
             </h2>
 
             <div className="mt-4 rounded-2xl bg-slate-100 p-4 sm:p-5">
-              <SearchInput value={search} onChange={setSearch} />
+              <SearchInput value={searchInput} onChange={setSearchInput} />
 
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 <FilterSelect
@@ -161,7 +264,7 @@ export default function AllEventsPage() {
                   label="Filter by date"
                   icon="calendar_today"
                   value={dateFilter}
-                  onChange={setDateFilter}
+                  onChange={(value) => updateParams({ date: value })}
                   options={DATE_OPTIONS}
                 />
                 <FilterSelect
@@ -169,7 +272,7 @@ export default function AllEventsPage() {
                   label="Filter by category"
                   icon="category"
                   value={categoryFilter}
-                  onChange={setCategoryFilter}
+                  onChange={(value) => updateParams({ category: value })}
                   options={CATEGORY_OPTIONS}
                 />
                 <FilterSelect
@@ -177,7 +280,7 @@ export default function AllEventsPage() {
                   label="Filter by venue"
                   icon="location_on"
                   value={venueFilter}
-                  onChange={setVenueFilter}
+                  onChange={(value) => updateParams({ venue: value })}
                   options={VENUE_OPTIONS}
                 />
                 <FilterSelect
@@ -185,7 +288,7 @@ export default function AllEventsPage() {
                   label="Filter by price"
                   icon="payments"
                   value={priceFilter}
-                  onChange={setPriceFilter}
+                  onChange={(value) => updateParams({ price: value })}
                   options={PRICE_OPTIONS}
                 />
 
@@ -210,9 +313,15 @@ export default function AllEventsPage() {
                   className="h-2.5 w-2.5 rounded-full bg-emerald-600"
                   aria-hidden="true"
                 ></span>
-                Showing{' '}
-                <span className="font-extrabold">{filteredEvents.length}</span> live
-                events in Cairo &amp; Giza
+                {eventsLoading ? (
+                  'Loading live events in Cairo & Giza…'
+                ) : (
+                  <>
+                    Showing{' '}
+                    <span className="font-extrabold">{filteredEvents.length}</span>{' '}
+                    live events in Cairo &amp; Giza
+                  </>
+                )}
               </p>
 
               <div className="flex items-center gap-3">
@@ -227,7 +336,11 @@ export default function AllEventsPage() {
                     <select
                       id="sort-events"
                       value={sortBy}
-                      onChange={(event) => setSortBy(event.target.value)}
+                      onChange={(event) => {
+                        const value = event.target.value
+                        setSavedSort(value)
+                        updateParams({ sort: value })
+                      }}
                       className="appearance-none rounded-full border-0 bg-white py-2 pl-4 pr-9 text-sm font-semibold text-slate-900 shadow-sm"
                     >
                       {SORT_OPTIONS.map((option) => (
@@ -289,30 +402,62 @@ export default function AllEventsPage() {
             Events on sale
           </h2>
 
-          <div
-            id="events-grid"
-            className={
-              viewMode === 'grid'
-                ? 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4'
-                : 'grid grid-cols-1 gap-4'
-            }
-          >
-            {pageEvents.map((event) => (
-              <EventCard key={event.id} event={event} viewMode={viewMode} />
-            ))}
-          </div>
-
-          {filteredEvents.length === 0 && <EmptyState onReset={resetFilters} />}
-
-          {filteredEvents.length > 0 && (
-            <Pagination
-              page={currentPage}
-              totalPages={totalPages}
-              onPageChange={setPage}
-              start={showingStart}
-              end={showingEnd}
-              total={filteredEvents.length}
+          {eventsError && (
+            <ErrorAlert
+              title="Could not load live events"
+              message={eventsError}
+              onRetry={() => reloadEvents()}
             />
+          )}
+
+          {eventsLoading ? (
+            <div
+              className={
+                viewMode === 'grid'
+                  ? 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4'
+                  : 'grid grid-cols-1 gap-4'
+              }
+            >
+              {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                <EventCardSkeleton key={index} viewMode={viewMode} />
+              ))}
+            </div>
+          ) : (
+            <>
+              <div
+                id="events-grid"
+                className={
+                  viewMode === 'grid'
+                    ? 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4'
+                    : 'grid grid-cols-1 gap-4'
+                }
+              >
+                {pageEvents.map((event) => (
+                  <EventCard
+                    key={event.id}
+                    event={event}
+                    viewMode={viewMode}
+                    isSaved={savedEventIds.has(String(event.id))}
+                    onToggleSave={handleToggleSave}
+                  />
+                ))}
+              </div>
+
+              {filteredEvents.length === 0 && !eventsError && (
+                <EmptyState onReset={resetFilters} />
+              )}
+
+              {filteredEvents.length > 0 && (
+                <Pagination
+                  page={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={(nextPage) => updateParams({ page: nextPage }, false)}
+                  start={showingStart}
+                  end={showingEnd}
+                  total={filteredEvents.length}
+                />
+              )}
+            </>
           )}
         </section>
 

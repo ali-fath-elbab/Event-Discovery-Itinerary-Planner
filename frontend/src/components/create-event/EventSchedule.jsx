@@ -1,4 +1,11 @@
-export default function EventSchedule({ formData, venues, onChange }) {
+import FieldError from './FieldError'
+
+export default function EventSchedule({
+  formData,
+  venues,
+  fieldErrors = {},
+  onChange,
+}) {
   return (
     <section
       id="date-venue"
@@ -64,8 +71,11 @@ export default function EventSchedule({ formData, venues, onChange }) {
             name="eventDate"
             value={formData.eventDate}
             onChange={onChange}
+            aria-invalid={Boolean(fieldErrors.eventDate)}
+            aria-describedby={fieldErrors.eventDate ? 'event-date-error' : undefined}
             className="w-full min-w-0 rounded-full bg-slate-100 px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           />
+          <FieldError id="event-date-error" message={fieldErrors.eventDate} />
         </div>
 
         <div>
@@ -79,8 +89,11 @@ export default function EventSchedule({ formData, venues, onChange }) {
             name="doorsOpen"
             value={formData.doorsOpen}
             onChange={onChange}
+            aria-invalid={Boolean(fieldErrors.doorsOpen)}
+            aria-describedby={fieldErrors.doorsOpen ? 'doors-open-error' : undefined}
             className="w-full min-w-0 rounded-full bg-slate-100 px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           />
+          <FieldError id="doors-open-error" message={fieldErrors.doorsOpen} />
         </div>
 
         <div>
@@ -94,8 +107,11 @@ export default function EventSchedule({ formData, venues, onChange }) {
             name="eventStart"
             value={formData.eventStart}
             onChange={onChange}
+            aria-invalid={Boolean(fieldErrors.eventStart)}
+            aria-describedby={fieldErrors.eventStart ? 'event-start-error' : undefined}
             className="w-full min-w-0 rounded-full bg-slate-100 px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           />
+          <FieldError id="event-start-error" message={fieldErrors.eventStart} />
         </div>
 
         <div>
@@ -109,8 +125,11 @@ export default function EventSchedule({ formData, venues, onChange }) {
             name="eventEnd"
             value={formData.eventEnd}
             onChange={onChange}
+            aria-invalid={Boolean(fieldErrors.eventEnd)}
+            aria-describedby={fieldErrors.eventEnd ? 'event-end-error' : undefined}
             className="w-full min-w-0 rounded-full bg-slate-100 px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           />
+          <FieldError id="event-end-error" message={fieldErrors.eventEnd} />
         </div>
       </div>
 
@@ -124,6 +143,8 @@ export default function EventSchedule({ formData, venues, onChange }) {
           name="venue"
           value={formData.venue}
           onChange={onChange}
+          aria-invalid={Boolean(fieldErrors.venue)}
+          aria-describedby={fieldErrors.venue ? 'venue-error' : undefined}
           className="w-full rounded-full bg-slate-100 px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
         >
           <option value="">Choose a venue</option>
@@ -134,6 +155,7 @@ export default function EventSchedule({ formData, venues, onChange }) {
             </option>
           ))}
         </select>
+        <FieldError id="venue-error" message={fieldErrors.venue} />
       </div>
 
       <div className="mt-5 flex flex-col gap-4 rounded-2xl bg-slate-100 p-4 sm:flex-row sm:items-center">

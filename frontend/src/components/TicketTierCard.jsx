@@ -27,7 +27,7 @@ export default function TicketTierCard({ tier, quantity, onChange }) {
       >
         <div className="flex items-start gap-4">
           <span
-            className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${iconTones[tier.tone]}`}
+            className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${iconTones[tier.tone] ?? iconTones.slate}`}
             aria-hidden="true"
           >
             <MaterialIcon name={tier.icon} className="text-2xl" />
