@@ -226,15 +226,6 @@ export function AppDataProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    write(PROFILES_KEY, profiles)
-  }, [profiles])
-  useEffect(() => {
-    write(PREFS_KEY, preferences)
-  }, [preferences])
-  useEffect(() => {
-    write(BOOKINGS_KEY, bookings)
-  }, [bookings])
-  useEffect(() => {
     write(SAVED_KEY, savedEvents)
   }, [savedEvents])
   useEffect(() => {
@@ -249,28 +240,22 @@ export function AppDataProvider({ children }) {
     const account = profiles[activeUser.id]
     if (!account) {
       const user = users.find((item) => String(item.id) === String(activeUser.id))
-      setProfiles((current) => ({
-        ...current,
-        [activeUser.id]: {
-          fullName: activeUser.name,
-          email: activeUser.email,
-          phone: user?.phone || '',
-          birthDate: '',
-          identity: '',
-          language: 'en',
-        },
-      }))
+      updateProfile({
+        fullName: activeUser.name,
+        email: activeUser.email,
+        phone: user?.phone || '',
+        birthDate: '',
+        identity: '',
+        language: 'en',
+      })
     }
     if (!preferences[activeUser.id])
-      setPreferences((current) => ({
-        ...current,
-        [activeUser.id]: {
-          ...initialData.preferenceDefaults,
-          defaultPayment: '',
-          paymentMethods: [],
-          paymentMethodsInitialized: true,
-        },
-      }))
+      updatePreferences({
+        ...initialData.preferenceDefaults,
+        defaultPayment: '',
+        paymentMethods: [],
+        paymentMethodsInitialized: true,
+      })
   }, [activeUser, authReady])
 
   const imageSources = useMemo(() => {
@@ -523,18 +508,24 @@ export function AppDataProvider({ children }) {
 
   function updateProfile(next) {
     if (!activeUser) throw new Error('Please sign in first.')
-    setProfiles((current) => ({
+    const current = JSON.parse(localStorage.getItem(PROFILES_KEY)) ?? profiles
+    const nextProfiles = {
       ...current,
       [activeUser.id]: { ...current[activeUser.id], ...next },
-    }))
+    }
+    write(PROFILES_KEY, nextProfiles)
+    setProfiles(nextProfiles)
   }
 
   function updatePreferences(next) {
     if (!activeUser) throw new Error('Please sign in first.')
-    setPreferences((current) => ({
+    const current = JSON.parse(localStorage.getItem(PREFS_KEY)) ?? preferences
+    const nextPreferences = {
       ...current,
       [activeUser.id]: { ...current[activeUser.id], ...next },
-    }))
+    }
+    write(PREFS_KEY, nextPreferences)
+    setPreferences(nextPreferences)
   }
 
   function confirmBooking(booking) {
@@ -546,7 +537,10 @@ export function AppDataProvider({ children }) {
       userId: activeUser.id,
       createdAt: new Date().toISOString(),
     }
-    setBookings((current) => [...current, record])
+    const current = JSON.parse(localStorage.getItem(BOOKINGS_KEY)) ?? bookings
+    const nextBookings = [...current, record]
+    write(BOOKINGS_KEY, nextBookings)
+    setBookings(nextBookings)
     return record
   }
 

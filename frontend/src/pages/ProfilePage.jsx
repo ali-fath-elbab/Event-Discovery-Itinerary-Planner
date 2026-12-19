@@ -27,6 +27,7 @@ export default function ProfilePage() {
     savedEvents,
     updateProfile,
     updatePreferences,
+    showToast,
     deleteAccount,
   } = useAppData()
   const profile = {
@@ -57,15 +58,29 @@ export default function ProfilePage() {
     if (dialog && !dialogRef.current.open) dialogRef.current.showModal()
   }, [dialog])
 
+  function savePersonalDetails(details) {
+    try {
+      updateProfile(details)
+    } catch (error) {
+      showToast('Could not save personal details.', 'error')
+      throw error
+    }
+    showToast('Personal details updated.', 'success')
+  }
+
   function changePreference(name, value) {
     try {
       updatePreferences({ [name]: value })
     } catch {
+      showToast('Could not save preferences.', 'error')
       setDialog({
         title: 'Preferences could not be saved',
         message: 'Check that browser storage is available and try again.',
       })
+      return false
     }
+    showToast('Preferences updated.', 'success')
+    return true
   }
 
   function savePaymentMethods(methods, preferredDefault) {
@@ -80,27 +95,36 @@ export default function ProfilePage() {
 
   function savePaymentMethod(details) {
     const existing = dialog.paymentMethod
-    const methods = existing
-      ? paymentMethods.map((method) =>
-          method.id === existing.id ? { ...details, id: method.id } : method,
-        )
-      : [...paymentMethods, { ...details, id: crypto.randomUUID() }]
-    savePaymentMethods(methods, defaultPayment)
+    try {
+      const methods = existing
+        ? paymentMethods.map((method) =>
+            method.id === existing.id ? { ...details, id: method.id } : method,
+          )
+        : [...paymentMethods, { ...details, id: crypto.randomUUID() }]
+      savePaymentMethods(methods, defaultPayment)
+    } catch (error) {
+      showToast('Could not save payment method.', 'error')
+      throw error
+    }
     dialogRef.current.close()
+    showToast(existing ? 'Payment method updated.' : 'Payment method added.', 'success')
   }
 
   function removePaymentMethod() {
     const methods = paymentMethods.filter(({ id }) => id !== dialog.removeMethod.id)
     try {
       savePaymentMethods(methods, defaultPayment)
-      dialogRef.current.close()
     } catch {
+      showToast('Could not remove payment method.', 'error')
       setDialog({
         ...dialog,
         error:
           'This method could not be removed. Check that browser storage is available and try again.',
       })
+      return
     }
+    dialogRef.current.close()
+    showToast('Payment method removed.', 'success')
   }
 
   function showMockAction(title) {
@@ -174,7 +198,7 @@ export default function ProfilePage() {
               <PersonalDetails
                 key={`${profile.id}:${Boolean(activeProfile)}`}
                 profile={profile}
-                onSave={updateProfile}
+                onSave={savePersonalDetails}
               />
               <ProfileSecurity
                 email={profile.email}
@@ -264,8 +288,7 @@ export default function ProfilePage() {
                     .get('district')
                     .trim()
                   if (!district) return
-                  dialogRef.current.close()
-                  changePreference('district', district)
+                  if (changePreference('district', district)) dialogRef.current.close()
                 }}
                 className="space-y-3"
               >
