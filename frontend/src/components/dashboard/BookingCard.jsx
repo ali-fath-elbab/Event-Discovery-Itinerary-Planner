@@ -1,9 +1,4 @@
-export default function BookingCard({
-  booking,
-  onViewTicket,
-  onAddToItinerary,
-  onDownloadInvoice,
-}) {
+export default function BookingCard({ booking, onViewTicket, onDownloadInvoice }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-sm transition-shadow hover:shadow-md lg:flex-row">
       <div className="absolute bottom-0 left-0 top-0 w-1.5 bg-amber-400" />
@@ -68,13 +63,6 @@ export default function BookingCard({
           className="w-full rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-amber-500"
         >
           ▣ &nbsp; {booking.action}
-        </button>
-        <button
-          type="button"
-          onClick={() => onAddToItinerary(booking)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-gray-50"
-        >
-          ⊕ &nbsp; Add to Itinerary
         </button>
         <button
           type="button"

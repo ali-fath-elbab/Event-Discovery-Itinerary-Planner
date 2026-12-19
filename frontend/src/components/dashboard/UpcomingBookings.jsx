@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 export default function UpcomingBookings({
   bookings,
   onViewTicket,
-  onAddToItinerary,
   onDownloadInvoice,
 }) {
   return (
@@ -31,7 +30,6 @@ export default function UpcomingBookings({
             key={booking.id}
             booking={booking}
             onViewTicket={onViewTicket}
-            onAddToItinerary={onAddToItinerary}
             onDownloadInvoice={onDownloadInvoice}
           />
         ))}

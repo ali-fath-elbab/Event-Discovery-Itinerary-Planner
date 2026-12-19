@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import AttendanceChart from '../components/dashboard/AttendanceChart.jsx'
 import CategoryChart from '../components/dashboard/CategoryChart.jsx'
 import RoleSummaryStats from '../components/dashboard/RoleSummaryStats.jsx'
@@ -10,7 +10,7 @@ import UpcomingBookings from '../components/dashboard/UpcomingBookings.jsx'
 import { formatBookingForDashboard } from '../data/bookingCatalog.js'
 import { useAppData } from '../context/AppDataContext.jsx'
 
-function DashboardHeader({ onPlanItinerary, name }) {
+function DashboardHeader({ name }) {
   return (
     <header className="space-y-4">
       <nav
@@ -38,13 +38,6 @@ function DashboardHeader({ onPlanItinerary, name }) {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={onPlanItinerary}
-            className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-sm hover:bg-gray-50"
-          >
-            ＋ <span>Plan New Itinerary</span>
-          </button>
           <Link
             to="/events"
             className="flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 shadow-sm hover:bg-amber-500"
@@ -362,7 +355,6 @@ function AdminDashboardContent({
 }
 
 export default function DashboardPage() {
-  const navigate = useNavigate()
   const {
     activeUser,
     users,
@@ -441,10 +433,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-[#fcfcfc] text-slate-900">
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-        <DashboardHeader
-          name={activeUser?.name}
-          onPlanItinerary={() => navigate('/events')}
-        />
+        <DashboardHeader name={activeUser?.name} />
         {eventsError && (
           <ErrorAlert
             title="Could not load live events"
@@ -523,9 +512,6 @@ export default function DashboardPage() {
             <UpcomingBookings
               bookings={dashboardBookings}
               onViewTicket={setSelectedBooking}
-              onAddToItinerary={(booking) =>
-                showNotice(`${booking.title} added to your itinerary.`)
-              }
               onDownloadInvoice={downloadInvoice}
             />
           </>
