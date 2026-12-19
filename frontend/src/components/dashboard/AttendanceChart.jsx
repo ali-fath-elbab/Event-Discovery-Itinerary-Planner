@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 const months = [
   'Jan',
@@ -27,12 +27,25 @@ export default function AttendanceChart({
   dataByYear = {},
   title = 'Bookings Over Time',
   measure = 'bookings',
+  loading = false,
 }) {
   const years = Object.keys(dataByYear).sort()
   const [selectedYear, setSelectedYear] = useState(
     years[years.length - 1] || String(new Date().getFullYear()),
   )
-  const values = dataByYear[selectedYear] || Array(12).fill(0)
+  const availableYearKey = years.join('|')
+  const activeYear = years.includes(selectedYear)
+    ? selectedYear
+    : years[years.length - 1] || String(new Date().getFullYear())
+  const values = Array.from({ length: 12 }, (_, index) => {
+    const value = Number(dataByYear[activeYear]?.[index])
+    return Number.isFinite(value) && value > 0 ? value : 0
+  })
+
+  useEffect(() => {
+    setSelectedYear(activeYear)
+  }, [activeYear, availableYearKey])
+
   const hasData = values.some((value) => value > 0)
   const points = useMemo(() => getPoints(values), [values])
   const linePoints = points.map((point) => `${point.x},${point.y}`).join(' ')
@@ -49,7 +62,7 @@ export default function AttendanceChart({
             {measure === 'revenue'
               ? 'Confirmed revenue grouped by booking month'
               : 'Confirmed bookings grouped by booking month'}
-            {selectedYear ? ` in ${selectedYear}` : ''}
+            {activeYear ? ` in ${activeYear}` : ''}
           </p>
         </div>
         {years.length > 1 && (
@@ -59,7 +72,7 @@ export default function AttendanceChart({
                 key={year}
                 type="button"
                 onClick={() => setSelectedYear(year)}
-                className={`rounded-full px-2.5 py-1 transition ${selectedYear === year ? 'bg-white text-slate-950 shadow-sm' : 'text-gray-400 hover:text-slate-800'}`}
+                className={`rounded-full px-2.5 py-1 transition ${activeYear === year ? 'bg-white text-slate-950 shadow-sm' : 'text-gray-400 hover:text-slate-800'}`}
               >
                 {year}
               </button>
@@ -68,7 +81,14 @@ export default function AttendanceChart({
         )}
       </div>
 
-      {!hasData ? (
+      {loading ? (
+        <div
+          aria-hidden="true"
+          className="min-h-[220px] animate-pulse rounded-2xl bg-slate-50 p-6"
+        >
+          <div className="h-full rounded-xl bg-slate-100" />
+        </div>
+      ) : !hasData ? (
         <div className="flex min-h-[220px] items-center justify-center rounded-2xl bg-slate-50 text-sm font-medium text-gray-500">
           No qualifying bookings yet.
         </div>
@@ -84,7 +104,7 @@ export default function AttendanceChart({
                 {measure === 'revenue'
                   ? `EGP ${peak.toLocaleString()}`
                   : `${peak} bookings`}{' '}
-                · {selectedYear}
+                · {activeYear}
               </p>
             </div>
           </div>
@@ -167,15 +187,26 @@ export default function AttendanceChart({
         </div>
       )}
       <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-gray-100 pt-4 text-xs sm:flex-row">
-        <span className="font-medium text-slate-700">
-          Total {unit}:{' '}
-          <strong className="font-bold text-slate-950">
-            {measure === 'revenue'
-              ? `EGP ${values.reduce((sum, value) => sum + value, 0).toLocaleString()}`
-              : values.reduce((sum, value) => sum + value, 0)}
-          </strong>
-        </span>
-        <span className="font-bold text-slate-800">Confirmed demo data</span>
+        {loading ? (
+          <div
+            aria-hidden="true"
+            className="h-4 w-32 animate-pulse rounded bg-slate-100"
+          />
+        ) : (
+          <>
+            <span className="font-medium text-slate-700">
+              Total {unit}:{' '}
+              <strong className="font-bold text-slate-950">
+                {measure === 'revenue'
+                  ? `EGP ${values.reduce((sum, value) => sum + value, 0).toLocaleString()}`
+                  : values.reduce((sum, value) => sum + value, 0)}
+              </strong>
+            </span>
+            <span className="font-bold text-slate-800">
+              Confirmed {measure === 'revenue' ? 'revenue' : 'bookings'}
+            </span>
+          </>
+        )}
       </div>
     </section>
   )

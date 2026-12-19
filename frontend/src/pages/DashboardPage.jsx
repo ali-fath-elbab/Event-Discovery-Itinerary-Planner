@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AttendanceChart from '../components/dashboard/AttendanceChart.jsx'
 import CategoryChart from '../components/dashboard/CategoryChart.jsx'
 import RoleSummaryStats from '../components/dashboard/RoleSummaryStats.jsx'
 import ConfirmModal from '../components/ConfirmModal.jsx'
+import ErrorAlert from '../components/ErrorAlert.jsx'
 import TicketModal from '../components/dashboard/TicketModal.jsx'
 import UpcomingBookings from '../components/dashboard/UpcomingBookings.jsx'
 import { formatBookingForDashboard } from '../data/bookingCatalog.js'
@@ -75,21 +76,56 @@ function isQualifyingBooking(booking) {
   const status = String(
     booking.status || booking.paymentStatus || 'confirmed',
   ).toLowerCase()
-  return !['failed', 'canceled', 'cancelled', 'draft'].includes(status)
+  return !['failed', 'canceled', 'cancelled', 'draft', 'refunded'].includes(status)
+}
+
+function nonNegativeNumber(value) {
+  const number = Number(value)
+  return Number.isFinite(number) && number > 0 ? number : 0
 }
 
 function bookingAmount(booking) {
-  const paid = Number(booking.totalPaid ?? booking.amountPaid ?? booking.total ?? 0)
-  const refund = Number(
+  const paid = nonNegativeNumber(
+    booking.totalPaid ?? booking.amountPaid ?? booking.total,
+  )
+  const refund = nonNegativeNumber(
     booking.refundAmount ?? booking.refundedAmount ?? booking.refund ?? 0,
   )
   return Math.max(0, paid - refund)
+}
+
+function bookingTicketCount(booking) {
+  const items = Array.isArray(booking.items) ? booking.items : []
+  const itemCount = items.reduce(
+    (sum, item) => sum + nonNegativeNumber(item.quantity),
+    0,
+  )
+  return itemCount || nonNegativeNumber(booking.quantity) || 1
 }
 
 function bookingDate(booking) {
   const value = booking.createdAt || booking.confirmedAt || booking.dateISO
   const date = value ? new Date(value) : null
   return date && !Number.isNaN(date.getTime()) ? date : null
+}
+
+function eventDate(booking, events) {
+  const event =
+    events.find(
+      (item) => String(item.id) === String(booking.eventId ?? booking.event?.id),
+    ) || booking.event
+  const value = event?.dateISO || booking.eventDate || booking.dateISO
+  if (!value) return null
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00`)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+function isUpcomingBooking(booking, events) {
+  const date = eventDate(booking, events)
+  if (!date) return false
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return date >= today
 }
 
 function getBookingAnalytics(bookings, events) {
@@ -123,8 +159,45 @@ function getBookingAnalytics(bookings, events) {
   }
 }
 
-function AdminDashboardContent({ events, bookings, analytics, onRequestDelete }) {
-  const bookingItems = bookings.items
+function getSavedEventCategories(savedEvents, events) {
+  const byId = new Map(events.map((event) => [String(event.id), event]))
+  const counts = new Map()
+
+  savedEvents.forEach((savedEvent) => {
+    const event = savedEvent?.event?.category
+      ? savedEvent.event
+      : byId.get(String(savedEvent?.eventId)) || savedEvent?.event
+    const category = event?.category || 'Other'
+    counts.set(category, (counts.get(category) || 0) + 1)
+  })
+
+  return [...counts.entries()].map(([name, count]) => ({ name, count }))
+}
+
+function AdminEventListSkeleton() {
+  return Array.from({ length: 3 }, (_, index) => (
+    <div
+      key={index}
+      aria-hidden="true"
+      className="flex animate-pulse items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
+    >
+      <div className="h-16 w-20 rounded-xl bg-slate-200" />
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="h-4 w-3/4 rounded bg-slate-200" />
+        <div className="h-3 w-1/2 rounded bg-slate-100" />
+      </div>
+    </div>
+  ))
+}
+
+function AdminDashboardContent({
+  events,
+  bookings,
+  analytics,
+  loading,
+  onRequestDelete,
+}) {
+  const bookingItems = analytics.qualifying
   const recentEvents = events.slice().reverse()
   const recentBookings = [...bookingItems]
     .sort((a, b) =>
@@ -152,8 +225,8 @@ function AdminDashboardContent({ events, bookings, analytics, onRequestDelete })
           {
             icon: '▣',
             label: 'Total Bookings',
-            value: bookingItems.length,
-            detail: 'Across all accounts',
+            value: analytics.qualifying.length,
+            detail: 'Confirmed across all accounts',
             detailClass: 'text-amber-700',
           },
           {
@@ -164,6 +237,7 @@ function AdminDashboardContent({ events, bookings, analytics, onRequestDelete })
             detailClass: 'text-gray-500',
           },
         ]}
+        loading={loading}
       />
       <section
         className="grid grid-cols-1 gap-6 lg:grid-cols-12"
@@ -173,8 +247,13 @@ function AdminDashboardContent({ events, bookings, analytics, onRequestDelete })
           dataByYear={analytics.revenueByYear}
           title="Revenue Over Time"
           measure="revenue"
+          loading={loading}
         />
-        <CategoryChart data={analytics.categories} title="Bookings by Category" />
+        <CategoryChart
+          data={analytics.categories}
+          title="Bookings by Category"
+          loading={loading}
+        />
       </section>
       <section
         className="grid grid-cols-1 gap-6 lg:grid-cols-2"
@@ -189,47 +268,52 @@ function AdminDashboardContent({ events, bookings, analytics, onRequestDelete })
               Shared events available to every account
             </p>
           </div>
-          <div className="space-y-3">
-            {recentEvents.map((event) => (
-              <div
-                key={event.id}
-                className="flex flex-wrap items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:shadow-md"
-              >
-                <img
-                  src={event.image}
-                  alt=""
-                  className="h-16 w-20 rounded-xl object-cover"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-slate-950">
-                    {event.title}
+          <div className="space-y-3" aria-busy={loading}>
+            {loading ? (
+              <AdminEventListSkeleton />
+            ) : (
+              recentEvents.map((event) => (
+                <div
+                  key={event.id}
+                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:shadow-md"
+                >
+                  <img
+                    src={event.image}
+                    alt=""
+                    className="h-16 w-20 rounded-xl object-cover"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold text-slate-950">
+                      {event.title}
+                    </span>
+                    <span className="mt-1 block truncate text-xs text-gray-500">
+                      {event.venue} · {event.date}
+                    </span>
                   </span>
-                  <span className="mt-1 block truncate text-xs text-gray-500">
-                    {event.venue} · {event.date}
-                  </span>
-                </span>
-                <Link
-                  to={`/events/${event.id}`}
-                  className="text-xs font-bold text-amber-700"
-                >
-                  View
-                </Link>
-                <Link
-                  to={`/events/${event.id}/edit`}
-                  className="text-xs font-bold text-slate-700"
-                >
-                  Edit
-                </Link>
-                <button
-                  type="button"
-                  className="text-xs font-bold text-red-700"
-                  onClick={() => onRequestDelete(event)}
-                >
-                  Delete
-                </button>
-              </div>
-            ))}
-            {recentEvents.length === 0 && (
+                  <Link
+                    to={`/events/${event.id}`}
+                    className="text-xs font-bold text-amber-700"
+                  >
+                    View
+                  </Link>
+                  <Link
+                    to={`/events/${event.id}/edit`}
+                    className="text-xs font-bold text-slate-700"
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    className="text-xs font-bold text-red-700"
+                    onClick={() => onRequestDelete(event)}
+                    aria-label={`Delete ${event.title}`}
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))
+            )}
+            {!loading && recentEvents.length === 0 && (
               <p className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500">
                 No published events yet.
               </p>
@@ -242,7 +326,7 @@ function AdminDashboardContent({ events, bookings, analytics, onRequestDelete })
               Recent Bookings
             </h2>
             <p className="text-xs font-medium text-gray-400">
-              Bookings across all signed-in accounts
+              Confirmed bookings across all signed-in accounts
             </p>
           </div>
           <div className="space-y-3">
@@ -256,11 +340,11 @@ function AdminDashboardContent({ events, bookings, analytics, onRequestDelete })
                     {booking.event?.title || booking.title || 'Event booking'}
                   </p>
                   <span className="shrink-0 text-xs font-extrabold text-amber-700">
-                    EGP {Number(booking.total || 0).toLocaleString()}
+                    EGP {bookingAmount(booking).toLocaleString()}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  {booking.date || 'Date pending'} · {booking.quantity || 1}{' '}
+                  {booking.date || 'Date pending'} · {bookingTicketCount(booking)}{' '}
                   ticket(s)
                 </p>
               </div>
@@ -283,6 +367,9 @@ export default function DashboardPage() {
     activeUser,
     users,
     events,
+    eventsLoading,
+    eventsError,
+    reloadEvents,
     deleteEvent,
     bookings: accountBookings,
     allBookings,
@@ -290,14 +377,16 @@ export default function DashboardPage() {
   } = useAppData()
   const [selectedBooking, setSelectedBooking] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
   const [notice, setNotice] = useState('')
   const isAdmin = activeUser?.role === 'admin'
   const dashboardBookings = useMemo(
     () =>
       activeUser
-        ? accountBookings.map((booking) =>
-            formatBookingForDashboard(booking, events),
-          )
+        ? accountBookings
+            .filter(isQualifyingBooking)
+            .filter((booking) => isUpcomingBooking(booking, events))
+            .map((booking) => formatBookingForDashboard(booking, events))
         : [],
     [activeUser, accountBookings, events],
   )
@@ -314,7 +403,24 @@ export default function DashboardPage() {
     })
     return { ...result, revenueByYear }
   }, [activeUser, isAdmin, allBookings, accountBookings, events])
+  const savedEventCategories = useMemo(
+    () => getSavedEventCategories(accountSavedEvents, events),
+    [accountSavedEvents, events],
+  )
   const totalSpending = analytics.total
+
+  const handleCloseTicket = useCallback(() => setSelectedBooking(null), [])
+
+  const handleDeleteConfirm = async () => {
+    if (!pendingDelete || deleting) return
+    setDeleting(true)
+    try {
+      const deleted = await deleteEvent(pendingDelete.id)
+      if (deleted) setPendingDelete(null)
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   const showNotice = (message) => {
     setNotice(message)
@@ -339,12 +445,20 @@ export default function DashboardPage() {
           name={activeUser?.name}
           onPlanItinerary={() => navigate('/events')}
         />
+        {eventsError && (
+          <ErrorAlert
+            title="Could not load live events"
+            message={eventsError}
+            onRetry={() => reloadEvents()}
+          />
+        )}
         {isAdmin ? (
           <AdminDashboardContent
             events={events}
             onRequestDelete={setPendingDelete}
             bookings={{ items: allBookings, usersCount: users.length }}
             analytics={analytics}
+            loading={eventsLoading}
           />
         ) : (
           <>
@@ -360,19 +474,19 @@ export default function DashboardPage() {
                 {
                   icon: '▣',
                   label: 'My Bookings',
-                  value: accountBookings.length,
-                  detail: accountBookings.length
+                  value: analytics.qualifying.length,
+                  detail: analytics.qualifying.length
                     ? 'Confirmed in your account'
                     : 'No bookings yet',
                 },
                 {
                   icon: '◈',
                   label: 'My Tickets',
-                  value: accountBookings.reduce(
-                    (sum, booking) => sum + Number(booking.quantity || 1),
+                  value: analytics.qualifying.reduce(
+                    (sum, booking) => sum + bookingTicketCount(booking),
                     0,
                   ),
-                  detail: accountBookings.length
+                  detail: analytics.qualifying.length
                     ? 'Tickets ready in your account'
                     : 'Tickets appear after checkout',
                   detailClass: 'text-amber-700',
@@ -398,8 +512,12 @@ export default function DashboardPage() {
                 measure="bookings"
               />
               <CategoryChart
-                data={analytics.categories}
-                title="Bookings by Category"
+                data={savedEventCategories}
+                title="Saved Events by Category"
+                description="Saved events grouped by category"
+                totalLabel="Saved Events"
+                emptyMessage="No saved events yet."
+                footer="Based on events saved to your watchlist."
               />
             </section>
             <UpcomingBookings
@@ -414,20 +532,15 @@ export default function DashboardPage() {
         )}
       </main>
       <DashboardFooter />
-      <TicketModal
-        booking={selectedBooking}
-        onClose={() => setSelectedBooking(null)}
-      />
+      <TicketModal booking={selectedBooking} onClose={handleCloseTicket} />
       <ConfirmModal
         open={Boolean(pendingDelete)}
         title="Delete event"
         message={`Delete “${pendingDelete?.title ?? ''}”? This removes it from the shared catalog.`}
         confirmLabel="Delete"
+        busy={deleting}
         onCancel={() => setPendingDelete(null)}
-        onConfirm={async () => {
-          await deleteEvent(pendingDelete.id)
-          setPendingDelete(null)
-        }}
+        onConfirm={handleDeleteConfirm}
       />
       {notice && (
         <div

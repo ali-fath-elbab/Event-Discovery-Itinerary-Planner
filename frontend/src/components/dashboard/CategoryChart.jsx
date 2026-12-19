@@ -3,8 +3,21 @@ export default function CategoryChart({
   data = [],
   title = 'Bookings by Category',
   description = 'Confirmed bookings grouped by event category',
+  totalLabel = 'Bookings',
+  emptyMessage = 'No qualifying bookings yet.',
+  footer = 'Based on confirmed bookings in the selected account scope.',
+  loading = false,
 }) {
-  const total = data.reduce((sum, item) => sum + item.count, 0)
+  const categories = data
+    .map((item) => ({
+      ...item,
+      count:
+        Number.isFinite(Number(item.count)) && Number(item.count) > 0
+          ? Number(item.count)
+          : 0,
+    }))
+    .filter((item) => item.count > 0)
+  const total = categories.reduce((sum, item) => sum + item.count, 0)
   const radius = 60
   const circumference = 2 * Math.PI * radius
   let offset = 0
@@ -15,9 +28,16 @@ export default function CategoryChart({
         <h2 className="text-lg font-bold text-slate-950">{title}</h2>
         <p className="text-xs font-medium text-gray-400">{description}</p>
       </div>
-      {total === 0 ? (
+      {loading ? (
+        <div
+          aria-hidden="true"
+          className="min-h-[220px] animate-pulse rounded-2xl bg-slate-50 p-6"
+        >
+          <div className="h-full rounded-xl bg-slate-100" />
+        </div>
+      ) : total === 0 ? (
         <div className="flex min-h-[220px] items-center justify-center rounded-2xl bg-slate-50 text-sm font-medium text-gray-500">
-          No qualifying bookings yet.
+          {emptyMessage}
         </div>
       ) : (
         <div className="my-auto grid grid-cols-1 items-center gap-6 py-2 sm:grid-cols-12">
@@ -37,7 +57,7 @@ export default function CategoryChart({
                   strokeWidth="18"
                   fill="none"
                 />
-                {data.map((category, index) => {
+                {categories.map((category, index) => {
                   const dash = (category.count / total) * circumference
                   const circle = (
                     <circle
@@ -62,13 +82,13 @@ export default function CategoryChart({
                   {total}
                 </span>
                 <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-gray-400">
-                  Bookings
+                  {totalLabel}
                 </span>
               </div>
             </div>
           </div>
           <div className="space-y-2.5 text-xs sm:col-span-6">
-            {data.map((category, index) => (
+            {categories.map((category, index) => (
               <div
                 key={category.name}
                 className="flex items-center justify-between gap-3"
@@ -92,10 +112,7 @@ export default function CategoryChart({
         </div>
       )}
       <div className="mt-6 border-t border-gray-100 pt-4 text-center text-xs text-gray-500 sm:text-left">
-        Based on confirmed bookings in the selected account scope.
-      </div>
-      <div className="mt-6 border-t border-gray-100 pt-4 text-center text-xs text-gray-500 sm:text-left">
-        Based on confirmed bookings in the selected account scope.
+        {footer}
       </div>
     </section>
   )

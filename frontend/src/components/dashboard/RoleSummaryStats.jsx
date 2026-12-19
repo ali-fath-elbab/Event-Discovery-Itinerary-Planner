@@ -1,4 +1,5 @@
 function StatCard({ icon, label, value, detail, detailClass = 'text-slate-600' }) {
+  const numericValue = Number(value)
   return (
     <article className="flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between">
@@ -9,7 +10,7 @@ function StatCard({ icon, label, value, detail, detailClass = 'text-slate-600' }
       </div>
       <div className="my-3 flex items-baseline gap-1">
         <span className="text-3xl font-extrabold tracking-tight text-slate-950">
-          {Number(value || 0).toLocaleString()}
+          {(Number.isFinite(numericValue) ? numericValue : 0).toLocaleString()}
         </span>
       </div>
       <div
@@ -22,14 +23,28 @@ function StatCard({ icon, label, value, detail, detailClass = 'text-slate-600' }
   )
 }
 
-export default function RoleSummaryStats({ stats = [], extraCard = null }) {
+export default function RoleSummaryStats({
+  stats = [],
+  extraCard = null,
+  loading = false,
+}) {
   const cards = extraCard ? [...stats, extraCard] : stats
   return (
-    <section aria-label="Account Overview Statistics">
+    <section aria-label="Account Overview Statistics" aria-busy={loading}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((card) => (
-          <StatCard key={card.label} {...card} />
-        ))}
+        {loading
+          ? cards.map((card) => (
+              <article
+                key={card.label}
+                aria-hidden="true"
+                className="animate-pulse rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
+              >
+                <div className="h-3 w-24 rounded bg-slate-200" />
+                <div className="my-4 h-8 w-16 rounded bg-slate-200" />
+                <div className="h-3 w-32 rounded bg-slate-100" />
+              </article>
+            ))
+          : cards.map((card) => <StatCard key={card.label} {...card} />)}
       </div>
     </section>
   )

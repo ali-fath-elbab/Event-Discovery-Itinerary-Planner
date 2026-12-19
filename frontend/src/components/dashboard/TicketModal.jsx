@@ -1,4 +1,26 @@
+import { useEffect, useRef } from 'react'
+
 export default function TicketModal({ booking, onClose }) {
+  const closeButtonRef = useRef(null)
+  const previousFocusRef = useRef(null)
+
+  useEffect(() => {
+    if (!booking) return undefined
+
+    previousFocusRef.current = document.activeElement
+    closeButtonRef.current?.focus()
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      previousFocusRef.current?.focus?.()
+    }
+  }, [booking, onClose])
+
   if (!booking) return null
 
   return (
@@ -22,6 +44,7 @@ export default function TicketModal({ booking, onClose }) {
             </h2>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             className="text-xl text-gray-400 hover:text-slate-950"
