@@ -39,7 +39,8 @@ export default function CheckoutPage() {
 
 function Checkout({ booking }) {
   const [values, setValues] = useState({ ...checkoutDefaults })
-  const { activeUser, profile, confirmBooking, promoCodes } = useAppData()
+  const { activeUser, profile, confirmBooking, promoCodes, showToast } =
+    useAppData()
   const [delivery, setDelivery] = useState('digital')
   const [payment, setPayment] = useState('card')
   const [saveCard, setSaveCard] = useState(true)
@@ -168,7 +169,7 @@ function Checkout({ booking }) {
         delivery: deliveryLabels[delivery],
       })
     } catch (error) {
-      setInformation(error.message)
+      showToast(error.message || 'Could not confirm your booking.', 'error')
       return
     }
     setConfirmation(nextConfirmation)
