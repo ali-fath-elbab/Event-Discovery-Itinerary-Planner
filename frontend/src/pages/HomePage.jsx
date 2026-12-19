@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { categories, venues } from '../data/venues.js'
 import { useAppData } from '../context/AppDataContext.jsx'
 import { FaIcon } from '../components/Icon.jsx'
+import EventCardSkeleton from '../components/EventCardSkeleton.jsx'
+import ErrorAlert from '../components/ErrorAlert.jsx'
 
 const filters = [
   'All Dates',
@@ -66,12 +68,14 @@ function SectionHeading({ title, subtitle }) {
       </div>
       <div className="flex gap-2">
         <button
+          type="button"
           className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-100"
           aria-label={`Previous ${title}`}
         >
           ‹
         </button>
         <button
+          type="button"
           className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-100"
           aria-label={`Next ${title}`}
         >
@@ -79,6 +83,71 @@ function SectionHeading({ title, subtitle }) {
         </button>
       </div>
     </div>
+  )
+}
+
+function HomeEventsSkeleton() {
+  return (
+    <div className="space-y-16" aria-busy="true" aria-label="Loading events">
+      <section className="overflow-hidden rounded-3xl border border-gray-200/80 bg-[#f8f9fa] p-6 shadow-sm md:p-10 lg:p-12">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-5 lg:col-span-5">
+            <div className="h-7 w-40 animate-pulse rounded-full bg-slate-200" />
+            <div className="h-12 w-4/5 animate-pulse rounded-2xl bg-slate-200" />
+            <div className="space-y-2">
+              <div className="h-4 w-1/2 animate-pulse rounded-full bg-slate-200" />
+              <div className="h-4 w-2/3 animate-pulse rounded-full bg-slate-200" />
+            </div>
+            <div className="h-16 w-48 animate-pulse rounded-2xl bg-slate-200" />
+          </div>
+          <div className="lg:col-span-7">
+            <div className="aspect-[16/10] animate-pulse rounded-3xl bg-slate-200" />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <SectionHeading title="Hot Events" />
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <EventCardSkeleton key={index} />
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <SectionHeading title="Upcoming Events" />
+        <div className="mb-6 flex gap-2" aria-hidden="true">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="h-8 w-24 animate-pulse rounded-full bg-slate-200" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => (
+            <EventCardSkeleton key={index} />
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function EmptyEventCollection({ title, message }) {
+  return (
+    <section className="rounded-3xl border border-gray-200/80 bg-[#f8f9fa] p-8 text-center shadow-sm sm:p-12">
+      <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+        {title}
+      </h1>
+      <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-gray-500">
+        {message}
+      </p>
+      <Link
+        to="/events"
+        className="mt-6 inline-flex rounded-full bg-amber-400 px-6 py-3 text-xs font-bold text-slate-950 hover:bg-amber-500"
+      >
+        Browse All Events
+      </Link>
+    </section>
   )
 }
 
@@ -120,6 +189,11 @@ function HotEvents({ events, publishedEvents }) {
             </div>
           </Link>
         ))}
+        {hotEvents.length === 0 && (
+          <p className="col-span-full rounded-2xl bg-white p-8 text-center text-sm text-gray-500">
+            New hot events will appear here soon.
+          </p>
+        )}
       </div>
     </section>
   )
@@ -164,6 +238,7 @@ function UpcomingEvents({ search, events }) {
       <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-2">
         {filters.map((filter) => (
           <button
+            type="button"
             key={filter}
             onClick={() => setActiveFilter(filter)}
             className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition ${activeFilter === filter ? 'bg-slate-950 text-white' : 'border border-gray-200 bg-white text-slate-700 hover:border-gray-400'}`}
@@ -232,29 +307,47 @@ function UpcomingEvents({ search, events }) {
 }
 
 function HomePage() {
-  const { activeUser, events, publishedEvents } = useAppData()
+  const {
+    activeUser,
+    events,
+    eventsLoading,
+    eventsError,
+    publishedEvents,
+    reloadEvents,
+  } = useAppData()
   const [searchParams] = useSearchParams()
   const search = searchParams.get('q') || ''
   const [featuredIndex, setFeaturedIndex] = useState(0)
-  const featuredEvents = useMemo(
-    () =>
-      FEATURED_EVENT_IDS.map((id) =>
-        events.find((event) => String(event.id) === id),
-      ).filter(Boolean),
-    [events],
-  )
-  const featured = featuredEvents[featuredIndex] || featuredEvents[0] || events[0]
+  const featuredEvents = useMemo(() => {
+    const selectedEvents = FEATURED_EVENT_IDS.map((id) =>
+      events.find((event) => String(event.id) === id),
+    ).filter(Boolean)
+    return selectedEvents.length > 0 ? selectedEvents : events.slice(0, 1)
+  }, [events])
+  const currentFeaturedIndex =
+    featuredEvents.length > 0 ? featuredIndex % featuredEvents.length : 0
+  const featured = featuredEvents[currentFeaturedIndex]
   const moveFeatured = (step) => {
+    if (featuredEvents.length < 2) return
     setFeaturedIndex(
       (current) => (current + step + featuredEvents.length) % featuredEvents.length,
     )
   }
 
-  if (!featured) return null
-
   return (
     <div className="min-h-screen">
       <main className="mx-auto max-w-7xl space-y-16 px-4 py-8 sm:px-6 lg:px-8">
+        {eventsError && (
+          <ErrorAlert
+            title="Could not load live events"
+            message={eventsError}
+            onRetry={() => reloadEvents()}
+          />
+        )}
+        {eventsLoading ? (
+          <HomeEventsSkeleton />
+        ) : featured ? (
+          <>
         <section className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-[#f8f9fa] p-6 shadow-sm md:p-10 lg:p-12">
           <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="flex flex-col justify-center lg:col-span-5">
@@ -297,7 +390,12 @@ function HomePage() {
               </div>
             </div>
             <div className="lg:col-span-7">
-              <div className="group relative overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-xl">
+              <div
+                className="group relative overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-xl"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Featured events"
+              >
                 <div className="relative aspect-[16/10] overflow-hidden bg-slate-900">
                   <img
                     src={featured.image}
@@ -305,24 +403,32 @@ function HomePage() {
                     className="h-full w-full object-cover"
                   />
                   <button
+                    type="button"
                     onClick={() => moveFeatured(-1)}
+                    disabled={featuredEvents.length < 2}
                     className="absolute left-4 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-lg hover:bg-white"
                     aria-label="Previous featured event"
                   >
                     ‹
                   </button>
                   <button
+                    type="button"
                     onClick={() => moveFeatured(1)}
+                    disabled={featuredEvents.length < 2}
                     className="absolute right-4 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-lg hover:bg-white"
                     aria-label="Next featured event"
                   >
                     ›
                   </button>
                   <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5">
-                    {featuredEvents.map((event) => (
-                      <span
+                    {featuredEvents.map((event, index) => (
+                      <button
+                        type="button"
                         key={event.id}
-                        className={`h-1.5 w-1.5 rounded-full ${featuredIndex === featuredEvents.indexOf(event) ? 'bg-amber-400' : 'bg-white/70'}`}
+                        onClick={() => setFeaturedIndex(index)}
+                        aria-label={`Show featured event ${index + 1}: ${event.title}`}
+                        aria-current={index === currentFeaturedIndex ? 'true' : undefined}
+                        className={`h-1.5 w-1.5 rounded-full ${index === currentFeaturedIndex ? 'bg-amber-400' : 'bg-white/70'}`}
                       />
                     ))}
                   </div>
@@ -333,6 +439,13 @@ function HomePage() {
         </section>
         <HotEvents events={events} publishedEvents={publishedEvents} />
         <UpcomingEvents search={search} events={events} />
+          </>
+        ) : (
+          <EmptyEventCollection
+            title="No events are available yet"
+            message="Please check back soon for concerts, sports, comedy, and more."
+          />
+        )}
         <section>
           <SectionHeading
             title="Explore Top Categories For Fun Things To Do"
