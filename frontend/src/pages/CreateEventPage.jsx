@@ -223,6 +223,7 @@ function EventForm({ editEvent }) {
     saveEvent: savePublishedEvent,
     updateEvent,
     saveDraft: saveEventDraft,
+    showToast,
   } = useAppData()
   const [savedDraft] = useState(() =>
     editEvent ? null : getSavedDraft(activeUser?.id),
@@ -276,7 +277,6 @@ function EventForm({ editEvent }) {
 
   const [heroPosterPreview, setHeroPosterPreview] = useState(editEvent?.image || '')
   const [heroPosterFile, setHeroPosterFile] = useState(null)
-  const [heroPosterDataUrl, setHeroPosterDataUrl] = useState('')
   const [heroPosterName, setHeroPosterName] = useState(
     editEvent?.heroPosterName ||
       savedDraft?.heroPosterName ||
@@ -286,6 +286,7 @@ function EventForm({ editEvent }) {
   const initialValues = useRef({ formData, ticketTiers })
 
   const [errors, setErrors] = useState([])
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const fieldErrors = useMemo(
     () => ({
       eventTitle: errors.find((error) => error.includes('Event title')),
@@ -306,8 +307,6 @@ function EventForm({ editEvent }) {
     }),
     [errors],
   )
-  const [feedback, setFeedback] = useState('')
-  const [feedbackType, setFeedbackType] = useState('success')
 
   useEffect(() => {
     return () => {
@@ -376,42 +375,29 @@ function EventForm({ editEvent }) {
     setTicketTiers((previous) => previous.filter((tier) => tier.id !== tierId))
   }
 
-  async function handlePosterChange(event) {
+  function handlePosterChange(event) {
     const file = event.target.files?.[0]
 
-    if (!file) {
-      return
-    }
+    if (!file) return
 
     const allowedTypes = ['image/png', 'image/jpeg', 'image/webp']
 
     if (!allowedTypes.includes(file.type)) {
-      setFeedback('Please select a PNG, JPG or WEBP image.')
-      setFeedbackType('error')
+      showToast('Please select a PNG, JPG or WEBP image.', 'error')
       event.target.value = ''
       return
     }
 
     if (file.size > 1500000) {
-      setFeedback('Please choose an image smaller than 1.5 MB.')
-      setFeedbackType('error')
+      showToast('Please choose an image smaller than 1.5 MB.', 'error')
       event.target.value = ''
       return
     }
 
-    const dataUrl = await new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(String(reader.result))
-      reader.onerror = () => reject(new Error('Could not read image'))
-      reader.readAsDataURL(file)
-    })
-
-    setHeroPosterDataUrl(dataUrl)
     setHeroPosterName(file.name)
     setHeroPosterFile(file)
     setHeroPosterPreview(URL.createObjectURL(file))
-    setFeedback('Image selected successfully.')
-    setFeedbackType('success')
+    showToast('Image selected successfully.', 'success')
   }
 
   function hasDraftContent() {
@@ -445,8 +431,7 @@ function EventForm({ editEvent }) {
 
   function saveDraft() {
     if (!hasDraftContent()) {
-      setFeedback('Nothing to save yet. Enter some event details first.')
-      setFeedbackType('warning')
+      showToast('Nothing to save yet. Enter some event details first.', 'info')
       return
     }
 
@@ -462,11 +447,12 @@ function EventForm({ editEvent }) {
       saveEventDraft(draft)
 
       setErrors([])
-      setFeedback('Draft saved successfully on this device.')
-      setFeedbackType('success')
+      showToast('Draft saved successfully on this device.', 'success')
     } catch {
-      setFeedback('Could not save the draft. Please check your browser storage.')
-      setFeedbackType('error')
+      showToast(
+        'Could not save the draft. Please check your browser storage.',
+        'error',
+      )
     }
   }
 
@@ -589,18 +575,20 @@ function validateForm() {
   async function handleSubmit(event) {
     event.preventDefault()
 
-    setFeedback('')
+    if (isSubmitting) return
 
     const validationErrors = validateForm()
     setErrors(validationErrors)
 
     if (validationErrors.length > 0) {
-      setFeedback(
+      showToast(
         `Please complete the ${validationErrors.length} item(s) listed above before submitting.`,
+        'error',
       )
-      setFeedbackType('error')
       return
     }
+
+    setIsSubmitting(true)
 
     try {
       if (editEvent) {
@@ -619,7 +607,6 @@ function validateForm() {
           changes.ticketTiers = ticketTiers
         if (heroPosterFile) {
           changes.heroPosterName = heroPosterName
-          if (heroPosterDataUrl) changes.image = heroPosterDataUrl
         }
         await updateEvent(editEvent.id, changes, heroPosterFile)
         navigate('/dashboard')
@@ -647,20 +634,23 @@ function validateForm() {
         totalInventory,
         grossRevenue,
         heroPosterName,
-        image: heroPosterDataUrl,
-        status: 'pending-review',
         createdAt: new Date().toISOString(),
       }
 
       await savePublishedEvent(newEvent, heroPosterFile)
 
       setErrors([])
-      setFeedback('Event published successfully.')
-      setFeedbackType('success')
       navigate('/events')
-    } catch {
-      setFeedback('Could not submit the event. Please check your browser storage.')
-      setFeedbackType('error')
+    } catch (error) {
+      console.error('Create/Edit Event failed:', error)
+
+      showToast(
+        error.message ||
+          'Could not submit the event. Please check your browser storage.',
+        'error',
+      )
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -759,7 +749,8 @@ function validateForm() {
                 <button
                   type="button"
                   onClick={saveDraft}
-                  className="rounded-full border border-slate-200 bg-white px-6 py-3 font-semibold hover:bg-slate-100"
+                  disabled={isSubmitting}
+                  className="rounded-full border border-slate-200 bg-white px-6 py-3 font-semibold hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Save Draft
                 </button>
@@ -767,9 +758,16 @@ function validateForm() {
 
               <button
                 type="submit"
-                className="rounded-full bg-amber-400 px-6 py-3 font-bold text-slate-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                disabled={isSubmitting}
+                className="rounded-full bg-amber-400 px-6 py-3 font-bold text-slate-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {editEvent ? 'Save Changes' : 'Publish Now →'}
+                {editEvent
+                  ? isSubmitting
+                    ? 'Saving...'
+                    : 'Save Changes'
+                  : isSubmitting
+                    ? 'Publishing...'
+                    : 'Publish Now →'}
               </button>
             </div>
           </form>
@@ -784,30 +782,6 @@ function validateForm() {
 
       <CreateEventFooter />
 
-      {feedback && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`fixed bottom-4 right-4 z-[100] flex max-w-sm items-start gap-3 rounded-2xl border p-4 text-sm shadow-lg ${
-            feedbackType === 'success'
-              ? 'border-green-200 bg-green-50 text-green-800'
-              : feedbackType === 'warning'
-                ? 'border-amber-200 bg-amber-50 text-amber-900'
-                : 'border-red-200 bg-red-50 text-red-800'
-          }`}
-        >
-          <p className="flex-1">{feedback}</p>
-
-          <button
-            type="button"
-            onClick={() => setFeedback('')}
-            aria-label="Close notification"
-            className="font-bold"
-          >
-            ×
-          </button>
-        </div>
-      )}
     </div>
   )
 }

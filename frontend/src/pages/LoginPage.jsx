@@ -7,18 +7,20 @@ import { useAppData } from '../context/AppDataContext.jsx'
 export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { loginAccount } = useAppData()
+  const { loginAccount, showToast } = useAppData()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
-  const [message, setMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
 
-    let newErrors = {}
+    if (isSubmitting) return
+
+    const newErrors = {}
 
     if (!email.trim()) {
       newErrors.email = 'Email is required'
@@ -31,32 +33,41 @@ export default function LoginPage() {
     }
 
     setErrors(newErrors)
-    setMessage('')
 
     if (Object.keys(newErrors).length > 0) {
       return
     }
 
+    setIsSubmitting(true)
+
     try {
       await loginAccount(email, password, remember)
+
+      showToast('Signed in successfully!', 'success')
+
+      const from = location.state?.from
+
+      const target =
+        typeof from?.pathname === 'string' &&
+        from.pathname.startsWith('/') &&
+        !from.pathname.startsWith('//')
+          ? from
+          : null
+
+      navigate(
+        target
+          ? target.pathname + (target.search || '') + (target.hash || '')
+          : '/',
+        { replace: true, state: target?.state },
+      )
     } catch (error) {
-      setMessage(error.message || 'Incorrect email or password')
-      return
+      showToast(
+        error.message || 'Incorrect email or password',
+        'error',
+      )
+    } finally {
+      setIsSubmitting(false)
     }
-
-    setMessage('Signed in successfully!')
-
-    const from = location.state?.from
-    const target =
-      typeof from?.pathname === 'string' &&
-      from.pathname.startsWith('/') &&
-      !from.pathname.startsWith('//')
-        ? from
-        : null
-    navigate(
-      target ? target.pathname + (target.search || '') + (target.hash || '') : '/',
-      { replace: true, state: target?.state },
-    )
   }
 
   const heroContent = (
@@ -139,13 +150,19 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5 lg:space-y-3">
+      <form onSubmit={handleSubmit} aria-busy={isSubmitting} className="space-y-5 lg:space-y-3">
         <AuthInput
           label="Email Address"
           id="email"
           type="email"
           value={email}
-          onChange={setEmail}
+          onChange={(value) => {
+            setEmail(value)
+            setErrors((previous) => ({
+              ...previous,
+              email: '',
+            }))
+          }}
           placeholder="you@example.com"
           autoComplete="email"
           error={errors.email}
@@ -168,7 +185,13 @@ export default function LoginPage() {
           id="password"
           type={showPassword ? 'text' : 'password'}
           value={password}
-          onChange={setPassword}
+          onChange={(value) => {
+            setPassword(value)
+            setErrors((previous) => ({
+              ...previous,
+              password: '',
+            }))
+          }}
           placeholder="Enter your password"
           autoComplete="current-password"
           error={errors.password}
@@ -221,24 +244,13 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          className="flex w-full items-center justify-center gap-3 rounded-full bg-amber-400 px-6 py-4 font-bold text-slate-950 transition-colors hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 lg:py-2.5"
+          disabled={isSubmitting}
+          className="flex w-full items-center justify-center gap-3 rounded-full bg-amber-400 px-6 py-4 font-bold text-slate-950 transition-colors hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:opacity-60 lg:py-2.5"
         >
-          Sign In
-          <span aria-hidden="true">→</span>
+          {isSubmitting ? 'Signing In...' : 'Sign In'}
+          {!isSubmitting && <span aria-hidden="true">→</span>}
         </button>
       </form>
-
-      {message && (
-        <p
-          className={`mt-4 rounded-xl p-3 text-sm ${
-            message === 'Signed in successfully!'
-              ? 'bg-green-50 text-green-700'
-              : 'bg-red-50 text-red-700'
-          }`}
-        >
-          {message}
-        </p>
-      )}
 
       <div className="my-7 flex items-center gap-4 lg:my-2">
         <div className="h-px flex-1 bg-slate-200"></div>
