@@ -12,6 +12,7 @@ import ProfileSections from '../components/profile/ProfileSections.jsx'
 import ProfileSecurity from '../components/profile/ProfileSecurity.jsx'
 import ProfileTastes from '../components/profile/ProfileTastes.jsx'
 import { defaultPreferences } from '../data/profile.js'
+import { formatBookingForDashboard } from '../data/bookingCatalog.js'
 import { useAppData } from '../context/AppDataContext.jsx'
 import './ProfilePage.css'
 
@@ -22,6 +23,7 @@ export default function ProfilePage() {
     profile: activeProfile,
     preferences: activePreferences,
     bookings: userBookings,
+    events,
     savedEvents,
     updateProfile,
     updatePreferences,
@@ -233,21 +235,27 @@ export default function ProfilePage() {
             {dialog.message && (
               <p className="text-sm text-slate-600">{dialog.message}</p>
             )}
-            {dialog.history && (
-              <ul className="space-y-3">
-                {accountBookings.map((booking) => (
-                  <li
-                    key={booking.id}
-                    className="rounded-xl bg-slate-100 p-3 text-sm"
-                  >
-                    <p className="font-semibold">{booking.event}</p>
-                    <p>
-                      {booking.id} · {booking.displayDate} · {booking.total}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {dialog.history &&
+              (accountBookings.length === 0 ? (
+                <p className="text-sm text-slate-600">No bookings yet.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {accountBookings.map((booking) => {
+                    const formattedBooking = formatBookingForDashboard(booking, events)
+                    return (
+                      <li
+                        key={booking.id}
+                        className="rounded-xl bg-slate-100 p-3 text-sm"
+                      >
+                        <p className="font-semibold">{formattedBooking.title}</p>
+                        <p>
+                          {booking.id} · {formattedBooking.date} · {booking.total}
+                        </p>
+                      </li>
+                    )
+                  })}
+                </ul>
+              ))}
             {dialog.editDistrict && (
               <form
                 onSubmit={(event) => {
