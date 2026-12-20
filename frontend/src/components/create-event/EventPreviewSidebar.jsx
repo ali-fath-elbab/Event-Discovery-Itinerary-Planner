@@ -1,4 +1,4 @@
-function formatEGP(value) {
+﻿function formatEGP(value) {
   return Number(value || 0).toLocaleString('en-EG')
 }
 
@@ -40,7 +40,7 @@ export default function EventPreviewSidebar({
     )
 
     if (formData.eventStart) {
-      eventDateText += ` • ${formData.eventStart}`
+      eventDateText += ` â€¢ ${formData.eventStart}`
     }
   }
 
@@ -77,12 +77,12 @@ export default function EventPreviewSidebar({
           </h2>
 
           <span className="text-xs font-semibold text-green-700">
-            ● Live Preview
+            â— Live Preview
           </span>
         </div>
 
         <img
-          src={heroPosterPreview || '/assets/event-preview.jpg'}
+          src={heroPosterPreview || `${import.meta.env?.BASE_URL ?? "/"}assets/event-preview.jpg`}
           alt="Event poster preview"
           className="h-44 w-full rounded-xl object-cover"
         />
@@ -90,10 +90,10 @@ export default function EventPreviewSidebar({
         <div className="py-4">
           <h3 className="font-bold">{formData.eventTitle || 'Your Event Title'}</h3>
 
-          <p className="mt-2 text-sm text-slate-500">◷ {eventDateText}</p>
+          <p className="mt-2 text-sm text-slate-500">â—· {eventDateText}</p>
 
           <p className="mt-2 text-sm text-slate-500">
-            ⌖ {formData.venue || 'Selected Cairo venue'}
+            âŒ– {formData.venue || 'Selected Cairo venue'}
           </p>
         </div>
 
@@ -166,7 +166,7 @@ export default function EventPreviewSidebar({
                 formData.eventTitle.trim() ? 'text-green-600' : 'text-slate-400'
               }
             >
-              {formData.eventTitle.trim() ? '✓' : '○'}
+              {formData.eventTitle.trim() ? 'âœ“' : 'â—‹'}
             </span>
 
             <span>Title and category fields are available.</span>
@@ -174,7 +174,7 @@ export default function EventPreviewSidebar({
 
           <li className="flex items-start gap-2">
             <span className={hasValidSchedule ? 'text-green-600' : 'text-slate-400'}>
-              {hasValidSchedule ? '✓' : '○'}
+              {hasValidSchedule ? 'âœ“' : 'â—‹'}
             </span>
 
             <span>Date, time and venue fields are available.</span>
@@ -182,7 +182,7 @@ export default function EventPreviewSidebar({
 
           <li className="flex items-start gap-2">
             <span className={hasValidTickets ? 'text-green-600' : 'text-slate-400'}>
-              {hasValidTickets ? '✓' : '○'}
+              {hasValidTickets ? 'âœ“' : 'â—‹'}
             </span>
 
             <span>Ticket prices and quantities can be entered.</span>
@@ -192,7 +192,7 @@ export default function EventPreviewSidebar({
             <span
               className={hasOrganizerDetails ? 'text-green-600' : 'text-slate-400'}
             >
-              {hasOrganizerDetails ? '✓' : '○'}
+              {hasOrganizerDetails ? 'âœ“' : 'â—‹'}
             </span>
 
             <span>Organizer and legal details can be completed.</span>
@@ -206,3 +206,4 @@ export default function EventPreviewSidebar({
     </aside>
   )
 }
+

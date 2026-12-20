@@ -1,31 +1,31 @@
-export const hotEvents = [
+﻿export const hotEvents = [
   {
     title: 'Amr Diab Live!',
     date: 'Dec 05',
     venue: 'Al Manara Arena',
     tag: 'HOT',
-    image: '/assets/IMAGES/Amr Diab.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Amr Diab.jpg`,
   },
   {
     title: 'Angham',
     date: 'Nov 04',
     venue: 'New Capital Opera',
     tag: 'CLASSICAL',
-    image: '/assets/IMAGES/Angham.jpeg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Angham.jpeg`,
   },
   {
     title: '20 Years of Ramy Sabry',
     date: 'Nov 10',
     venue: 'Cairo Arena',
     tag: 'EXCLUSIVE',
-    image: '/assets/IMAGES/Ramy Sabry home.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Ramy Sabry home.jpg`,
   },
   {
     title: 'Cairo Jazz Festival 2026',
     date: 'Nov 01 - 04',
     venue: 'AUC Tahrir',
     tag: 'FESTIVAL',
-    image: '/assets/IMAGES/Cario Jazz.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Cario Jazz.jpg`,
   },
 ]
 
@@ -35,7 +35,7 @@ export const upcomingEvents = [
     date: 'Oct 24 | 09:00 PM',
     venue: 'Cairo Jazz Club 610',
     price: 'EGP 400',
-    image: '/assets/IMAGES/Aziz.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Aziz.jpg`,
     day: 'OCT 24',
   },
   {
@@ -43,7 +43,7 @@ export const upcomingEvents = [
     date: 'Nov 02 | 08:00 PM',
     venue: 'Al Manara Main Hall',
     price: 'EGP 650',
-    image: '/assets/IMAGES/Ayed.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Ayed.jpg`,
     day: 'NOV 02',
   },
   {
@@ -51,7 +51,7 @@ export const upcomingEvents = [
     date: 'Nov 15 | 07:30 PM',
     venue: 'Zamalek Theater',
     price: 'EGP 350',
-    image: '/assets/IMAGES/Cariokee Empire.png',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Cariokee Empire.png`,
     day: 'NOV 15',
   },
 ]
@@ -160,7 +160,7 @@ const curatedEvents = [
   {
     id: 1,
     title: 'Angham: A rose at the opera',
-    image: '/assets/IMAGES/Angham.jpeg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Angham.jpeg`,
     alt: 'Angham concert',
     badge: 'Concerts',
     badgeTone: 'light',
@@ -177,7 +177,7 @@ const curatedEvents = [
   {
     id: 2,
     title: 'Cariokee Empire',
-    image: '/assets/IMAGES/Cariokee Empire.png',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Cariokee Empire.png`,
     alt: 'Cariokee Empire',
     badge: 'Lice Concert',
     badgeTone: 'light',
@@ -194,7 +194,7 @@ const curatedEvents = [
   {
     id: 3,
     title: 'Omar Khairat',
-    image: '/assets/IMAGES/Omar Khairat.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Omar Khairat.jpg`,
     alt: 'Omar Khairat performing at Sayed Darwish Theatre',
     badge: 'Legendary',
     badgeTone: 'amber',
@@ -211,7 +211,7 @@ const curatedEvents = [
   {
     id: 4,
     title: 'E7kky Festival',
-    image: '/assets/IMAGES/Aziz.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Aziz.jpg`,
     alt: 'Aziz performing live',
     badge: 'Festival',
     badgeTone: 'light',
@@ -228,7 +228,7 @@ const curatedEvents = [
   {
     id: 5,
     title: 'Disco Misr X Boom Room',
-    image: '/assets/IMAGES/Disco Masr.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Disco Masr.jpg`,
     alt: 'Disco Masr performing at Boom Room',
     badge: 'Nightlife',
     badgeTone: 'light',
@@ -245,7 +245,7 @@ const curatedEvents = [
   {
     id: 6,
     title: 'Cairo Jazz Festival 2026',
-    image: '/assets/IMAGES/Cario Jazz.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Cario Jazz.jpg`,
     alt: 'Cairo Jazz Festival outdoor stage',
     badge: 'Festival',
     badgeTone: 'light',
@@ -262,7 +262,7 @@ const curatedEvents = [
   {
     id: 7,
     title: '20 Years of Ramy Sabry',
-    image: '/assets/IMAGES/Ramy Sabry home.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Ramy Sabry home.jpg`,
     alt: '20 Years of Ramy Sabry concert',
     badge: 'Concert',
     badgeTone: 'light',
@@ -279,7 +279,7 @@ const curatedEvents = [
   {
     id: 8,
     title: 'Amr Diab Live!',
-    image: '/assets/IMAGES/Amr Diab.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Amr Diab.jpg`,
     alt: 'Amr Diab live at Al Manara Arena',
     badge: 'Mega Event',
     badgeTone: 'amber',
@@ -296,7 +296,7 @@ const curatedEvents = [
   {
     id: 9,
     title: 'Comedy Night with Jimmy',
-    image: '/assets/IMAGES/Ar3a.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Ar3a.jpg`,
     alt: 'Comedy Night with Jimmy',
     badge: 'Comedy',
     badgeTone: 'light',
@@ -313,7 +313,7 @@ const curatedEvents = [
   {
     id: 10,
     title: 'Teeseenat Band x Teatro 90',
-    image: '/assets/IMAGES/Sherine AbdelWahab.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Sherine AbdelWahab.jpg`,
     alt: 'Teeseenat Band at Teatro 90',
     badge: 'Concert',
     badgeTone: 'light',
@@ -330,7 +330,7 @@ const curatedEvents = [
   {
     id: 11,
     title: 'M Squared AlphaX Stadium 2026',
-    image: '/assets/IMAGES/Al Manara arena.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Al Manara arena.jpg`,
     alt: 'M Squared AlphaX Stadium event',
     badge: 'Sports & Fitness',
     badgeTone: 'light',
@@ -347,7 +347,7 @@ const curatedEvents = [
   {
     id: 12,
     title: 'Fouad & Mounib',
-    image: '/assets/IMAGES/Al Anfoushy Theater.jpg',
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Al Anfoushy Theater.jpg`,
     alt: 'Fouad and Mounib live',
     badge: 'Classical & Instrumental',
     badgeTone: 'light',
@@ -479,7 +479,7 @@ const extraEvents = extraTitles.map((title, index) => {
   return {
     id: curatedEvents.length + index + 1,
     title,
-    image: `/assets/IMAGES/${extraImages[index % extraImages.length]}`,
+    image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/${extraImages[index % extraImages.length]}`,
     alt: title,
     badge: category === 'Art & Theatre' ? 'Theatre' : category,
     badgeTone: index % 5 === 0 ? 'amber' : 'light',
@@ -506,3 +506,5 @@ export const searchableEvents = events.map((event) => ({
     .join(' ')
     .toLowerCase(),
 }))
+
+

@@ -58,6 +58,11 @@ function persistDeletedId(id) {
 }
 
 async function request(path, options = {}) {
+  if (import.meta.env.MODE === 'github-pages') {
+    const error = new Error('Using local storage fallback')
+    error.status = 404
+    throw error
+  }
   const { signal, body, ...init } = options
   const method = init.method || 'GET'
   const url = `${API_BASE}${path}`
@@ -86,7 +91,7 @@ async function request(path, options = {}) {
     try {
       const errorPayload = await response.json()
       if (errorPayload?.message) message = errorPayload.message
-    } catch {}
+    } catch { }
     console.error(`[eventsApi] ${method} ${url} failed`, {
       status: response.status,
       message,
@@ -103,6 +108,8 @@ async function request(path, options = {}) {
   })
   return data
 }
+
+
 
 export async function fetchEvents({ signal } = {}) {
   try {
@@ -218,9 +225,9 @@ export async function toggleSavedEventApi(userId, event, currentSaved) {
   )
   const next = exists
     ? currentSaved.filter(
-        (item) =>
-          !(item.userId === userId && String(item.eventId) === String(event.id)),
-      )
+      (item) =>
+        !(item.userId === userId && String(item.eventId) === String(event.id)),
+    )
     : [...currentSaved, { userId, eventId: event.id, event }]
   writeStorage(SAVED_KEY, next)
   return { saved: !exists, items: next }
@@ -233,9 +240,9 @@ export async function toggleAttendingEventApi(userId, event, currentAttending) {
   )
   const next = exists
     ? currentAttending.filter(
-        (item) =>
-          !(item.userId === userId && String(item.eventId) === String(event.id)),
-      )
+      (item) =>
+        !(item.userId === userId && String(item.eventId) === String(event.id)),
+    )
     : [...currentAttending, { userId, eventId: event.id, event }]
   writeStorage(ATTENDING_KEY, next)
   return { attending: !exists, items: next }

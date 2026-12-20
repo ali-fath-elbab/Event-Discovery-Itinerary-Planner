@@ -1,8 +1,8 @@
-export const venues = [
-  { name: 'Al Anfoushy Theater', image: '/assets/IMAGES/Al Anfoushy Theater.jpg' },
-  { name: 'Al Manara Arena', image: '/assets/IMAGES/Al Manara arena.jpg' },
-  { name: 'Al Manara Main Hall', image: '/assets/IMAGES/Al Manara main hall.jpg' },
-  { name: 'AUC Tahrir Square', image: '/assets/IMAGES/Al Tahrir Square.jpg' },
+﻿export const venues = [
+  { name: 'Al Anfoushy Theater', image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Al Anfoushy Theater.jpg` },
+  { name: 'Al Manara Arena', image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Al Manara arena.jpg` },
+  { name: 'Al Manara Main Hall', image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Al Manara main hall.jpg` },
+  { name: 'AUC Tahrir Square', image: `${import.meta.env?.BASE_URL ?? "/"}assets/IMAGES/Al Tahrir Square.jpg` },
 ]
 
 export const categories = [
@@ -43,3 +43,5 @@ export const categories = [
       'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=600&auto=format&fit=crop',
   },
 ]
+
+

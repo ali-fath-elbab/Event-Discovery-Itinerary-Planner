@@ -119,6 +119,9 @@ function mockEventsApi() {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === 'github-pages'
+    ? '/Event-Discovery-Itinerary-Planner/'
+    : '/',
   plugins: [mockEventsApi(), react(), tailwindcss()],
-})
+}))

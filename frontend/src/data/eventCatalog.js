@@ -1,7 +1,8 @@
-import { searchableEvents } from './events.js'
+﻿import { searchableEvents } from './events.js'
 import { formatEventDate, formatPriceRange } from '../utils/formatters.js'
 
-export const DEFAULT_EVENT_IMAGE = '/assets/event-preview.jpg'
+export const DEFAULT_EVENT_IMAGE =
+  `${import.meta.env?.BASE_URL ?? "/"}assets/event-preview.jpg`
 export const publicSeedEvents = searchableEvents.slice(0, 12)
 const categoryLabels = {
   concert: 'Concerts',
@@ -48,3 +49,4 @@ export function normalizeEvent(event, imageUrl = '') {
 export function getStaticEventCatalog() {
   return publicSeedEvents
 }
+

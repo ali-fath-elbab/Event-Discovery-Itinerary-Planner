@@ -1,4 +1,4 @@
-export default function AuthLayout({
+﻿export default function AuthLayout({
   children,
   heroContent,
   overlayClass,
@@ -11,7 +11,7 @@ export default function AuthLayout({
         className={`relative flex ${heroMinHeight} flex-col justify-between overflow-hidden bg-slate-950 px-7 py-8 text-white sm:px-10 sm:py-10 lg:min-h-screen lg:px-12`}
       >
         <img
-          src="/assets/entrada-auth.jpg"
+          src={`${import.meta.env?.BASE_URL ?? "/"}assets/entrada-auth.jpg`}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -25,3 +25,4 @@ export default function AuthLayout({
     </main>
   )
 }
+
