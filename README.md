@@ -14,7 +14,7 @@
 
 ## Live Application
 
-[Visit ENTRADA](YOUR_LIVE_URL_HERE)
+[Visit ENTRADA](https://ali-fath-elbab.github.io/Event-Discovery-Itinerary-Planner/)
 
 The application is hosted using GitHub Pages, with automated deployment through GitHub Actions.
 
