@@ -505,11 +505,11 @@ function HomePage() {
           </div>
         </section>
         {!activeUser && (
-          <section className="relative overflow-hidden rounded-3xl border border-amber-200/60 bg-gradient-to-b from-[#fffdf5] via-[#fff9e6] to-[#fef0c7]/80 p-10 text-center shadow-sm sm:p-14 md:p-16">
+          <section className="relative overflow-hidden rounded-3xl border border-amber-200/60 bg-gradient-to-b from-[#fffdf5] via-[#fff9e6] to-[#fef0c7]/80 p-10 text-center shadow-sm sm:p-14 md:p-16 signup-banner">
             <div className="relative mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-amber-200/80 bg-white text-xl shadow-sm">
               ♙
             </div>
-            <h2 className="relative mb-3 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl md:text-4xl">
+            <h2 className="relative mb-3 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl md:text-4xl ">
               Login Or Signup To Gain Additional Benefits
             </h2>
             <p className="relative mx-auto mb-8 max-w-xl text-xs leading-relaxed text-gray-600 sm:text-sm">

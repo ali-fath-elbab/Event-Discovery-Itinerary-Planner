@@ -146,7 +146,8 @@ html[data-theme='dark'] :where(
     [class*='bg-slate-100/'],
     [class~='bg-gray-100'],
     [class*='bg-gray-100/'],
-    [class~='bg-[#fcfcfc]']
+    [class~='bg-[#fcfcfc]'],
+    [class~='bg-[#f8f9fa]']
   ) {
   background-color: #14171d !important;
 }
@@ -250,3 +251,12 @@ html[data-theme='dark'] ::-webkit-scrollbar-thumb {
   background: #3a4150;
 }
 
+
+html[data-theme='dark'] .signup-banner {
+  background: linear-gradient(
+    180deg,
+    #14171d 0%,
+    #20242d 100%
+  ) !important;
+  border-color: #2b303b !important;
+}
