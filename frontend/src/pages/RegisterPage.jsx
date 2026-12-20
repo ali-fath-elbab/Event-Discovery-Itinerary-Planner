@@ -7,7 +7,7 @@ import { useAppData } from '../context/AppDataContext.jsx'
 export default function RegisterPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { registerAccount } = useAppData()
+  const { registerAccount, showToast } = useAppData()
   const [fullName, setFullName] = useState('')
   const [countryCode, setCountryCode] = useState('+20')
   const [phone, setPhone] = useState('')
@@ -16,7 +16,7 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [terms, setTerms] = useState(false)
   const [errors, setErrors] = useState({})
-  const [message, setMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   function validateForm() {
     let newErrors = {}
@@ -63,7 +63,7 @@ export default function RegisterPage() {
   async function handleSubmit(event) {
     event.preventDefault()
 
-    setMessage('')
+    if (isSubmitting) return
 
     const newErrors = validateForm()
     setErrors(newErrors)
@@ -72,16 +72,31 @@ export default function RegisterPage() {
       return
     }
 
+    setIsSubmitting(true)
+
     try {
-      await registerAccount({ fullName, countryCode, phone, email, password })
-      setMessage('Account created successfully. You are now signed in.')
+      await registerAccount({
+        fullName,
+        countryCode,
+        phone,
+        email,
+        password,
+      })
+
+      showToast(
+        'Account created successfully. You are now signed in.',
+        'success'
+      )
+
       const from = location.state?.from
+
       const target =
         typeof from?.pathname === 'string' &&
         from.pathname.startsWith('/') &&
         !from.pathname.startsWith('//')
           ? from
           : null
+
       navigate(
         target
           ? target.pathname + (target.search || '') + (target.hash || '')
@@ -89,7 +104,12 @@ export default function RegisterPage() {
         { replace: true, state: target?.state },
       )
     } catch (error) {
-      setErrors({ email: error.message || 'Could not create this account' })
+      showToast(
+        error.message || 'Could not create this account.',
+        'error'
+      )
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -218,7 +238,7 @@ export default function RegisterPage() {
         <div className="h-px flex-1 bg-slate-200"></div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5 lg:space-y-4">
+      <form onSubmit={handleSubmit} aria-busy={isSubmitting} className="space-y-5 lg:space-y-4" >
         <RegisterInput
           label="Full Legal Name"
           id="full-name"
@@ -384,18 +404,17 @@ export default function RegisterPage() {
 
         <button
           type="submit"
-          className="flex w-full items-center justify-center gap-3 rounded-full bg-amber-400 px-6 py-4 font-bold text-slate-950 transition-colors hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 lg:py-2"
+          disabled={isSubmitting}
+          className="flex w-full items-center justify-center gap-3 rounded-full bg-amber-400 px-6 py-4 font-bold text-slate-950 transition-colors hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:opacity-60 lg:py-2"
         >
-          Create Account
-          <span aria-hidden="true">→</span>
+          {isSubmitting ? 'Creating Account...' : 'Create Account'}
+
+          {!isSubmitting && (
+            <span aria-hidden="true">→</span>
+          )}
         </button>
       </form>
 
-      {message && (
-        <p className="mt-4 rounded-xl bg-green-50 p-3 text-sm text-green-700">
-          {message}
-        </p>
-      )}
 
       <p className="mt-8 text-center text-sm text-slate-500 lg:mt-5 lg:text-base">
         Already have an account?
