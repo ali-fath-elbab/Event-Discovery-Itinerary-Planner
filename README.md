@@ -2,7 +2,7 @@
 
 | Bonus Track | Implementation Files | TA Testing Instructions |
 |---|---|---|
-| **Track 4 - Automated Component Testing & Live CI/CD Deployment (+1)** | `tests/checkout-page.test.jsx`, `tests/confirm-modal.test.jsx`, `tests/hooks.test.jsx`, `tests/events-api.test.js`, `tests/setup.js`, `frontend/vitest.config.js`, `frontend/package.json`, `frontend/package-lock.json`, `.github/workflows/ci.yml`, `netlify.toml`, `frontend/public/404.html`, `deployment/README.md` | 1. Navigate to `frontend`. 2. Run `npm ci`. 3. Run `npm test` and verify all 17 tests pass. 4. Run `npm run build` and verify the production build succeeds. 5. Open the repository's GitHub Actions tab and verify the workflow passes. 6. Visit the public deployment URL documented in `deployment/README.md` after deployment. |
+| **Track 4 - Automated Component Testing & Live CI/CD Deployment (+1)** | `tests/checkout-page.test.jsx`, `tests/confirm-modal.test.jsx`, `tests/hooks.test.jsx`, `tests/events-api.test.js`, `tests/setup.js`, `frontend/vitest.config.js`, `frontend/package.json`, `frontend/package-lock.json`, `.github/workflows/ci.yml`, `netlify.toml`, `frontend/public/404.html`, `deployment/README.md`, `docs/bonus_testing.pdf` | 1. Navigate to `frontend`. 2. Run `npm ci`. 3. Run `npm test` and verify all 17 tests pass. 4. Run `npm run build` and verify the production build succeeds. 5. Open the repository's GitHub Actions tab and verify the workflow passes. 6. Visit the public deployment URL documented in `deployment/README.md` after deployment. |
 
 ## Track 4 - Verification Summary
 
@@ -13,6 +13,7 @@
 - Mocked API states: Successful API response, network failure fallback, HTTP 404 fallback, and HTTP 503 error handling.
 - CI Workflow: GitHub Actions runs `npm ci`, `npm test`, and `npm run build` on pushes and pull requests.
 - Cloud Hosting: Netlify deployment configuration is provided in `netlify.toml`.
+- Testing Evidence: `docs/bonus_testing.pdf` contains the automated testing evidence.
 - Live Deployment URL: To be added after the first successful public deployment.
 
 ---
