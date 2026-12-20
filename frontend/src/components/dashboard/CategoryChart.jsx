@@ -1,6 +1,12 @@
+
+import { memo, useMemo } from 'react'
+
 const colors = ['#F59E0B', '#10B981', '#06B6D4', '#8B5CF6', '#F97316', '#EC4899']
-export default function CategoryChart({
-  data = [],
+
+const EMPTY_DATA = []
+
+function CategoryChart({
+  data = EMPTY_DATA,
   title = 'Bookings by Category',
   description = 'Confirmed bookings grouped by event category',
   totalLabel = 'Bookings',
@@ -8,16 +14,25 @@ export default function CategoryChart({
   footer = 'Based on confirmed bookings in the selected account scope.',
   loading = false,
 }) {
-  const categories = data
-    .map((item) => ({
-      ...item,
-      count:
-        Number.isFinite(Number(item.count)) && Number(item.count) > 0
-          ? Number(item.count)
-          : 0,
-    }))
-    .filter((item) => item.count > 0)
-  const total = categories.reduce((sum, item) => sum + item.count, 0)
+  const categories = useMemo(
+    () =>
+      data
+        .map((item) => ({
+          ...item,
+          count:
+            Number.isFinite(Number(item.count)) && Number(item.count) > 0
+              ? Number(item.count)
+              : 0,
+        }))
+        .filter((item) => item.count > 0),
+    [data],
+  )
+
+  const total = useMemo(
+    () => categories.reduce((sum, item) => sum + item.count, 0),
+    [categories],
+  )
+
   const radius = 60
   const circumference = 2 * Math.PI * radius
   let offset = 0
@@ -117,3 +132,5 @@ export default function CategoryChart({
     </section>
   )
 }
+
+export default memo(CategoryChart)

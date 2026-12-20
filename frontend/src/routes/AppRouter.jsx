@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+
+import { lazy, Suspense, useEffect } from 'react'
 import {
   Link,
   Navigate,
@@ -9,17 +10,43 @@ import {
   useParams,
 } from 'react-router-dom'
 import { useAppData } from '../context/AppDataContext.jsx'
-
-import HomePage from '../pages/HomePage.jsx'
-import DashboardPage from '../pages/DashboardPage.jsx'
-import AllEventsPage from '../pages/AllEventsPage.jsx'
-import EventDetailsPage from '../pages/EventDetailsPage.jsx'
-import LoginPage from '../pages/LoginPage'
-import RegisterPage from '../pages/RegisterPage'
-import CreateEventPage from '../pages/CreateEventPage'
-import CheckoutPage from '../pages/CheckoutPage.jsx'
-import ProfilePage from '../pages/ProfilePage.jsx'
 import AppLayout from '../components/AppLayout.jsx'
+
+const HomePage = lazy(() => import('../pages/HomePage.jsx'))
+const DashboardPage = lazy(() => import('../pages/DashboardPage.jsx'))
+const AllEventsPage = lazy(() => import('../pages/AllEventsPage.jsx'))
+const EventDetailsPage = lazy(() => import('../pages/EventDetailsPage.jsx'))
+const LoginPage = lazy(() => import('../pages/LoginPage.jsx'))
+const RegisterPage = lazy(() => import('../pages/RegisterPage.jsx'))
+const CreateEventPage = lazy(() => import('../pages/CreateEventPage.jsx'))
+const CheckoutPage = lazy(() => import('../pages/CheckoutPage.jsx'))
+const ProfilePage = lazy(() => import('../pages/ProfilePage.jsx'))
+
+function PageLoader() {
+  return (
+    <div
+      className="flex min-h-[50vh] flex-col items-center justify-center gap-4"
+      role="status"
+    >
+      <div
+        className="h-10 w-10 motion-safe:animate-spin rounded-full border-4 border-amber-100 border-t-amber-500"
+        aria-hidden="true"
+      />
+
+      <p className="text-sm font-medium text-slate-600">
+        Loading page...
+      </p>
+    </div>
+  )
+}
+
+function LazyPage({ children }) {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      {children}
+    </Suspense>
+  )
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -39,6 +66,7 @@ function EventDetailsRoute() {
 function RequireAccess({ admin = false }) {
   const { activeUser } = useAppData()
   const location = useLocation()
+
   if (!activeUser)
     return (
       <Navigate
@@ -54,16 +82,20 @@ function RequireAccess({ admin = false }) {
         }}
       />
     )
+
   if (admin && activeUser.role !== 'admin')
     return (
       <div className="min-h-[50vh] p-10 text-center">
         <h1 className="text-2xl font-bold">Access denied</h1>
-        <p className="mt-3 text-slate-600">Only admins can manage events.</p>
+        <p className="mt-3 text-slate-600">
+          Only admins can manage events.
+        </p>
         <Link className="mt-5 inline-block font-semibold text-amber-700" to="/">
           Return home
         </Link>
       </div>
     )
+
   return <Outlet />
 }
 
@@ -74,7 +106,9 @@ function NotFoundPage() {
         404
       </p>
 
-      <h1 className="mt-2 text-4xl font-black text-slate-900">Page not found</h1>
+      <h1 className="mt-2 text-4xl font-black text-slate-900">
+        Page not found
+      </h1>
 
       <p className="mt-3 text-sm text-slate-600">
         The page you are looking for does not exist.
@@ -92,33 +126,115 @@ function NotFoundPage() {
 
 export default function AppRouter() {
   const { authReady } = useAppData()
+
   if (!authReady)
     return (
       <div className="p-10 text-center text-slate-600" role="status">
         Loading your session…
       </div>
     )
+
   return (
     <>
       <ScrollToTop />
 
       <Routes>
         <Route element={<AppLayout />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/events" element={<AllEventsPage />} />
-          <Route path="/events/:id" element={<EventDetailsRoute />} />
+          <Route
+            path="/"
+            element={
+              <LazyPage>
+                <HomePage />
+              </LazyPage>
+            }
+          />
+
+          <Route
+            path="/events"
+            element={
+              <LazyPage>
+                <AllEventsPage />
+              </LazyPage>
+            }
+          />
+
+          <Route
+            path="/events/:id"
+            element={
+              <LazyPage>
+                <EventDetailsRoute />
+              </LazyPage>
+            }
+          />
+
           <Route element={<RequireAccess />}>
-            <Route path="/checkout" element={<CheckoutPage />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
+            <Route
+              path="/checkout"
+              element={
+                <LazyPage>
+                  <CheckoutPage />
+                </LazyPage>
+              }
+            />
+
+            <Route
+              path="/dashboard"
+              element={
+                <LazyPage>
+                  <DashboardPage />
+                </LazyPage>
+              }
+            />
+
+            <Route
+              path="/profile"
+              element={
+                <LazyPage>
+                  <ProfilePage />
+                </LazyPage>
+              }
+            />
           </Route>
+
           <Route element={<RequireAccess admin />}>
-            <Route path="/events/:id/edit" element={<CreateEventPage />} />
-            <Route path="/create-event" element={<CreateEventPage />} />
+            <Route
+              path="/events/:id/edit"
+              element={
+                <LazyPage>
+                  <CreateEventPage />
+                </LazyPage>
+              }
+            />
+
+            <Route
+              path="/create-event"
+              element={
+                <LazyPage>
+                  <CreateEventPage />
+                </LazyPage>
+              }
+            />
           </Route>
         </Route>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+
+        <Route
+          path="/login"
+          element={
+            <LazyPage>
+              <LoginPage />
+            </LazyPage>
+          }
+        />
+
+        <Route
+          path="/register"
+          element={
+            <LazyPage>
+              <RegisterPage />
+            </LazyPage>
+          }
+        />
+
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>

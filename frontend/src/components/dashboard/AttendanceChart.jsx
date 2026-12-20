@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+
+import { memo, useEffect, useMemo, useState } from 'react'
 
 const months = [
   'Jan',
@@ -15,6 +16,8 @@ const months = [
   'Dec',
 ]
 
+const EMPTY_DATA = {}
+
 function getPoints(values) {
   const maxValue = Math.max(...values, 1)
   return values.map((value, index) => ({
@@ -23,24 +26,33 @@ function getPoints(values) {
   }))
 }
 
-export default function AttendanceChart({
-  dataByYear = {},
+function AttendanceChart({
+  dataByYear = EMPTY_DATA,
   title = 'Bookings Over Time',
   measure = 'bookings',
   loading = false,
 }) {
-  const years = Object.keys(dataByYear).sort()
+  const years = useMemo(
+    () => Object.keys(dataByYear).sort(),
+    [dataByYear],
+  )
+
   const [selectedYear, setSelectedYear] = useState(
     years[years.length - 1] || String(new Date().getFullYear()),
   )
+
   const availableYearKey = years.join('|')
+
   const activeYear = years.includes(selectedYear)
     ? selectedYear
     : years[years.length - 1] || String(new Date().getFullYear())
-  const values = Array.from({ length: 12 }, (_, index) => {
-    const value = Number(dataByYear[activeYear]?.[index])
-    return Number.isFinite(value) && value > 0 ? value : 0
-  })
+
+  const values = useMemo(() => {
+    return Array.from({ length: 12 }, (_, index) => {
+      const value = Number(dataByYear[activeYear]?.[index])
+      return Number.isFinite(value) && value > 0 ? value : 0
+    })
+  }, [dataByYear, activeYear])
 
   useEffect(() => {
     setSelectedYear(activeYear)
@@ -52,6 +64,11 @@ export default function AttendanceChart({
   const areaPoints = `${linePoints} 564,205 48,205`
   const peak = Math.max(...values, 0)
   const unit = measure === 'revenue' ? 'EGP' : 'bookings'
+
+  const total = useMemo(
+    () => values.reduce((sum, value) => sum + value, 0),
+    [values],
+  )
 
   return (
     <section className="flex flex-col justify-between rounded-3xl border border-gray-100 bg-white p-6 shadow-sm sm:p-7 lg:col-span-7">
@@ -198,8 +215,8 @@ export default function AttendanceChart({
               Total {unit}:{' '}
               <strong className="font-bold text-slate-950">
                 {measure === 'revenue'
-                  ? `EGP ${values.reduce((sum, value) => sum + value, 0).toLocaleString()}`
-                  : values.reduce((sum, value) => sum + value, 0)}
+                  ? `EGP ${total.toLocaleString()}`
+                  : total}
               </strong>
             </span>
             <span className="font-bold text-slate-800">
@@ -211,3 +228,5 @@ export default function AttendanceChart({
     </section>
   )
 }
+
+export default memo(AttendanceChart)

@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
 
 /**
- * Delays updating a value until the caller stops changing it for `delay` ms.
- * Useful for live search inputs so filtering and URL sync do not run on every keystroke.
+ * Delays updating a value until it stops changing.
+ * Useful for live search, filtering, and URL synchronization.
+ *
+ * @template T
+ * @param {T} value - The value to debounce.
+ * @param {number} [delay=250] - Delay in milliseconds.
+ * @returns {T} The debounced value.
  */
 export function useDebounce(value, delay = 250) {
   const [debouncedValue, setDebouncedValue] = useState(value)
