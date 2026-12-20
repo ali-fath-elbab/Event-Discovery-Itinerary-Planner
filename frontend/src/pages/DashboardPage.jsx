@@ -7,6 +7,7 @@ import ConfirmModal from '../components/ConfirmModal.jsx'
 import ErrorAlert from '../components/ErrorAlert.jsx'
 import TicketModal from '../components/dashboard/TicketModal.jsx'
 import UpcomingBookings from '../components/dashboard/UpcomingBookings.jsx'
+import ItineraryPlanner from '../components/dashboard/ItineraryPlanner.jsx'
 import { formatBookingForDashboard } from '../data/bookingCatalog.js'
 import { useAppData } from '../context/AppDataContext.jsx'
 
@@ -516,6 +517,7 @@ export default function DashboardPage() {
             />
           </>
         )}
+        <ItineraryPlanner />
       </main>
       <DashboardFooter />
       <TicketModal booking={selectedBooking} onClose={handleCloseTicket} />

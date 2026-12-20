@@ -125,3 +125,128 @@ button {
   background: #fde047;
   color: #111827;
 }
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+html[data-theme='dark'] body {
+  background: #0b0d11;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] :where(
+    [class~='bg-white'],
+    [class*='bg-white/'],
+    [class~='bg-slate-50'],
+    [class*='bg-slate-50/'],
+    [class~='bg-gray-50'],
+    [class*='bg-gray-50/'],
+    [class~='bg-slate-100'],
+    [class*='bg-slate-100/'],
+    [class~='bg-gray-100'],
+    [class*='bg-gray-100/'],
+    [class~='bg-[#fcfcfc]']
+  ) {
+  background-color: #14171d !important;
+}
+
+html[data-theme='dark'] :where([class~='bg-slate-200'], [class~='bg-gray-200']) {
+  background-color: #20242d !important;
+}
+
+html[data-theme='dark'] :where(
+    [class~='bg-red-50'],
+    [class*='bg-red-50/'],
+    [class~='bg-emerald-50'],
+    [class*='bg-emerald-50/'],
+    [class~='bg-amber-50'],
+    [class*='bg-amber-50/']
+  ) {
+  background-color: #24161a !important;
+}
+
+html[data-theme='dark'] :where([class~='bg-violet-100']) {
+  background-color: #2e1065 !important;
+  color: #ddd6fe !important;
+}
+
+html[data-theme='dark'] :where(
+    [class~='text-slate-900'],
+    [class~='text-slate-950'],
+    [class~='text-gray-900'],
+    [class~='text-slate-800'],
+    [class~='text-gray-800'],
+    [class~='text-black']
+  ):not([class*='bg-amber']):not([class*='bg-yellow']) {
+  color: #f8fafc !important;
+}
+
+html[data-theme='dark'] :where(
+    [class~='text-slate-700'],
+    [class~='text-gray-700'],
+    [class~='text-slate-600'],
+    [class~='text-gray-600'],
+    [class~='text-slate-500'],
+    [class~='text-gray-500']
+  ):not([class*='bg-amber']):not([class*='bg-yellow']) {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme='dark'] :where(
+    [class~='text-amber-700'],
+    [class~='text-amber-800'],
+    [class~='text-amber-600'],
+    [class*='hover:text-amber-700']
+  ) {
+  color: #ffcf33 !important;
+}
+
+html[data-theme='dark'] :where(
+    [class~='text-emerald-700'],
+    [class~='text-green-700']
+  ) {
+  color: #34d399 !important;
+}
+
+html[data-theme='dark'] :where([class~='text-red-700']) {
+  color: #f87171 !important;
+}
+
+html[data-theme='dark'] :where(
+    [class~='border-slate-200'],
+    [class~='border-slate-100'],
+    [class~='border-gray-200'],
+    [class~='border-gray-100'],
+    [class*='border-slate-200/'],
+    [class*='border-gray-200/']
+  ) {
+  border-color: #2b303b !important;
+}
+
+html[data-theme='dark'] input,
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea {
+  background-color: #1b1f27 !important;
+  color: #f8fafc !important;
+  border-color: #2b303b !important;
+}
+
+html[data-theme='dark'] :where([class~='bg-amber-400'], [class~='bg-amber-500']) {
+  background-color: #ffcf33 !important;
+  color: #111827 !important;
+}
+
+html[data-theme='dark'] ::selection {
+  background: #ffcf33;
+  color: #111827;
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: #0b0d11;
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: #3a4150;
+}
+
