@@ -15,6 +15,7 @@ import {
   fileToObjectUrl,
 } from '../data/imageStorage.js'
 import { deleteProfileImage } from '../components/profile/profileImageStorage.js'
+import { useOptimisticAction } from '../hooks/useOptimisticAction.js'
 import {
   createEventApi,
   deleteEventApi,
@@ -128,6 +129,42 @@ export function AppDataProvider({ children }) {
       toastTimerRef.current = null
     }, 3500)
   }, [])
+
+  const createOptimistic = useOptimisticAction({
+    apply: setStoredEvents,
+    rollback: setStoredEvents,
+    onError: (error) => {
+      console.error('[AppDataContext] create rolled back', error)
+      showToast(
+        error.message || 'Could not publish event. Changes were reverted.',
+        'error',
+      )
+    },
+  })
+
+  const updateOptimistic = useOptimisticAction({
+    apply: setStoredEvents,
+    rollback: setStoredEvents,
+    onError: (error) => {
+      console.error('[AppDataContext] update rolled back', error)
+      showToast(
+        error.message || 'Could not update event. Changes were reverted.',
+        'error',
+      )
+    },
+  })
+
+  const deleteOptimistic = useOptimisticAction({
+    apply: setDeletedEventIds,
+    rollback: setDeletedEventIds,
+    onError: (error) => {
+      console.error('[AppDataContext] delete rolled back', error)
+      showToast(
+        error.message || 'Could not delete event. Changes were reverted.',
+        'error',
+      )
+    },
+  })
 
   const reloadEvents = useCallback(async (signal) => {
     setEventsLoading(true)
@@ -448,17 +485,32 @@ export function AppDataProvider({ children }) {
       creatorId: event.creatorId || activeUser?.id || null,
       status: 'published',
     }
-    const created = await createEventApi(record)
-    const next = [
-      ...storedEvents.filter((item) => String(item.id) !== id),
-      { ...created, imageRef: record.imageRef },
+    const current = storedEvents
+    const optimisticNext = [
+      ...current.filter((item) => String(item.id) !== id),
+      { ...record },
     ]
-    setStoredEvents(next)
-    write(EVENTS_KEY, next)
-    await reloadEvents()
-    window.dispatchEvent(new Event('entrada-events-updated'))
-    showToast('Event published successfully.', 'success')
-    return created
+    let createdRecord = null
+    console.info('[AppDataContext] create optimistic update applied', id)
+    const ok = await createOptimistic.run(
+      async () => {
+        createdRecord = await createEventApi(record)
+        const next = [
+          ...storedEvents.filter((item) => String(item.id) !== id),
+          { ...createdRecord, imageRef: record.imageRef },
+        ]
+        setStoredEvents(next)
+        write(EVENTS_KEY, next)
+        await reloadEvents()
+        window.dispatchEvent(new Event('entrada-events-updated'))
+        console.info('[AppDataContext] create committed', id)
+        showToast('Event published successfully.', 'success')
+        return createdRecord
+      },
+      optimisticNext,
+      current,
+    )
+    return ok ? createdRecord : null
   }
 
   async function updateEvent(id, changes, imageBlob) {
@@ -470,30 +522,51 @@ export function AppDataProvider({ children }) {
     const record = { ...original, ...changes, id: String(id), imageRef }
     if (changes.eventDate || changes.eventStart) delete record.dateLabel
     if (changes.ticketTiers) delete record.priceValue
-    const updated = await updateEventApi(id, record)
-    const next = [
-      ...storedEvents.filter((event) => String(event.id) !== String(id)),
-      { ...updated, imageRef: record.imageRef },
+    const current = storedEvents
+    const optimisticNext = [
+      ...current.filter((event) => String(event.id) !== String(id)),
+      { ...record },
     ]
-    setStoredEvents(next)
-    write(EVENTS_KEY, next)
-    await reloadEvents()
-    showToast('Event updated successfully.', 'success')
+    console.info('[AppDataContext] update optimistic update applied', id)
+    await updateOptimistic.run(
+      async () => {
+        const updated = await updateEventApi(id, record)
+        const next = [
+          ...storedEvents.filter((event) => String(event.id) !== String(id)),
+          { ...updated, imageRef: record.imageRef },
+        ]
+        setStoredEvents(next)
+        write(EVENTS_KEY, next)
+        await reloadEvents()
+        console.info('[AppDataContext] update committed', id)
+        showToast('Event updated successfully.', 'success')
+      },
+      optimisticNext,
+      current,
+    )
   }
 
   async function deleteEvent(id) {
     if (activeUser?.role !== 'admin') throw new Error('Admin access required')
-    try {
-      const deletedIds = await deleteEventApi(id)
-      setDeletedEventIds(deletedIds)
-      write(DELETED_EVENTS_KEY, deletedIds)
-      await reloadEvents()
-      showToast('Event deleted from catalog.', 'success')
-      return true
-    } catch (error) {
-      showToast(error.message || 'Could not delete event.', 'error')
-      return false
-    }
+    const current = deletedEventIds
+    const optimisticNext = [
+      ...new Set([...current.map(String), String(id)]),
+    ]
+    console.info('[AppDataContext] delete optimistic update applied', id)
+    const ok = await deleteOptimistic.run(
+      async () => {
+        const deletedIds = await deleteEventApi(id)
+        setDeletedEventIds(deletedIds)
+        write(DELETED_EVENTS_KEY, deletedIds)
+        await reloadEvents()
+        console.info('[AppDataContext] delete committed', id)
+        showToast('Event deleted from catalog.', 'success')
+        return true
+      },
+      optimisticNext,
+      current,
+    )
+    return ok
   }
 
   function saveDraft(draft) {

@@ -3,6 +3,7 @@ import {
   AppDataProvider,
   useAppData,
 } from './context/AppDataContext.jsx'
+import { ThemeProvider } from './context/ThemeContext.jsx'
 import Toast from './components/Toast.jsx'
 
 function GlobalToast() {
@@ -14,8 +15,10 @@ function GlobalToast() {
 export default function App() {
   return (
     <AppDataProvider>
-      <GlobalToast />
-      <AppRouter />
+      <ThemeProvider>
+        <GlobalToast />
+        <AppRouter />
+      </ThemeProvider>
     </AppDataProvider>
   )
 }

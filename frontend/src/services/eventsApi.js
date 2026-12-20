@@ -59,28 +59,49 @@ function persistDeletedId(id) {
 
 async function request(path, options = {}) {
   const { signal, body, ...init } = options
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    signal,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init.headers || {}),
-    },
-    ...(body === undefined ? {} : { body }),
-  })
+  const method = init.method || 'GET'
+  const url = `${API_BASE}${path}`
+  const payload = body ? JSON.parse(body) : undefined
+
+  console.info(`[eventsApi] ${method} ${url} request`, payload)
+
+  let response
+  try {
+    response = await fetch(url, {
+      ...init,
+      signal,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init.headers || {}),
+      },
+      ...(body === undefined ? {} : { body }),
+    })
+  } catch (error) {
+    console.error(`[eventsApi] ${method} ${url} network error`, error)
+    throw error
+  }
 
   if (!response.ok) {
     let message = `Request failed (HTTP ${response.status})`
     try {
-      const payload = await response.json()
-      if (payload?.message) message = payload.message
+      const errorPayload = await response.json()
+      if (errorPayload?.message) message = errorPayload.message
     } catch {}
+    console.error(`[eventsApi] ${method} ${url} failed`, {
+      status: response.status,
+      message,
+    })
     const error = new Error(message)
     error.status = response.status
     throw error
   }
 
-  return response.json()
+  const data = await response.json()
+  console.info(`[eventsApi] ${method} ${url} success`, {
+    status: response.status,
+    data,
+  })
+  return data
 }
 
 export async function fetchEvents({ signal } = {}) {
@@ -93,6 +114,7 @@ export async function fetchEvents({ signal } = {}) {
   } catch (error) {
     if (error.name === 'AbortError') throw error
     if (canUseFallback(error)) {
+      console.warn('[eventsApi] GET /api/events fallback', error.message)
       return fallbackCatalog().map((event) => normalizeEvent(event))
     }
     throw new Error(error.message || 'Failed to fetch events.')
@@ -106,6 +128,7 @@ export async function fetchEventById(id, { signal } = {}) {
   } catch (error) {
     if (error.name === 'AbortError') throw error
     if (canUseFallback(error)) {
+      console.warn('[eventsApi] GET /api/events/:id fallback', error.message)
       const match = fallbackCatalog().find(
         (item) => String(item.id) === String(id),
       )
@@ -134,9 +157,11 @@ export async function createEventApi(record) {
     if (!canUseFallback(error)) {
       throw new Error(error.message || 'Failed to create event.')
     }
+    console.warn('[eventsApi] POST /api/events fallback', error.message)
     result = normalizeEvent(payload)
   }
   persistEvent(result)
+  console.info('[eventsApi] POST /api/events persisted', result.id)
   return result
 }
 
@@ -159,9 +184,11 @@ export async function updateEventApi(id, record) {
     if (!canUseFallback(error)) {
       throw new Error(error.message || 'Failed to update event.')
     }
+    console.warn('[eventsApi] PATCH /api/events/:id fallback', error.message)
     result = normalizeEvent(payload)
   }
   persistEvent(result)
+  console.info('[eventsApi] PATCH /api/events/:id persisted', result.id)
   return result
 }
 
@@ -173,12 +200,15 @@ export async function deleteEventApi(id) {
     if (!canUseFallback(error)) {
       throw new Error(error.message || 'Failed to delete event.')
     }
+    console.warn('[eventsApi] DELETE /api/events/:id fallback', error.message)
   }
   const current = readStorage(EVENTS_KEY, []).filter(
     (item) => String(item.id) !== String(id),
   )
   writeStorage(EVENTS_KEY, current)
-  return persistDeletedId(id)
+  const deletedIds = persistDeletedId(id)
+  console.info('[eventsApi] DELETE /api/events/:id persisted', String(id))
+  return deletedIds
 }
 
 export async function toggleSavedEventApi(userId, event, currentSaved) {

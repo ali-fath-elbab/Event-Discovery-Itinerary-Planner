@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { FaIcon } from './Icon.jsx'
+import { FaIcon, MaterialIcon } from './Icon.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
+import { useTheme } from '../context/ThemeContext.jsx'
 import useProfileImage from './profile/useProfileImage.js'
 
 function AccountAvatar({ userId }) {
@@ -25,6 +26,7 @@ export default function Navbar({
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const { activeUser, logout } = useAppData()
+  const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const search = controlledSearch ?? internalSearch
 
@@ -118,6 +120,21 @@ export default function Navbar({
             </button>
 
             <div className="relative flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={
+                  theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+                }
+                aria-pressed={theme === 'dark'}
+                title="Toggle theme (T)"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-slate-700 transition hover:bg-gray-50"
+              >
+                <MaterialIcon
+                  name={theme === 'dark' ? 'light_mode' : 'dark_mode'}
+                  className="text-lg text-amber-500"
+                />
+              </button>
               <Link
                 to={activeUser ? '/profile' : '/login'}
                 title="Go to Profile / Login"
